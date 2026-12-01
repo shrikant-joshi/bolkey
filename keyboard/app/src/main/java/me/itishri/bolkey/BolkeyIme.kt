@@ -1,0 +1,1046 @@
+package me.itishri.bolkey
+
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.inputmethodservice.InputMethodService
+import android.text.InputType
+import android.view.Gravity
+import android.view.HapticFeedbackConstants
+import android.view.KeyEvent
+import android.view.View
+import android.view.WindowInsets
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.TextView
+
+/**
+ * Bolkey: voice first. Tap the mic, talk, tap again. The text lands once, at the cursor.
+ * The QWERTY view is one tap away to fix words.
+ */
+class BolkeyIme : InputMethodService(), KeyActions {
+    private lateinit var hub: EngineHub
+    private lateinit var prefs: Prefs
+    private var appliedLook = ""
+    private lateinit var pal: Palette
+    private lateinit var keys: Keys
+
+    private lateinit var langChip: TextView
+    private lateinit var status: TextView
+    private lateinit var modeKey: KeyView
+    private lateinit var mic: MicButton
+    private lateinit var micPanel: View
+    private lateinit var qwerty: QwertyView
+    private lateinit var undoKey: KeyView
+    private lateinit var redoKey: KeyView
+    private lateinit var toolIcons: LinearLayout
+    private lateinit var strip: LinearLayout
+    private lateinit var suggest: Suggest
+    private lateinit var emojiPanel: EmojiPanel
+    private lateinit var clipPanel: ClipPanel
+    private lateinit var snippetPanel: SnippetPanel
+    /** Height of the gesture bar, as last reported. */
+    private var navInset = 0
+    private val panels get() = listOf(micPanel, qwerty, emojiPanel, clipPanel, snippetPanel)
+
+    private val main = android.os.Handler(android.os.Looper.getMainLooper())
+    private val unloadLater = Runnable { hub.unload() }
+    private var lastSpaceAt = 0L
+    private val clipboard by lazy { getSystemService(android.content.ClipboardManager::class.java) }
+    private val clipListener = android.content.ClipboardManager.OnPrimaryClipChangedListener { captureClip() }
+
+    private var recorder: Recorder? = null
+    private var engine: EngineSpec? = null
+    /**
+     * Dictations in a row, newest last. Undo takes them back one at a time (newest first), so a
+     * long talk in pieces can be trimmed back step by step. Any typing in between ends the run.
+     */
+    private val undoStack = ArrayDeque<String>()
+    private var lastInsert: String?
+        get() = undoStack.lastOrNull()
+        set(v) { if (v == null) undoStack.clear() else { undoStack.addLast(v); while (undoStack.size > 20) undoStack.removeFirst() } }
+    /** Texts removed by undo (newest last), and where the cursor was right after, so redo can put them back. */
+    private val redoStack = ArrayDeque<String>()
+    private var undone: String?
+        get() = redoStack.lastOrNull()
+        set(v) { if (v == null) redoStack.clear() else redoStack.addLast(v) }
+    private var undoneAt = -1
+    /** Cursor position, as last reported by the app. Saves asking the app again (each ask is a cross-app call). */
+    private var selStart = -1
+    private var selEnd = -1
+    /**
+     * Up to 64 characters before the cursor, and the one after it. Kept in step locally while
+     * typing, so a key press does not have to ask the app (a cross-app call that gets slow when
+     * the app is busy with a long message). Dropped whenever the cursor moves in a way we did not cause.
+     */
+    private var beforeCache: String? = null
+    private var afterCache: String? = null
+    /** Cursor positions our own edits will report, oldest first (fast typing runs ahead of the app). */
+    private val expected = ArrayDeque<Int>()
+
+    private fun textBefore(): String = beforeCache
+        ?: currentInputConnection?.getTextBeforeCursor(64, 0)?.toString().orEmpty().also { beforeCache = it }
+
+    private fun textAfter(): String = afterCache
+        ?: currentInputConnection?.getTextAfterCursor(1, 0)?.toString().orEmpty().also { afterCache = it }
+
+    /** We just changed the text: remember what is now before the cursor and where the cursor will be. */
+    private fun expect(newBefore: String?, delta: Int) {
+        beforeCache = newBefore?.takeLast(64)
+        if (selStart < 0 || selStart != selEnd) { forgetText(); return }
+        // Move our own idea of the cursor now: the app reports it later, often several keys behind.
+        selStart += delta; selEnd = selStart
+        expected.addLast(selStart); while (expected.size > 64) expected.removeFirst()
+    }
+
+    private fun forgetText() { beforeCache = null; afterCache = null; expected.clear(); settleCorrection() }
+
+    /** The last autocorrect, so a backspace right after it can put the typed word back. */
+    private class Correction(val typed: String, val fixed: String, val sep: String)
+    private var corrected: Correction? = null
+
+    /** An unknown word left as typed, and where it starts, in case the user goes back and fixes it by hand. */
+    private var leftTypo: Triple<String, Int, Long>? = null
+
+    /**
+     * A word just ended. If it sits where an unknown word was left a moment ago and is now a real
+     * word, the user fixed that typo by hand: remember the fix for next time.
+     */
+    private fun noteHandFix(word: String) {
+        val start = if (selStart >= 0) selStart - word.length else -1
+        leftTypo?.let { (typo, at, time) ->
+            if (at == start && System.currentTimeMillis() - time < 120_000 && suggest.isWord(word)) suggest.learnFix(typo, word)
+        }
+        leftTypo = if (start >= 0 && !suggest.isWord(word)) Triple(word, start, System.currentTimeMillis()) else leftTypo?.takeIf { it.second != start }
+    }
+
+    /** The user moved on from the last fix without undoing it: count it as a good one. */
+    private fun settleCorrection() { if (corrected != null) { corrected = null; fixKept() } }
+
+    /**
+     * Autocorrect tunes itself on this phone: each fix kept or undone nudges how sure it must be.
+     * Recent fixes count most (old ones fade), so it follows how you type now. Nothing leaves the phone.
+     */
+    private fun fixKept() { prefs.fixKept = prefs.fixKept * FIX_FADE + 1f; prefs.fixUndone *= FIX_FADE }
+    private fun fixUndone() { prefs.fixUndone = prefs.fixUndone * FIX_FADE + 1f; prefs.fixKept *= FIX_FADE }
+
+    /** How sure a fix must be: about 80 by default, up to 140 if fixes are often undone, down to 60 if never. */
+    private fun fixBar(): Double {
+        // Start as if 9 of 10 fixes were kept, so a few early undos do not swing it.
+        val kept = prefs.fixKept + 9f; val undone = prefs.fixUndone + 1f
+        val undoRate = undone / (kept + undone)
+        return (Suggest.MIN_FIX + 300.0 * (undoRate - 0.1)).coerceIn(60.0, 140.0)
+    }
+    private val suggestSoon = Runnable { refreshSuggestionsNow() }
+    private var decoding = false
+
+    /**
+     * One dictation, from mic tap to text. Long ones are cut at pauses into pieces that are written
+     * down in the background while you keep talking; the text lands all at once when you stop.
+     */
+    private class Dictation(val spec: EngineSpec, val field: String, val private: Boolean) {
+        val pieces = ArrayList<String?>()
+        var ended = false
+        var error: Throwable? = null
+        var seconds = 0f
+        var stoppedAt = 0L
+    }
+    private var dictation: Dictation? = null
+
+    override fun onCreate() {
+        super.onCreate()
+        Health.installCrashLog(this)
+        hub = EngineHub(this)
+        prefs = Prefs(this)
+        clipboard.addPrimaryClipChangedListener(clipListener)
+        suggest = Suggest(this).also { it.load() }
+    }
+
+    override fun onDestroy() {
+        clipboard.removePrimaryClipChangedListener(clipListener)
+        // Android can end this keyboard and start a new one in the same process (switching keyboards,
+        // updates). Free the model (hundreds of MB) and the threads now, or each restart keeps a copy.
+        recorder?.cancel(); recorder = null; dictation = null
+        main.removeCallbacksAndMessages(null)
+        hub.close()
+        suggest.close()
+        super.onDestroy()
+    }
+
+    /** Save the current clipboard text to history (only works while Bolkey is the active keyboard). */
+    private fun captureClip() {
+        if (!prefs.clipboardHistory || incognito(currentInputEditorInfo) || currentInputEditorInfo?.let(::isPassword) == true) return
+        val clip = runCatching { clipboard.primaryClip }.getOrNull() ?: return
+        val sensitive = clip.description?.extras?.getBoolean("android.content.extra.IS_SENSITIVE") == true
+        if (sensitive || clip.itemCount == 0) return
+        // coerceToText can open another app's content (e.g. a copied image) and throw; never let that crash us.
+        runCatching { clip.getItemAt(0).coerceToText(this)?.toString() }.getOrNull()?.let { ClipPanel.remember(prefs, it) }
+    }
+
+    override fun onCreateInputView(): View {
+        pal = Palette(this)
+        keys = Keys(this, pal)
+        appliedLook = prefs.lookKey
+
+        // Top bar: voice model chip, then flat icons for clipboard, emoji, settings, keyboard switch, mic/keys.
+        langChip = keys.key("--", 0f, alt = true) { cycleEngine() }.apply {
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.MATCH_PARENT).apply {
+                val m = pal.dp(3); setMargins(m, m, m, m)
+            }
+            textSize = 14f
+            setPadding(pal.dp(10), 0, pal.dp(12), 0)
+            // A voice-wave glyph and a swap arrow say "voice model, tap to change".
+            fun glyph(res: Int, size: Int) = getDrawable(res)!!.mutate().apply { setTint(pal.text); setBounds(0, 0, pal.dp(size), pal.dp(size)) }
+            setCompoundDrawablesRelative(glyph(R.drawable.ic_graphic_eq, 18), null, glyph(R.drawable.ic_swap_horiz, 16), null)
+            compoundDrawablePadding = pal.dp(4)
+            contentDescription = "Voice model. Tap to switch, hold for settings."
+            setOnLongClickListener { openSetup(); true }
+        }
+        status = TextView(this).apply {
+            setTextColor(pal.muted); textSize = 14f; gravity = Gravity.CENTER
+            setPadding(pal.dp(12), pal.dp(8), pal.dp(12), 0); maxLines = 2
+        }
+        fun small(label: String, icon: Int, f: () -> Unit) = keys.key(label, 0f, icon = icon) { f() }.apply {
+            layoutParams = LinearLayout.LayoutParams(pal.dp(44), LinearLayout.LayoutParams.MATCH_PARENT).apply { val m = pal.dp(3); setMargins(m, m, m, m) }
+            background = pal.keyBg(pal.bg)   // flat toolbar icons
+        }
+        val clipKey = small("Clipboard", R.drawable.ic_content_paste) { showPanel(clipPanel) }
+        val snippetKey = small("Snippets", R.drawable.ic_text_snippet) { showPanel(snippetPanel) }
+        val emojiKey = small("Emoji", R.drawable.ic_mood) { showPanel(emojiPanel) }
+        val settingsKey = small("Bolkey settings", R.drawable.ic_settings) { openSetup() }
+        // Globe: next typing language (English, Hinglish, Hindi, ...). Hold it to switch to another keyboard app.
+        val globe = small("Language. Hold to switch keyboard.", R.drawable.ic_language) { nextLanguage() }.apply {
+            setOnLongClickListener { (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager).showInputMethodPicker(); true }
+        }
+        modeKey = small("Keys", R.drawable.ic_keyboard) { if (micPanel.visibility == View.VISIBLE) showKeys() else showMic() }
+        val top = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, pal.dp(44))
+            addView(langChip)
+            // While typing a word, suggestions take the place of the icons.
+            toolIcons = LinearLayout(this@BolkeyIme).apply {
+                gravity = Gravity.END
+                addView(snippetKey); addView(clipKey); addView(emojiKey); addView(settingsKey); addView(globe)
+            }
+            strip = LinearLayout(this@BolkeyIme).apply { visibility = View.GONE }
+            stripSlots.clear()
+            addView(toolIcons, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f))
+            addView(strip, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f))
+            addView(modeKey)
+        }
+
+        // Mic panel: status line over the big mic, then undo / redo / space / backspace / enter.
+        mic = MicButton(this, pal).apply {
+            setOnClickListener { v -> keys.feedback(v, mic = true); onMicTap() }
+        }
+        val micArea = FrameLayout(this).apply {
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 3f)
+            addView(mic, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+            addView(status, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP))
+        }
+        undoKey = keys.key("Undo", 1.2f, alt = true, icon = R.drawable.ic_undo) { undoDictation() }
+        redoKey = keys.key("Redo", 1.2f, alt = true, icon = R.drawable.ic_redo) { redoDictation() }
+        micPanel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(micArea)
+            addView(keys.row(
+                undoKey,
+                redoKey,
+                keys.key("Remove fillers", 1.2f, alt = true, icon = R.drawable.ic_ink_eraser) { removeFillers() },
+                keys.spaceKey(2.0f, this@BolkeyIme),
+                keys.backspaceKey(1.5f, this@BolkeyIme),
+                keys.key("Enter", 1.5f, alt = true, icon = R.drawable.ic_keyboard_return) { enter() },
+            ))
+        }
+        qwerty = QwertyView(this, keys, pal, this).apply { visibility = View.GONE }
+        emojiPanel = EmojiPanel(this, keys, pal, prefs, this) { showKeys() }.apply { visibility = View.GONE }
+        clipPanel = ClipPanel(this, keys, pal, this, prefs, edit = { c -> editClip(c) }, snippets = { showPanel(snippetPanel) }) { showKeys() }.apply { visibility = View.GONE }
+        snippetPanel = SnippetPanel(this, keys, pal, this, prefs, edit = { k -> editSnippet(k) }, clipboard = { showPanel(clipPanel) }) { showKeys() }.apply { visibility = View.GONE }
+
+        val rows = if (prefs.numberRow) 5f / 4f else 1f   // number row adds a fifth row
+        val body = FrameLayout(this).apply {
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, pal.dp(232 * prefs.height * rows))
+            panels.forEach(::addView)
+        }
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(pal.bg)
+            setPadding(pal.dp(3), pal.dp(2), pal.dp(3), pal.dp(4))
+            addView(top); addView(body)
+            // Keep keys clear of the gesture bar on edge-to-edge devices.
+            // A new keyboard view (after a height or theme change) gets no insets until something
+            // asks again, so it starts with the last known gesture bar height and asks at once.
+            setPadding(pal.dp(3), pal.dp(2), pal.dp(3), pal.dp(4) + navInset)
+            setOnApplyWindowInsetsListener { v, insets ->
+                // Android 10 has no per-type insets (calling them there crashes the keyboard).
+                val nav = if (android.os.Build.VERSION.SDK_INT >= 30) insets.getInsets(WindowInsets.Type.navigationBars()).bottom
+                          else @Suppress("DEPRECATION") insets.systemWindowInsetBottom
+                navInset = nav
+                v.setPadding(pal.dp(3), pal.dp(2), pal.dp(3), pal.dp(4) + nav)
+                insets
+            }
+            post { requestApplyInsets(); requestLayout() }
+        }
+        // One-handed: the keys shrink to one side; the other side holds "move" and "full width" buttons.
+        val side = prefs.oneHand
+        val shell: View = if (side == 0) content else LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setBackgroundColor(pal.bg)
+            val rail = LinearLayout(this@BolkeyIme).apply {
+                orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
+                fun railKey(desc: String, icon: Int, f: () -> Unit) = keys.key(desc, 0f, icon = icon) { f() }.apply {
+                    background = pal.keyBg(pal.bg)
+                    layoutParams = LinearLayout.LayoutParams(pal.dp(48), pal.dp(56))
+                }
+                addView(railKey(if (side == 1) "Move keys right" else "Move keys left", R.drawable.ic_swap_horiz) { prefs.oneHand = 3 - side; setInputView(onCreateInputView()); currentInputEditorInfo?.let { onStartInputView(it, true) } })
+                addView(railKey("Full width", R.drawable.ic_keyboard) { prefs.oneHand = 0; setInputView(onCreateInputView()); currentInputEditorInfo?.let { onStartInputView(it, true) } })
+            }
+            if (side == 1) { addView(content, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 0.82f)); addView(rail, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 0.18f)) }
+            else { addView(rail, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 0.18f)); addView(content, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 0.82f)) }
+        }
+        // Overlay on top of the keys, for the key preview bubble.
+        return FrameLayout(this).apply {
+            addView(shell)
+            keys.preview = KeyPreview(this, pal)
+        }
+    }
+
+    override fun onStartInputView(info: EditorInfo, restarting: Boolean) {
+        super.onStartInputView(info, restarting)
+        if (prefs.lookKey != appliedLook) setInputView(onCreateInputView())   // theme or height changed
+        suggest.sync()   // words deleted in Settings
+        main.removeCallbacks(unloadLater)
+        lastInsert = null
+        updateUndo()
+        engine = hub.current()
+        if (prefs.perAppModel) info.packageName?.let(prefs::appModel)?.let { id -> hub.ready().firstOrNull { it.id == id } }?.let { engine = it }
+        refreshChip()
+        forgetText()
+        selStart = info.initialSelStart; selEnd = info.initialSelEnd
+        val field = fieldOf(info)
+        keys.previewAllowed = !isPassword(info)
+        // Passwords and number-type fields open on keys. Otherwise: the mode used last, or the user's pick.
+        val keysFirst = when {
+            isPassword(info) || field != QwertyView.Field.TEXT && field != QwertyView.Field.EMAIL && field != QwertyView.Field.URL -> true
+            prefs.openWith == "keys" -> true
+            prefs.openWith == "mic" -> false
+            else -> prefs.lastMode == "keys"
+        }
+        if (keysFirst) showKeys(remember = false) else showMic(remember = false)
+        when {
+            isPassword(info) -> say("Password field. Nothing is saved or learned.")
+            incognito(info) -> say("Incognito. Nothing is saved or learned.")
+            else -> idleStatus()
+        }
+        val (icon, label) = enterFor(info)
+        latin.clear()
+        applyLanguage()
+        qwerty.reset(capitalize = wantsCap(), field = field, enterIcon = icon, enterLabel = label)
+        refreshSuggestions()
+        if (prefs.unloadAfterMin != UNLOAD_ON_KEYS || micPanel.visibility == View.VISIBLE)
+            engine?.let { e -> hub.preload(e) { msg -> say("Could not load ${e.name}: $msg") } }
+    }
+
+    /** Cursor or text changed (also after key events land): keep the suggestions in step. */
+    override fun onUpdateSelection(oldSelStart: Int, oldSelEnd: Int, newSelStart: Int, newSelEnd: Int, candidatesStart: Int, candidatesEnd: Int) {
+        super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd)
+        // Our own edit landing (maybe a few keys late): keep the cached text and our cursor, which
+        // may already be ahead. Anything else (a tap in the text, the app changed it): start over.
+        // Phonetic word being typed, but the cursor left it (a tap elsewhere): let it go as it is.
+        if (latin.isNotEmpty() && candidatesEnd >= 0 && newSelEnd != candidatesEnd) { latin.clear(); currentInputConnection?.finishComposingText() }
+        val idx = if (newSelStart == newSelEnd) expected.indexOf(newSelStart) else -1
+        if (idx >= 0) repeat(idx + 1) { expected.removeFirst() } else forgetText()
+        if (expected.isEmpty()) { selStart = newSelStart; selEnd = newSelEnd }
+        if (selStart == selEnd) refreshSuggestions() else if (::strip.isInitialized) { strip.visibility = View.GONE; toolIcons.visibility = View.VISIBLE }
+    }
+
+    override fun onFinishInputView(finishingInput: Boolean) {
+        recorder?.cancel(); recorder = null
+        if (dictation?.ended == false) dictation = null   // closed mid-dictation: drop it
+        main.removeCallbacks(suggestSoon); suggestSeq++
+        if (latin.isNotEmpty()) { latin.clear(); currentInputConnection?.finishComposingText() }
+        if (!decoding) mic.state = MicButton.State.IDLE
+        when (val m = prefs.unloadAfterMin) {
+            UNLOAD_ON_KEYS -> if (!decoding) hub.unload()
+            0 -> {}
+            else -> main.postDelayed(unloadLater, m * 60_000L)
+        }
+        super.onFinishInputView(finishingInput)
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level >= TRIM_MEMORY_COMPLETE) hub.unload()
+    }
+
+    // --- Voice ---
+
+    private fun onMicTap() {
+        when {
+            recorder != null -> finishRecording()
+            decoding -> say("Still working on the last one…")
+            checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED -> {
+                say("Allow the mic in Bolkey setup"); openSetup()
+            }
+            engine == null -> { say("No models found. Opening setup…"); openSetup() }
+            else -> startRecording()
+        }
+    }
+
+    private fun startRecording() {
+        val spec = engine ?: return
+        // Start listening at once; if the model was freed, it loads while you talk.
+        hub.preload(spec) { msg -> say("Could not load ${spec.name}: $msg") }
+        val stopAfterMs = prefs.autoStop * 1000L
+        var heard = false; var lastLoud = System.currentTimeMillis(); var fired = false
+        val cutting = java.util.concurrent.atomic.AtomicBoolean(false)
+        val info = currentInputEditorInfo
+        val d = Dictation(spec, fieldKey(info), info == null || incognito(info) || isPassword(info))
+        lateinit var r: Recorder
+        r = Recorder { lvl ->
+            mic.setLevel(lvl)
+            val now = System.currentTimeMillis()
+            if (lvl > SPEECH_LEVEL) { heard = true; lastLoud = now }
+            if ((r.full || r.lost) && !fired) { fired = true; mic.post { if (recorder === r) finishRecording() } }
+            // Long dictation: hand a piece to the model at a natural pause (or at the latest after 30 s).
+            val pending = r.pendingSeconds
+            if (!fired && !cutting.get() && (pending >= PIECE_MAX_S || (pending >= PIECE_MIN_S && now - lastLoud >= PIECE_PAUSE_MS))) {
+                cutting.set(true)
+                mic.post { if (recorder === r) addPiece(d, r.drain()); cutting.set(false) }
+            }
+            if (stopAfterMs > 0 && !fired && heard && now - lastLoud > stopAfterMs) {
+                fired = true
+                mic.post { if (recorder === r) finishRecording() }
+            }
+        }
+        if (!r.start()) { say("Mic is busy or blocked"); return }
+        dictation = d
+        recorder = r
+        mic.state = MicButton.State.LISTENING
+        say(if (stopAfterMs > 0) "Listening… stops when you pause" else "Listening… tap to finish")
+    }
+
+    private fun finishRecording() {
+        val r = recorder ?: return
+        recorder = null
+        val d = dictation ?: return
+        addPiece(d, r.stop())
+        d.ended = true; d.stoppedAt = System.nanoTime()
+        if (d.pieces.isEmpty()) { dictation = null; mic.state = MicButton.State.IDLE; say("Too short. Tap and talk."); return }
+        decoding = true
+        mic.state = MicButton.State.BUSY
+        say("Writing it down…")
+        maybeFinish(d)
+    }
+
+    /** Send one piece of audio to the model. Pieces queue up and are written down in order. */
+    private fun addPiece(d: Dictation, audio: FloatArray) {
+        if (audio.size < SAMPLE_RATE / 4) return
+        val i = d.pieces.size
+        d.pieces.add(null)
+        d.seconds += audio.size / SAMPLE_RATE.toFloat()
+        hub.transcribe(d.spec, audio) { res ->
+            d.pieces[i] = res.getOrElse { e -> d.error = e; "" }
+            maybeFinish(d)
+        }
+    }
+
+    /** When you have stopped and every piece is written down, put the text in. */
+    private fun maybeFinish(d: Dictation) {
+        if (dictation !== d || !d.ended || d.pieces.any { it == null }) return
+        dictation = null
+        decoding = false
+        mic.state = MicButton.State.IDLE
+        val text = d.pieces.filterNotNull().map { it.trim() }.filter { it.isNotEmpty() }.joinToString(" ")
+        when {
+            // The user moved to another text box (or app) while it was being written down: never type it there.
+            text.isNotEmpty() && fieldKey(currentInputEditorInfo) != d.field -> {
+                if (!d.private && prefs.clipboardHistory) { ClipPanel.remember(prefs, text); say("You left that text box, so the text went to the clipboard panel.") }
+                else say("You left that text box, so the text was not typed.")
+            }
+            text.isNotEmpty() -> {
+                insertDictation(text)
+                say("%.1f s of speech, %.1f s to write".format(d.seconds, (System.nanoTime() - d.stoppedAt) / 1e9))
+            }
+            d.error != null -> say("Error: ${EngineHub.describe(d.error!!)}")
+            else -> say("Didn't catch that. Try again?")
+        }
+    }
+
+    /** Insert at the cursor, adding a space if we are right after a word, and fitting the case to the sentence. */
+    private fun insertDictation(heard: String) {
+        val ic = currentInputConnection ?: return
+        val cleaned = if (prefs.dropUm) Fillers.clean(heard, all = false) else heard
+        if (cleaned.isBlank()) { say("Only heard \u201C${heard.trim()}\u201D"); return }
+        val cmd = VoiceCommands.apply(cleaned, ic.getTextBeforeCursor(200, 0)?.toString().orEmpty(), prefs.commandGroups)
+        if (cmd.undoLast) {
+            if (undoStack.isNotEmpty()) undoDictation() else say("Nothing to scratch")
+            if (cmd.text.isEmpty()) return
+        }
+        val raw = cmd.text
+        if (raw.isEmpty()) { say("Scratched that"); return }
+        var before = ic.getTextBeforeCursor(200, 0)?.toString().orEmpty()
+        // Punctuation or a new line hugs the text before it, so spaces left before the cursor go.
+        val hug = raw.first() in HUG
+        if (hug) {
+            val spaces = before.takeLastWhile { it == ' ' }.length
+            if (spaces > 0) {
+                ic.deleteSurroundingText(spaces, 0); before = before.dropLast(spaces); forgetText()
+                if (cursorAt() >= 0) { selStart -= spaces; selEnd = selStart }
+            }
+        }
+        val text = if (prefs.fitDictation) fitCase(raw, before) else raw
+        val out = if (before.isNotEmpty() && !before.last().isWhitespace() && !hug) " $text" else text
+        ic.commitText(out, 1)
+        expect(before + out, out.length)
+        lastInsert = out; undone = null
+        updateUndo(); refreshCaps()
+    }
+
+    private val HUG = ",.;:!?…)\n"
+
+    /** Which text box this is: the app and the box's id. */
+    private fun fieldKey(info: EditorInfo?) = info?.let { "${it.packageName}:${it.fieldId}" } ?: ""
+
+    /** Capital at a sentence start, small letter mid-sentence. Leaves "I", names in caps like "NASA", and non-Latin text alone. */
+    private fun fitCase(text: String, before: String): String {
+        val first = text.firstOrNull() ?: return text
+        if (!first.isLetter() || first.uppercaseChar() == first.lowercaseChar()) return text
+        val prev = before.trimEnd()
+        val sentenceStart = prev.isEmpty() || prev.last() in ".!?\n" || before.endsWith("\n")
+        if (sentenceStart) return first.uppercase() + text.drop(1)
+        val word = text.takeWhile { it.isLetter() || it == '\'' }
+        val keep = word == "I" || word.startsWith("I'") || (word.length > 1 && word.all { !it.isLetter() || it.isUpperCase() })
+        return if (keep) text else first.lowercase() + text.drop(1)
+    }
+
+    /** Remove the last dictation, if the cursor is still right after it. */
+    private fun undoDictation() {
+        val ic = currentInputConnection ?: return
+        val last = undoStack.lastOrNull() ?: return
+        if (ic.getTextBeforeCursor(last.length, 0)?.toString() == last) {
+            ic.deleteSurroundingText(last.length, 0)
+            undoStack.removeLast()
+            forgetText()
+            if (cursorAt() >= 0) { selStart -= last.length; selEnd = selStart }
+            redoStack.addLast(last)
+            undoneAt = cursorAt()
+            val gist = last.trim().let { if (it.length > 28) it.take(26) + "…" else it }
+            say("Removed \u201C$gist\u201D" + if (undoStack.isNotEmpty()) ". Tap undo again for the one before." else "")
+        } else { say("Cursor moved, nothing to undo"); undoStack.clear() }
+        updateUndo()
+    }
+
+    /** The last dictation as it was before the fillers key cleaned it: cleaned text to original. */
+    private var fillerUndo: Pair<String, String>? = null
+
+    /** Take like, kind of, sort of, um and the rest out of the last dictation. A second tap puts them back. */
+    private fun removeFillers() {
+        val ic = currentInputConnection ?: return
+        val last = undoStack.lastOrNull()
+        val here = last != null && ic.getTextBeforeCursor(last.length, 0)?.toString() == last
+        fillerUndo?.let { (clean, orig) ->
+            if (here && last == clean) { swapLast(clean, orig); fillerUndo = null; say("Put the fillers back"); return }
+        }
+        fillerUndo = null
+        if (last == null) { say("This cleans your last dictation. Dictate something first."); return }
+        if (!here) { say("Cursor moved, so I left the text alone"); return }
+        val clean = Fillers.clean(last, all = true)
+        if (clean == last) { say("No fillers found"); return }
+        val n = Fillers.count(last)
+        swapLast(last, clean); fillerUndo = clean to last
+        say("Removed $n filler${if (n == 1) "" else "s"}. Tap again to put them back.")
+    }
+
+    /** Replace the last dictation [old], right before the cursor, with [new]. */
+    private fun swapLast(old: String, new: String) {
+        val ic = currentInputConnection ?: return
+        ic.beginBatchEdit(); ic.deleteSurroundingText(old.length, 0); ic.commitText(new, 1); ic.endBatchEdit()
+        forgetText()
+        undoStack.removeLast(); undoStack.addLast(new)
+        if (cursorAt() >= 0) { selStart += new.length - old.length; selEnd = selStart }
+        updateUndo()
+    }
+
+    /** Put back what undo removed, if the cursor has not moved since. */
+    private fun redoDictation() {
+        val ic = currentInputConnection ?: return
+        val text = redoStack.lastOrNull() ?: return
+        if (cursorAt() != undoneAt) { say("Cursor moved, nothing to redo"); redoStack.clear(); updateUndo(); return }
+        ic.commitText(text, 1)
+        redoStack.removeLast()
+        forgetText()
+        if (cursorAt() >= 0) { selStart += text.length; selEnd = selStart }
+        undoneAt = cursorAt()
+        undoStack.addLast(text)
+        say("Put it back")
+        updateUndo()
+    }
+
+    private fun cursorAt(): Int = selStart
+
+    private fun updateUndo() {
+        if (::undoKey.isInitialized) undoKey.alpha = if (lastInsert != null) 1f else 0.35f
+        if (::redoKey.isInitialized) redoKey.alpha = if (undone != null) 1f else 0.35f
+    }
+
+    private fun cycleEngine() {
+        if (recorder != null || decoding) { say("Finish this one first"); return }
+        val ready = hub.ready()
+        if (ready.isEmpty()) { say("No voice model yet. Tap the gear to get one."); return }
+        val i = ready.indexOfFirst { it.id == engine?.id }
+        val next = ready[(i + 1) % ready.size]
+        engine = next; hub.selectedId = next.id
+        currentInputEditorInfo?.packageName?.let { prefs.setAppModel(it, next.id) }
+        refreshChip()
+        say(next.name)
+        keys.preview?.note(langChip, "Voice model: ${next.name}")
+        hub.preload(next) { msg -> say("Could not load ${next.name}: $msg") }
+    }
+
+    private fun refreshChip() {
+        langChip.text = engine?.tag ?: "--"
+        mic.state = if (engine == null) MicButton.State.DISABLED else MicButton.State.IDLE
+    }
+
+    private fun idleStatus() = say(engine?.let { "${it.name}. Tap to talk." } ?: "No voice model yet. Tap the gear to get one.")
+
+    private fun say(msg: String) { status.text = msg }
+
+    private fun openSetup() = startActivity(Intent(this, SetupActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+
+    // --- Keys ---
+
+    private fun showPanel(p: View) {
+        panels.forEach { it.visibility = if (it === p) View.VISIBLE else View.GONE }
+        // "Free model memory: when I switch to keys": the model is only held while the mic screen is up.
+        if (prefs.unloadAfterMin == UNLOAD_ON_KEYS && ::hub.isInitialized) {
+            if (p === micPanel) engine?.let { e -> hub.preload(e) { msg -> say("Could not load ${e.name}: $msg") } }
+            else if (recorder == null && !decoding) hub.unload()
+        }
+        refreshSuggestions()
+        if (p === micPanel) modeKey.setIcon(R.drawable.ic_keyboard, "Keys") else modeKey.setIcon(R.drawable.ic_mic, "Voice")
+        if (p === clipPanel) { captureClip(); clipPanel.refresh() }
+        if (p === snippetPanel) snippetPanel.refresh()
+    }
+
+    /** [remember]: a choice the user made, kept for next time ("open with what I used last"). */
+    private fun showKeys(remember: Boolean = true) { showPanel(qwerty); if (remember) prefs.lastMode = "keys" }
+
+    override fun showMic() = showMic(remember = true)
+
+    private fun showMic(remember: Boolean) { showPanel(micPanel); if (remember) prefs.lastMode = "mic" }
+
+    /** Which keys the field wants, from its input type. */
+    private fun fieldOf(info: EditorInfo): QwertyView.Field {
+        val cls = info.inputType and InputType.TYPE_MASK_CLASS
+        val v = info.inputType and InputType.TYPE_MASK_VARIATION
+        return when (cls) {
+            InputType.TYPE_CLASS_NUMBER ->
+                if (info.inputType and InputType.TYPE_NUMBER_FLAG_DECIMAL != 0) QwertyView.Field.DECIMAL else QwertyView.Field.NUMBER
+            InputType.TYPE_CLASS_PHONE -> QwertyView.Field.PHONE
+            InputType.TYPE_CLASS_DATETIME -> QwertyView.Field.DATETIME
+            InputType.TYPE_CLASS_TEXT -> when (v) {
+                InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS, InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS -> QwertyView.Field.EMAIL
+                InputType.TYPE_TEXT_VARIATION_URI -> QwertyView.Field.URL
+                else -> QwertyView.Field.TEXT
+            }
+            else -> QwertyView.Field.TEXT
+        }
+    }
+
+    /** Enter shows what it will do in this app: search, send, go, next or done. */
+    private fun enterFor(info: EditorInfo): Pair<Int, String> {
+        if (info.imeOptions and EditorInfo.IME_FLAG_NO_ENTER_ACTION != 0) return R.drawable.ic_keyboard_return to "Enter"
+        return when (info.imeOptions and EditorInfo.IME_MASK_ACTION) {
+            EditorInfo.IME_ACTION_SEARCH -> R.drawable.ic_search to "Search"
+            EditorInfo.IME_ACTION_SEND -> R.drawable.ic_send to "Send"
+            EditorInfo.IME_ACTION_GO -> R.drawable.ic_arrow_forward to "Go"
+            EditorInfo.IME_ACTION_NEXT -> R.drawable.ic_arrow_forward to "Next"
+            EditorInfo.IME_ACTION_DONE -> R.drawable.ic_check to "Done"
+            else -> R.drawable.ic_keyboard_return to "Enter"
+        }
+    }
+
+    /** The app asked for no learning (incognito tabs, private chats). */
+    private fun incognito(info: EditorInfo?) = (info?.imeOptions ?: 0) and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING != 0
+
+    override fun type(text: String) {
+        val ic = currentInputConnection ?: return
+        // Phonetic typing: English letters build up a word, shown in the other script as you go.
+        if (phoneticOn()) {
+            if (text.length == 1 && text[0].lowercaseChar() in 'a'..'z') { compose(text[0]); return }
+            if (latin.isNotEmpty()) commitComposing()
+        }
+        settleCorrection()
+        val now = System.currentTimeMillis()
+        val before = textBefore()
+        if (text == " " && prefs.doubleSpace && now - lastSpaceAt < 700) {
+            // Second quick space after a word: turn "word " into "word. "
+            if (before.length >= 2 && before.last() == ' ' && before[before.length - 2].isLetterOrDigit()) {
+                ic.deleteSurroundingText(1, 0); ic.commitText(". ", 1)
+                expect(before.dropLast(1) + ". ", 1)
+                lastSpaceAt = 0; lastInsert = null; updateUndo(); refreshCaps(); return
+            }
+        }
+        lastSpaceAt = if (text == " ") now else 0
+        // Text shortcuts: "@@" and a space becomes your email, and so on. Backspace right after undoes it.
+        if (text == " ") {
+            val token = before.takeLastWhile { !it.isWhitespace() }
+            val full = if (token.isNotEmpty()) prefs.shortcuts[token] else null
+            if (full != null) {
+                ic.beginBatchEdit(); ic.deleteSurroundingText(token.length, 0); ic.commitText(full + text, 1); ic.endBatchEdit()
+                expect(before.dropLast(token.length) + full + text, full.length - token.length + text.length)
+                corrected = Correction(token, full, text)
+                lastInsert = null; updateUndo(); refreshCaps(); refreshSuggestions()
+                return
+            }
+        }
+        if (text.isNotEmpty() && !text[0].isLetter() && text[0] != '\'' && language.kind != "phonetic") {
+            val word = currentWord()
+            // A capital in mid-sentence is likely a name (Pune, Shri): leave it alone.
+            val pre = before.dropLast(word.length).trimEnd()
+            val name = word.isNotEmpty() && word[0].isUpperCase() && pre.isNotEmpty() && pre.last() !in ".!?\n"
+            val fix = if (word.isNotEmpty() && !name && prefs.autoCorrect && suggestionsAllowed()) suggest.correction(word, fixBar()) else null
+            if (fix != null) {
+                // Autocorrect: swap the slip for the fix as the word ends.
+                ic.beginBatchEdit(); ic.deleteSurroundingText(word.length, 0); ic.commitText(fix + text, 1); ic.endBatchEdit()
+                expect(before.dropLast(word.length) + fix + text, fix.length - word.length + text.length)
+                corrected = Correction(word, fix, text)
+                lastInsert = null; updateUndo(); refreshCaps(); refreshSuggestions()
+                return
+            }
+            if (word.isNotEmpty() && canLearn()) {
+                suggest.learn(word)
+                noteHandFix(word)
+            }
+        }
+        ic.commitText(text, 1)
+        expect(before + text, text.length)
+        lastInsert = null; updateUndo(); refreshCaps(); refreshSuggestions()
+    }
+
+    // --- Suggestions ---
+
+    /** The letters right before the cursor, if the cursor sits at the end of a word. */
+    private fun currentWord(): String {
+        if (currentInputConnection == null) return ""
+        val before = textBefore()
+        if (before.isEmpty() || !before.last().isLetter() && before.last() != '\'') return ""
+        val after = textAfter()
+        if (after.isNotEmpty() && after[0].isLetter()) return ""
+        var i = before.length
+        while (i > 0 && (before[i - 1].isLetter() || before[i - 1] == '\'')) i--
+        return before.substring(i)
+    }
+
+    private fun suggestionsAllowed(): Boolean {
+        val info = currentInputEditorInfo ?: return false
+        if (!prefs.suggestions || isPassword(info)) return false
+        if ((info.inputType and InputType.TYPE_MASK_CLASS) != InputType.TYPE_CLASS_TEXT) return false
+        val v = info.inputType and InputType.TYPE_MASK_VARIATION
+        return v != InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS && v != InputType.TYPE_TEXT_VARIATION_URI &&
+            v != InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS && (info.inputType and InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS) == 0
+    }
+
+    /** Coalesce bursts (typing, key repeat, cursor moves) into one update per frame. */
+    /** Learn words only where suggestions are allowed, and never in incognito fields. */
+    private fun canLearn(): Boolean = suggestionsAllowed() &&
+        (currentInputEditorInfo?.imeOptions ?: 0) and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING == 0
+
+    private fun refreshSuggestions() {
+        if (!::strip.isInitialized) return
+        main.removeCallbacks(suggestSoon); main.post(suggestSoon)
+    }
+
+    private fun refreshSuggestionsNow() {
+        if (!::strip.isInitialized) return
+        if (latin.isNotEmpty()) { phoneticCands.takeIf { it.isNotEmpty() }?.let { showSuggestions(latin.toString(), listOf(latin.toString()) + it.take(2), plain = true) }; return }
+        val word = if (qwerty.visibility == View.VISIBLE && suggestionsAllowed()) currentWord() else ""
+        val seq = ++suggestSeq
+        if (word.isEmpty()) { showSuggestions(word, emptyList()); return }
+        // Look up words off the main thread, so fast typing never waits for the dictionary.
+        suggest.suggestAsync(word) { list -> main.post { if (seq == suggestSeq) showSuggestions(word, list) } }
+    }
+
+    private var suggestSeq = 0
+
+    private fun showSuggestions(word: String, list: List<String>, plain: Boolean = false) {
+        if (list.isEmpty()) {
+            if (strip.visibility != View.GONE) { strip.visibility = View.GONE; toolIcons.visibility = View.VISIBLE }
+            return
+        }
+        // Three slots built once and reused, so a key press only changes text (no new views, no re-layout).
+        if (stripSlots.isEmpty()) for (i in 0 until 3) {
+            if (i > 0) strip.addView(View(this).apply { setBackgroundColor(pal.divider) }, LinearLayout.LayoutParams(pal.dp(1), pal.dp(20)).apply { gravity = Gravity.CENTER_VERTICAL })
+            stripSlots += TextView(this).apply {
+                textSize = 16f; gravity = Gravity.CENTER; maxLines = 1
+                ellipsize = android.text.TextUtils.TruncateAt.END
+                background = pal.keyBg(pal.bg)
+                setOnClickListener { v -> keys.flushPending(); (tag as? Pair<*, *>)?.let { (typed, w) -> keys.feedback(v); pick(typed as String, w as String) } }
+            }.also { strip.addView(it, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f)) }
+        }
+        stripSlots.forEachIndexed { i, tv ->
+            val w = list.getOrNull(i)
+            val best = list.size > 1 && i == 1
+            tv.text = when { w == null -> ""; plain || suggest.isWord(w) -> w; else -> "\u201C$w\u201D" }
+            tv.tag = w?.let { word to it }
+            tv.isEnabled = w != null
+            tv.contentDescription = w?.let { "Use $it" }
+            tv.setTextColor(if (best) pal.text else pal.muted)
+            tv.typeface = if (best) medium else android.graphics.Typeface.DEFAULT
+        }
+        if (strip.visibility != View.VISIBLE) { toolIcons.visibility = View.GONE; strip.visibility = View.VISIBLE }
+    }
+
+    private val stripSlots = ArrayList<TextView>()
+    private val medium by lazy { android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL) }
+
+    /** Replace the word being typed with [w], plus a space. */
+    private fun pick(typed: String, w: String) {
+        val ic = currentInputConnection ?: return
+        if (latin.isNotEmpty()) {
+            // Phonetic: the picked word (or the English letters as typed) replaces the word being built.
+            ic.commitText("$w ", 1); latin.clear(); forgetText()
+            lastSpaceAt = System.currentTimeMillis(); lastInsert = null; updateUndo(); refreshSuggestions()
+            return
+        }
+        settleCorrection()
+        ic.beginBatchEdit()
+        val before = textBefore()
+        ic.deleteSurroundingText(typed.length, 0)
+        ic.commitText("$w ", 1)
+        ic.endBatchEdit()
+        expect(before.dropLast(typed.length) + "$w ", w.length + 1 - typed.length)
+        if (canLearn()) suggest.learn(w)
+        lastSpaceAt = System.currentTimeMillis()
+        lastInsert = null; updateUndo(); refreshCaps(); refreshSuggestions()
+    }
+
+    override fun moveCursor(steps: Int) {
+        val code = if (steps < 0) KeyEvent.KEYCODE_DPAD_LEFT else KeyEvent.KEYCODE_DPAD_RIGHT
+        repeat(kotlin.math.abs(steps)) { sendDownUpKeyEvents(code) }
+        forgetText()
+        lastInsert = null; updateUndo(); refreshCaps(); refreshSuggestions()
+    }
+
+    /** Delete the word before the cursor, plus the spaces before it. */
+    override fun deleteWord() {
+        val ic = currentInputConnection ?: return
+        val before = ic.getTextBeforeCursor(100, 0)?.toString() ?: return
+        if (before.isEmpty()) return
+        var i = before.length
+        while (i > 0 && before[i - 1].isWhitespace()) i--
+        while (i > 0 && !before[i - 1].isWhitespace()) i--
+        ic.deleteSurroundingText(before.length - i, 0)
+        forgetText()
+        lastInsert = null; updateUndo(); refreshCaps(); refreshSuggestions()
+    }
+
+    /** Shift with text selected: lowercase, then UPPERCASE, then Title Case, then round again. The text stays selected. */
+    override fun cycleSelectionCase(): String? {
+        val ic = currentInputConnection ?: return null
+        if (selStart < 0 || selStart == selEnd) return null
+        val text = ic.getSelectedText(0)?.toString()?.takeIf { t -> t.any { it.lowercaseChar() != it.uppercaseChar() } } ?: return null
+        val start = minOf(selStart, selEnd)
+        val next = when (text) {
+            text.lowercase() -> text.uppercase()
+            text.uppercase() -> titleCase(text)
+            else -> text.lowercase()
+        }
+        ic.beginBatchEdit(); ic.commitText(next, 1); ic.setSelection(start, start + next.length); ic.endBatchEdit()
+        forgetText()
+        lastInsert = null; updateUndo()
+        return when (next) { text.uppercase() -> "UPPER"; text.lowercase() -> "LOWER"; else -> "TITLE" }
+    }
+
+    private fun titleCase(t: String): String {
+        val sb = StringBuilder(t.length); var startOfWord = true
+        for (c in t) { sb.append(if (startOfWord) c.uppercaseChar() else c.lowercaseChar()); startOfWord = c.isWhitespace() || c == '-' || c == '(' || c == '"' }
+        return sb.toString()
+    }
+
+    /** Backspace slide: where the cursor was when it began, and the text before it then. */
+    private var slideEnd = -1
+    private var slideText = ""
+
+    override fun selectWordsBack(n: Int) {
+        val ic = currentInputConnection ?: return
+        if (slideEnd < 0) {
+            if (latin.isNotEmpty()) commitComposing()
+            slideEnd = cursorAt(); slideText = ic.getTextBeforeCursor(500, 0)?.toString().orEmpty()
+            if (slideEnd < 0) return
+        }
+        var i = slideText.length
+        repeat(n) {
+            while (i > 0 && slideText[i - 1].isWhitespace()) i--
+            while (i > 0 && !slideText[i - 1].isWhitespace()) i--
+        }
+        ic.setSelection(slideEnd - (slideText.length - i), slideEnd)
+    }
+
+    override fun endWordSlide(delete: Boolean) {
+        val ic = currentInputConnection ?: return
+        if (slideEnd < 0) return
+        if (delete) ic.commitText("", 1) else ic.setSelection(slideEnd, slideEnd)
+        slideEnd = -1; slideText = ""
+        forgetText()
+        lastInsert = null; updateUndo(); refreshCaps(); refreshSuggestions()
+    }
+
+    // --- Languages ---
+
+    private val latin = StringBuilder()
+    private var phoneticCands: List<String> = emptyList()
+    private var phonetic: Phonetic? = null
+    private var phoneticId: String? = null
+    private var language: LangPacks.Info = LangPacks.ENGLISH
+
+    /** Phonetic typing applies to plain text fields on the keys page, once the pack is loaded. */
+    private fun phoneticOn(): Boolean = language.kind == "phonetic" && phonetic != null && phoneticId == language.id &&
+        ::qwerty.isInitialized && qwerty.visibility == View.VISIBLE && suggestionsAllowed()
+
+    /** Load the chosen language (falls back to English if its pack was removed). */
+    private fun applyLanguage() {
+        val langs = LangPacks.languages(this)
+        language = langs.firstOrNull { it.id == prefs.language } ?: LangPacks.ENGLISH
+        if (::qwerty.isInitialized) qwerty.spaceLabel = if (langs.size > 1) language.short else "space"
+        suggest.setExtra(if (language.kind == "latin" && language.id != "en") language.id else null)
+        if (language.kind == "phonetic" && phoneticId != language.id) {
+            val id = language.id
+            phonetic = null; phoneticId = null
+            Thread {
+                val p = runCatching { Phonetic(this, id) }.getOrNull()
+                main.post { if (language.id == id && p != null) { phonetic = p; phoneticId = id } }
+            }.start()
+        }
+    }
+
+    private fun nextLanguage() {
+        val langs = LangPacks.languages(this)
+        if (langs.size < 2) { say("Only English is installed. Add languages in Bolkey settings, Languages."); keys.preview?.note(modeKey, "Add languages in settings"); return }
+        if (latin.isNotEmpty()) commitComposing()
+        val i = langs.indexOfFirst { it.id == language.id }
+        prefs.language = langs[(i + 1) % langs.size].id
+        applyLanguage()
+        keys.preview?.note(modeKey, language.name)
+        refreshCaps(); refreshSuggestions()
+    }
+
+    private fun compose(c: Char) {
+        settleCorrection()
+        latin.append(c.lowercaseChar())
+        showComposing()
+    }
+
+    /** Show the best word for the letters so far, in the text (underlined, not final yet) and in the strip. */
+    private fun showComposing() {
+        val ic = currentInputConnection ?: return
+        val p = phonetic ?: return
+        phoneticCands = p.candidates(latin.toString())
+        ic.setComposingText(phoneticCands.first(), 1)
+        forgetText()
+        lastInsert = null; updateUndo()
+        showSuggestions(latin.toString(), listOf(latin.toString()) + phoneticCands.take(2), plain = true)
+    }
+
+    /** Keep the word as shown and start a new one. */
+    private fun commitComposing() {
+        currentInputConnection?.finishComposingText()
+        latin.clear(); phoneticCands = emptyList(); forgetText()
+    }
+
+    /** Clipboard "Edit": open a small editor in Bolkey's settings app. */
+    /** Opens the snippet editor in settings. [key] null makes a new snippet. */
+    private fun editSnippet(key: String?) {
+        startActivity(Intent(this, SetupActivity::class.java).putExtra(SetupActivity.EDIT_SNIPPET, key ?: "").putExtra(SetupActivity.TOKEN, SetupActivity.newToken()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+
+    private fun editClip(c: String) {
+        startActivity(Intent(this, SetupActivity::class.java).putExtra(SetupActivity.EDIT_CLIP, c).putExtra(SetupActivity.TOKEN, SetupActivity.newToken()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+
+    /** Should the next typed letter be a capital? Uses Android's own sentence rules. */
+    private fun wantsCap(): Boolean {
+        val info = currentInputEditorInfo ?: return false
+        if (language.kind == "phonetic") return false   // Devanagari has no capitals
+        if (!prefs.autoCap || (info.inputType and InputType.TYPE_MASK_CLASS) != InputType.TYPE_CLASS_TEXT) return false
+        val v = info.inputType and InputType.TYPE_MASK_VARIATION
+        if (v == InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS || v == InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS ||
+            v == InputType.TYPE_TEXT_VARIATION_URI || isPassword(info)) return false
+        // Same rule as Android's sentence caps, from the text we already hold: start of the field,
+        // a new line, or a space after . ! ?
+        val b = textBefore()
+        if (b.isEmpty() || b.endsWith("\n")) return true
+        val t = b.trimEnd()
+        return t.length < b.length && (t.isEmpty() || t.last() in ".!?")
+    }
+
+    private fun refreshCaps() { if (::qwerty.isInitialized) qwerty.autoCap(wantsCap()) }
+
+    override fun backspace() {
+        val ic = currentInputConnection ?: return
+        if (latin.isNotEmpty()) {
+            latin.deleteCharAt(latin.length - 1)
+            if (latin.isEmpty()) { ic.setComposingText("", 1); ic.finishComposingText(); forgetText(); refreshSuggestions() }
+            else showComposing()
+            return
+        }
+        corrected?.let { c ->
+            corrected = null
+            val before = textBefore()
+            if (selStart != selEnd || !before.endsWith(c.fixed + c.sep)) fixKept()
+            else {
+                fixUndone()
+                // Backspace right after an autocorrect: put the typed word back, and learn it.
+                val n = c.fixed.length + c.sep.length
+                ic.beginBatchEdit(); ic.deleteSurroundingText(n, 0); ic.commitText(c.typed + c.sep, 1); ic.endBatchEdit()
+                expect(before.dropLast(n) + c.typed + c.sep, c.typed.length - c.fixed.length)
+                if (canLearn()) repeat(Suggest.LEARN_AFTER) { suggest.learn(c.typed) }
+                lastSpaceAt = 0; lastInsert = null; updateUndo(); refreshCaps(); refreshSuggestions()
+                return
+            }
+        }
+        if (selStart != selEnd && selStart >= 0) { ic.commitText("", 1); forgetText() }
+        else {
+            val before = beforeCache
+            sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL)
+            // Keep the cache only while it still holds enough text to be trusted.
+            if (before != null && before.isNotEmpty() && !before.last().isSurrogate() && (before.length > 24 || before.length >= selStart)) expect(before.dropLast(1), -1)
+            else forgetText()
+        }
+        lastInsert = null; updateUndo(); refreshCaps(); refreshSuggestions()
+    }
+
+    override fun enter() {
+        val ei = currentInputEditorInfo ?: return
+        val action = ei.imeOptions and EditorInfo.IME_MASK_ACTION
+        val noAction = (ei.imeOptions and EditorInfo.IME_FLAG_NO_ENTER_ACTION) != 0
+        if (!noAction && action != EditorInfo.IME_ACTION_NONE && action != EditorInfo.IME_ACTION_UNSPECIFIED) {
+            currentInputConnection?.performEditorAction(action)
+        } else sendDownUpKeyEvents(KeyEvent.KEYCODE_ENTER)
+        forgetText()
+        lastInsert = null; updateUndo(); refreshCaps()
+    }
+
+    companion object {
+        private const val SPEECH_LEVEL = 0.12f
+        /** unloadAfterMin value meaning "free the model when I switch to keys or close the keyboard". */
+        const val UNLOAD_ON_KEYS = -1
+        /** Each older kept or undone fix weighs a bit less (about the last 50 count). */
+        private const val FIX_FADE = 0.98f
+        private const val PIECE_MIN_S = 20f
+        private const val PIECE_MAX_S = 30f
+        private const val PIECE_PAUSE_MS = 600L
+    }
+
+    private fun isPassword(info: EditorInfo): Boolean {
+        val v = info.inputType and InputType.TYPE_MASK_VARIATION
+        val cls = info.inputType and InputType.TYPE_MASK_CLASS
+        return (cls == InputType.TYPE_CLASS_TEXT && (v == InputType.TYPE_TEXT_VARIATION_PASSWORD ||
+            v == InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD || v == InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD)) ||
+            (cls == InputType.TYPE_CLASS_NUMBER && v == InputType.TYPE_NUMBER_VARIATION_PASSWORD)
+    }
+}

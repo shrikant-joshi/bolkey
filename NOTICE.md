@@ -1,0 +1,39 @@
+# Third-party notices
+
+Bolkey's own code is under the BSD 3-Clause License (see `LICENSE`). It includes or uses the following.
+
+## Included in the app
+
+| What | Where | Source | License |
+|---|---|---|---|
+| English word list with frequencies | `keyboard/app/src/main/assets/dict_en.txt` | Android Open Source Project (AOSP) LatinIME `en_US` word list | Apache License 2.0 |
+| Emoji list and groups | `keyboard/app/src/main/assets/emoji.txt` | Unicode `emoji-test.txt` 15.1 | Unicode License v3 |
+| Icons | `keyboard/app/src/main/res/drawable/ic_*.xml` (except the app icon and the Shift icons) | Google Material Symbols | Apache License 2.0 |
+
+## Used at build time (downloaded, not in this repository)
+
+| What | Source | License |
+|---|---|---|
+| sherpa-onnx Android library (speech recognition runtime) | https://github.com/k2-fsa/sherpa-onnx | Apache License 2.0 |
+| ONNX Runtime (inside the sherpa-onnx library, shipped in the APK) | https://github.com/microsoft/onnxruntime | MIT License |
+| Kotlin standard library (shipped in the APK) | https://github.com/JetBrains/kotlin | Apache License 2.0 |
+
+## Downloaded by the app when the user asks
+
+Speech models (from Hugging Face, pinned to exact revisions in `keyboard/app/src/main/assets/catalog.json`):
+
+| Model | License |
+|---|---|
+| Fluid Speech Pro (FluidVoice Labs) | CC BY 4.0 |
+| Parakeet TDT 0.6B v2 (NVIDIA, sherpa-onnx export) | CC BY 4.0 |
+| Moonshine Base and Tiny (Useful Sensors, sherpa-onnx export) | MIT |
+| Shruti Hindi and Marathi (Udgam Labs) | Apache License 2.0 |
+
+Language packs (from https://github.com/shrikant-joshi/bolkey-packs, built with `tools/packs/build_packs.py`):
+
+| Data | License |
+|---|---|
+| AI4Bharat Aksharantar (Hindi and Marathi spellings in Latin letters) | CC BY 4.0 |
+| Leipzig Corpora Collection word counts (news and Wikipedia corpora) | CC BY 4.0 (downloaded corpora; see https://wortschatz.uni-leipzig.de/en/download) |
+
+Leipzig Corpora Collection: please cite D. Goldhahn, T. Eckart and U. Quasthoff, "Building Large Monolingual Dictionaries at the Leipzig Corpora Collection: From 100 to 200 Languages", in Proceedings of the 8th International Language Resources and Evaluation Conference (LREC 2012).

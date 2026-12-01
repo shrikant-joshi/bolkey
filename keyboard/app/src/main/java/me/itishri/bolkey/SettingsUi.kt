@@ -1,0 +1,780 @@
+package me.itishri.bolkey
+
+import android.Manifest
+import android.app.AlertDialog
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.content.res.ColorStateList
+import android.graphics.Typeface
+import android.net.Uri
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.view.inputmethod.InputMethodManager
+import android.widget.EditText
+import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.ProgressBar
+import android.widget.ScrollView
+import android.widget.Switch
+import android.widget.TextView
+
+/** What the settings UI needs from its Activity. A fake host lets screenshot tests render it. */
+interface SettingsHost {
+    fun open(intent: Intent)
+    fun pickFolder(requestCode: Int)
+    fun askMic()
+    fun restart()
+    fun runOnUi(f: () -> Unit)
+    /** Pick one file (a language pack). Result comes back through [SettingsUi.onFilePicked]. */
+    fun pickFile(requestCode: Int) {}
+    /** Ask where to save a new file. The chosen place comes back through [SettingsUi.onFilePicked]. */
+    fun createFile(requestCode: Int, name: String, mime: String) {}
+    /** The screen was opened for one job (e.g. editing a clipboard item) and it is done. */
+    fun done() {}
+}
+
+/**
+ * Bolkey's settings. A main list (status, then one row per area) and one sub-screen per area,
+ * the way keyboard apps usually lay settings out.
+ */
+class SettingsUi(private val ctx: Context, private val host: SettingsHost) {
+    enum class Screen(val title: String) { MAIN("Bolkey"), MODELS("Voice models"), VOICE("Voice"), TYPING("Typing"), LANGUAGES("Languages"), SHORTCUTS("Snippets"), LOOK("Look and feel"), ABOUT("About"), CALIBRATE("Tap accuracy"), LEARNED("Learned words"), BACKUP("Backup") }
+
+    private val pal = Palette(ctx)
+    private val prefs = Prefs(ctx)
+    private val hub = EngineHub(ctx)
+    private val downloads = Downloads(ctx, hub.appModelsDir) { hub.modelsDir }
+    private val handler = Handler(Looper.getMainLooper())
+
+    var screen = Screen.MAIN
+        private set
+    private var notice: String? = null
+    private var storageStatus: String? = null
+    @Volatile private var busy = false
+
+    val root = FrameLayout(ctx).apply { setBackgroundColor(pal.bg) }
+    private val scroll = ScrollView(ctx).apply { isFillViewport = true }
+    private val page = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(pal.dp(16), pal.dp(8), pal.dp(16), pal.dp(32)) }
+    private val body = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+    private val header = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+    private val tryBox = EditText(ctx).apply {
+        hint = "Tap here, then tap the mic"
+        setTextColor(pal.text); setHintTextColor(pal.muted); textSize = 16f
+        minLines = 3; gravity = Gravity.TOP
+        background = pal.rounded(pal.surface, 16)
+        setPadding(pal.dp(16), pal.dp(14), pal.dp(16), pal.dp(14))
+    }
+
+    private val poll = object : Runnable {
+        override fun run() {
+            if (screen == Screen.MODELS || screen == Screen.MAIN) render()
+            if (hub.specs().any { downloads.isActive(it) }) handler.postDelayed(this, 1000)
+        }
+    }
+
+    init {
+        page.addView(header); page.addView(body)
+        scroll.addView(page)
+        root.addView(scroll)
+        render()
+    }
+
+    fun resume() { handler.removeCallbacks(poll); handler.post(poll) }
+    fun pause() = handler.removeCallbacks(poll)
+
+    /** Go to a sub-screen. */
+    fun show(s: Screen) { screen = s; notice = null; render(); scroll.scrollTo(0, 0) }
+
+    /** System back: sub-screen to main. Returns false on main, so the Activity closes. */
+    fun back(): Boolean {
+        if (screen == Screen.MAIN) return false
+        if (screen == Screen.CALIBRATE || screen == Screen.LEARNED) { calib = null; show(Screen.TYPING); return true }
+        show(Screen.MAIN); return true
+    }
+
+    fun render() {
+        val y = scroll.scrollY
+        header.removeAllViews(); body.removeAllViews()
+        calibKeys?.let { root.removeView(it) }; calibKeys = null
+        if (screen == Screen.MAIN) {
+            header.setPadding(pal.dp(4), pal.dp(24), 0, pal.dp(4))
+            header.addView(label("Bolkey", 32f, pal.text, medium = true))
+        } else {
+            header.setPadding(0, pal.dp(8), 0, pal.dp(4))
+            header.addView(iconButton(R.drawable.ic_arrow_back, "Back") { back() })
+            header.addView(label(screen.title, 22f, pal.text, medium = true).apply { setPadding(pal.dp(4), 0, 0, 0) })
+        }
+        notice?.let { body.addView(banner(it)) }
+        when (screen) {
+            Screen.MAIN -> main()
+            Screen.MODELS -> models()
+            Screen.VOICE -> voice()
+            Screen.TYPING -> typing()
+            Screen.LANGUAGES -> languages()
+            Screen.SHORTCUTS -> shortcuts()
+            Screen.LOOK -> look()
+            Screen.ABOUT -> about()
+            Screen.CALIBRATE -> calibrate()
+            Screen.LEARNED -> learnedWords()
+            Screen.BACKUP -> backup()
+        }
+        scroll.post { scroll.scrollTo(0, y) }
+    }
+
+    // --- Main ---
+
+    private fun main() {
+        val imm = runCatching { ctx.getSystemService(InputMethodManager::class.java) }.getOrNull()
+        val micOk = ctx.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+        val enabled = imm?.enabledInputMethodList?.any { it.packageName == ctx.packageName } == true
+        val current = Settings.Secure.getString(ctx.contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD)
+            ?.startsWith("${ctx.packageName}/") == true
+        val model = hub.current()
+
+        if (!(micOk && enabled && current)) {
+            section("Finish setup") { c ->
+                step(c, 1, "Allow the microphone", micOk, "Allow") { host.askMic() }
+                step(c, 2, "Turn on Bolkey", enabled, "Open") { host.open(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)) }
+                step(c, 3, "Switch to Bolkey", current, "Switch") { imm?.showInputMethodPicker() }
+            }
+        } else if (model == null) {
+            body.addView(banner("Bolkey is on. Download a voice model to start talking."))
+        }
+
+        section(null) { c ->
+            val ready = hub.ready()
+            val active = hub.specs().firstOrNull { downloads.isActive(it) }
+            val sum = when {
+                active != null -> "Downloading ${active.name}…"
+                model != null -> "${model.name}" + if (ready.size > 1) " · ${ready.size} downloaded" else ""
+                else -> "None yet. Tap to download one."
+            }
+            navRow(c, R.drawable.ic_graphic_eq, "Voice models", sum) { show(Screen.MODELS) }
+            navRow(c, R.drawable.ic_mic, "Voice", voiceSummary()) { show(Screen.VOICE) }
+            navRow(c, R.drawable.ic_keyboard, "Typing", typingSummary()) { show(Screen.TYPING) }
+            navRow(c, R.drawable.ic_language, "Languages", LangPacks.languages(ctx).joinToString(", ") { it.short }) { show(Screen.LANGUAGES) }
+            navRow(c, R.drawable.ic_text_snippet, "Snippets", prefs.shortcuts.size.let { if (it == 0) "Your address, email and more, one tap away" else "$it saved" }) { show(Screen.SHORTCUTS) }
+            navRow(c, R.drawable.ic_palette, "Look and feel", lookSummary()) { show(Screen.LOOK) }
+            navRow(c, R.drawable.ic_settings_backup_restore, "Backup", "Save what Bolkey learned to a file") { show(Screen.BACKUP) }
+            navRow(c, R.drawable.ic_info, "About", "Version, privacy, licences") { show(Screen.ABOUT) }
+        }
+    }
+
+    private fun voiceSummary() = listOf(
+        if (prefs.autoStop == 0) "Tap to stop" else "Stops after a ${prefs.autoStop} s pause",
+        if (prefs.fitDictation) "fits the sentence" else null,
+    ).filterNotNull().joinToString(", ")
+
+    private fun typingSummary() = listOfNotNull(
+        "Auto-capitals".takeIf { prefs.autoCap },
+        "number row".takeIf { prefs.numberRow },
+        "clipboard".takeIf { prefs.clipboardHistory },
+    ).joinToString(", ").replaceFirstChar { it.uppercase() }.ifEmpty { "Plain keys" }
+
+    private fun lookSummary() = listOf(
+        mapOf("system" to "System theme", "light" to "Light", "dark" to "Dark")[prefs.theme],
+        mapOf(0.85f to "short", 1f to "normal height", 1.15f to "tall", 1.3f to "extra tall")[prefs.height],
+        mapOf(1 to "one-handed left", 2 to "one-handed right")[prefs.oneHand],
+        if (prefs.vibration == 0) "no vibration" else "vibration on",
+    ).filterNotNull().joinToString(", ")
+
+    private fun step(card: LinearLayout, n: Int, title: String, done: Boolean, action: String, f: () -> Unit) {
+        val row = rowFrame(card)
+        row.addView(TextView(ctx).apply {
+            text = if (done) "✓" else n.toString(); gravity = Gravity.CENTER; textSize = 13f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(if (done) pal.onAccent else pal.accent)
+            background = pal.rounded(if (done) pal.accent else pal.accentSoft, 12)
+            layoutParams = LinearLayout.LayoutParams(pal.dp(24), pal.dp(24)).apply { marginEnd = pal.dp(16) }
+        })
+        row.addView(label(title, 16f, if (done) pal.muted else pal.text).apply { layoutParams = weighted() })
+        if (!done) row.addView(pill(action, filled = true, f))
+    }
+
+    // --- Voice models ---
+
+    private fun models() {
+        val specs = runCatching { hub.specs() }.getOrElse {
+            section(null) { c -> info(c, "The model list could not be read: ${EngineHub.describe(it)}") }; return
+        }
+        val inUse = hub.current()?.id
+        val (ready, rest) = specs.partition { it.missing(hub.modelsDir).isEmpty() }
+        if (ready.isNotEmpty()) {
+            // Try a model right here: tap the box, then the mic on the keyboard.
+            body.addView(sectionLabel("Try it"))
+            (tryBox.parent as? LinearLayout)?.removeView(tryBox)
+            body.addView(tryBox)
+        }
+        if (ready.isNotEmpty()) section("Downloaded", "Tap one to use it. The chip on the keyboard switches between them.") { c ->
+            ready.forEach { modelRow(c, it, it.id == inUse) }
+        }
+        if (rest.isNotEmpty()) section(if (ready.isEmpty()) "Pick one to download" else "Available") { c -> rest.forEach { modelRow(c, it, false) } }
+        storage()
+    }
+
+    /** One compact line per model: state mark, name and facts, one trailing action. */
+    private fun modelRow(card: LinearLayout, s: EngineSpec, inUse: Boolean) {
+        val ready = s.missing(hub.modelsDir).isEmpty()
+        val p = downloads.progress(s)
+        val downloading = p != null && p.active
+        val row = rowFrame(card, onClick = if (ready && !inUse) ({ hub.selectedId = s.id; render() }) else null)
+        if (ready) row.addView(ImageView(ctx).apply {
+            setImageResource(if (inUse) R.drawable.ic_check_circle else R.drawable.ic_radio_button_unchecked)
+            imageTintList = ColorStateList.valueOf(if (inUse) pal.accent else pal.muted)
+            contentDescription = if (inUse) "In use" else "Not in use"
+            layoutParams = LinearLayout.LayoutParams(pal.dp(22), pal.dp(22)).apply { marginEnd = pal.dp(16) }
+        })
+        val facts = when {
+            downloading -> {
+                val pct = if (p!!.total > 0) (p.done * 100 / p.total).toInt() else 0
+                "$pct% of ${mb(p.total)}" + (p.failed?.let { " · $it" } ?: "")
+            }
+            else -> listOfNotNull(mb(s.sizeBytes).takeIf { s.sizeBytes > 0 }, s.blurb.substringAfter(". ", s.blurb).removeSuffix(".").takeIf { it.isNotBlank() }).joinToString(" · ")
+        }
+        val texts = texts(s.name, facts)
+        if (downloading) texts.addView(ProgressBar(ctx, null, android.R.attr.progressBarStyleHorizontal).apply {
+            max = 100; progress = if (p!!.total > 0) (p.done * 100 / p.total).toInt() else 0
+            progressTintList = ColorStateList.valueOf(pal.accent)
+            progressBackgroundTintList = ColorStateList.valueOf(pal.divider)
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, pal.dp(4)).apply { topMargin = pal.dp(8) }
+        })
+        row.addView(texts)
+        when {
+            ready -> row.addView(iconButton(R.drawable.ic_delete, "Delete ${s.name}", pal.muted) { confirmDelete(s) })
+            downloading -> row.addView(iconButton(R.drawable.ic_close, "Cancel download", pal.muted) { downloads.cancel(s); render() })
+            s.downloadable -> row.addView(iconButton(R.drawable.ic_download, "Download ${s.name}", pal.accent) { startDownload(s) })
+        }
+    }
+
+    private fun storage() {
+        val folder = prefs.modelFolder
+        val allFiles = EngineHub.hasAllFiles()
+        section("Storage") { c ->
+            switchRow(c, "Download on Wi-Fi only", null, prefs.wifiOnly) { prefs.wifiOnly = it }
+            if (folder == null) {
+                actionRow(c, "Keep models in my own folder", "They survive an uninstall. Needs All files access.", if (busy) null else "Choose") {
+                    if (!allFiles) askAllFiles() else host.pickFolder(PICK_MODEL_FOLDER)
+                }
+            } else {
+                actionRow(c, "Models folder", folder.removePrefix("/storage/emulated/0/"), if (busy) null else "Change") { host.pickFolder(PICK_MODEL_FOLDER) }
+                if (!allFiles) actionRow(c, "All files access is off", "Bolkey can't read that folder right now.", "Turn on") { askAllFiles() }
+                if (!busy) actionRow(c, "Keep models inside Bolkey instead", null, "Switch") {
+                    prefs.modelFolder = null
+                    notice = "Models now live inside Bolkey. To bring yours back, import $folder."
+                    render()
+                }
+            }
+            actionRow(c, "Import model files", "Copy model folders you already have.", if (busy) null else "Import") { host.pickFolder(PICK_IMPORT) }
+            storageStatus?.let { info(c, it, accent = true) }
+        }
+    }
+
+    private fun startDownload(s: EngineSpec) {
+        val free = hub.modelsDir.apply { mkdirs() }.usableSpace
+        if (free < s.sizeBytes + (200L shl 20)) { notice = "Not enough space for ${s.name}: it needs ${mb(s.sizeBytes)} and ${mb(free)} is free."; render(); return }
+        notice = if (prefs.wifiOnly) "Downloading ${s.name} on Wi-Fi. You can leave this screen." else "Downloading ${s.name}. You can leave this screen."
+        downloads.start(s, prefs.wifiOnly)
+        resume()
+    }
+
+    private fun confirmDelete(s: EngineSpec) {
+        AlertDialog.Builder(ctx)
+            .setMessage("Delete ${s.name}? You can download it again later.")
+            .setPositiveButton("Delete") { _, _ -> downloads.delete(s); notice = "Deleted ${s.name}."; render() }
+            .setNegativeButton("Keep", null)
+            .show()
+    }
+
+    private fun askAllFiles() {
+        if (android.os.Build.VERSION.SDK_INT < 30) { notice = "Using models from your own folder needs Android 11 or later."; render(); return }
+        notice = "Turn on \"Allow access to manage all files\" for Bolkey, then come back and choose the folder."
+        render()
+        host.open(Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:${ctx.packageName}")))
+    }
+
+    /** Called by the Activity with a folder the user picked. */
+    fun onFolderPicked(requestCode: Int, tree: Uri) {
+        if (requestCode == PICK_MODEL_FOLDER) useFolder(tree) else if (requestCode == PICK_IMPORT) import(tree)
+    }
+
+    private fun import(uri: Uri) = work("Starting import…") { report ->
+        val names = ModelImport(ctx.contentResolver, hub.modelsDir, report).run(uri)
+        "Imported ${names.joinToString(", ")}. You can delete the copy in that folder now."
+    }
+
+    /** Switch to a user folder. Models already inside Bolkey move there (no second copy). */
+    private fun useFolder(tree: Uri) {
+        val docId = android.provider.DocumentsContract.getTreeDocumentId(tree)
+        if (!docId.startsWith("primary:")) { notice = "Pick a folder on the phone's main storage, not an SD card."; render(); return }
+        val dest = java.io.File(android.os.Environment.getExternalStorageDirectory(), docId.removePrefix("primary:"))
+        val from = hub.modelsDir
+        if (from.absoluteFile == dest.absoluteFile) return
+        work("Moving models to ${dest.path}…") {
+            dest.mkdirs()
+            check(dest.canWrite()) { "Bolkey can't write to ${dest.path}" }
+            val moved = from.listFiles { f -> f.isDirectory }.orEmpty().map { d ->
+                val target = java.io.File(dest, d.name)
+                if (target.exists()) {
+                    // Already there (e.g. copied by hand): copy only if something differs.
+                    val same = d.walkTopDown().filter { it.isFile }.all { f -> java.io.File(target, f.relativeTo(d).path).length() == f.length() }
+                    if (!same) d.copyRecursively(target, overwrite = true)
+                    d.deleteRecursively()
+                } else if (!d.renameTo(target)) { d.copyRecursively(target, overwrite = true); d.deleteRecursively() }
+                d.name
+            }
+            prefs.modelFolder = dest.path
+            if (moved.isEmpty()) "Models now live in ${dest.path}." else "Moved ${moved.joinToString(", ")} to ${dest.path}."
+        }
+    }
+
+    /** Run a storage job off the main thread, showing progress in the Storage card. */
+    private fun work(start: String, job: ((String) -> Unit) -> String) {
+        busy = true; storageStatus = start; render()
+        Thread {
+            val msg = try { job { p -> host.runOnUi { storageStatus = p; render() } } } catch (e: Throwable) { "That didn't work: ${EngineHub.describe(e)}" }
+            host.runOnUi { busy = false; storageStatus = msg; render() }
+        }.start()
+    }
+
+    // --- Voice, Typing, Look, About ---
+
+    private fun voice() {
+        section(null) { c ->
+            choiceRow(c, "Stop listening", listOf("When I tap" to 0, "After a 2 s pause" to 2, "After a 3 s pause" to 3, "After a 5 s pause" to 5), prefs.autoStop) { prefs.autoStop = it }
+            switchRow(c, "Fit text to the sentence", "Small letter mid-sentence, capital after a full stop", prefs.fitDictation) { prefs.fitDictation = it }
+            switchRow(c, "Leave out um and uh", "For like, kind of and the rest, tap the eraser key after you speak", prefs.dropUm) { prefs.dropUm = it }
+            switchRow(c, "Remember the model per app", null, prefs.perAppModel) { prefs.perAppModel = it }
+            choiceRow(c, "Open with", listOf("What I used last" to "last", "The mic" to "mic", "The keys" to "keys"), prefs.openWith) { prefs.openWith = it }
+        }
+        section("Voice commands", "Say \u201Ccomma\u201D, \u201Cnew line\u201D or \u201Cbullet point\u201D as you talk. To type the word itself, say \u201Cliteral\u201D first: \u201Cliteral comma\u201D. English only.") { c ->
+            switchRow(c, "Voice commands", null, prefs.voiceCommands) { prefs.voiceCommands = it; render() }
+            if (prefs.voiceCommands) {
+                switchRow(c, "Punctuation", "comma, full stop, question mark, exclamation mark, colon, semicolon, dash, hyphen, open/close quote, open/close bracket, dot dot dot, smiley face", prefs.vcPunctuation) { prefs.vcPunctuation = it }
+                switchRow(c, "Lines, lists and caps", "new line, new paragraph, bullet point, numbered list, next item, end list, all caps (next word), all caps on/off, caps on/off", prefs.vcFormatting) { prefs.vcFormatting = it }
+                switchRow(c, "Editing", "scratch that: removes the last sentence. Say only \u201Cundo\u201D or \u201Cdelete that\u201D to remove the last dictation.", prefs.vcEditing) { prefs.vcEditing = it }
+            }
+        }
+        section("Memory", "The voice model needs about 1 GB while loaded. If it was freed, it loads again as you start talking, so you never wait to speak, only a few seconds more for the text.") { c ->
+            choiceRow(c, "Free model memory", listOf("Keep it loaded (fastest)" to 0, "When I switch to keys or close the keyboard" to BolkeyIme.UNLOAD_ON_KEYS, "5 minutes after closing the keyboard" to 5, "15 minutes after closing" to 15, "1 hour after closing" to 60), prefs.unloadAfterMin) { prefs.unloadAfterMin = it }
+        }
+    }
+
+    private fun typing() {
+        section(null, "Slide on the space bar to move the cursor. Slide left from backspace to delete whole words.") { c ->
+            switchRow(c, "Capitalize sentences", null, prefs.autoCap) { prefs.autoCap = it }
+            switchRow(c, "Two spaces type a full stop", null, prefs.doubleSpace) { prefs.doubleSpace = it }
+            switchRow(c, "Number row", "When off, hold the top row for 1 to 0", prefs.numberRow) { prefs.numberRow = it }
+            switchRow(c, "Key preview", "Show a larger letter above the key you press", prefs.keyPreview) { prefs.keyPreview = it }
+        }
+        section("Tap accuracy", "Teach Bolkey where your thumbs really land on each key.") { c ->
+            val done = prefs.tapMap.isNotEmpty()
+            actionRow(c, "Calibrate my taps", if (done) "Done. You can run it again any time." else "Type one sentence a few times. About a minute.", if (done) "Again" else "Start") { calib = null; show(Screen.CALIBRATE) }
+            switchRow(c, "Keep learning as I type", "Off unless you turn it on. Keeps only where your thumb lands on each key, never what you type, and only on this phone.", prefs.learnTaps) { prefs.learnTaps = it }
+            if (done) actionRow(c, "Tap positions", "Learned on this phone", "Reset") { prefs.tapMap = ""; render() }
+        }
+        section("Suggestions", "Words you type often are learned on this phone and never leave it.") { c ->
+            switchRow(c, "Word suggestions", "Tap a word above the keys to use it", prefs.suggestions) { prefs.suggestions = it }
+            switchRow(c, "Fix typos as I type", "Fixes a clear slip when you press space. Backspace right after puts your word back.", prefs.autoCorrect) { prefs.autoCorrect = it }
+            val n = Suggest.learnedWords(ctx).size
+            actionRow(c, "Learned words", if (n == 0) "None yet. Kept only on this phone." else "$n words, kept only on this phone", "Show") { show(Screen.LEARNED) }
+        }
+        section("Clipboard") { c ->
+            switchRow(c, "Clipboard history", "Recent copies, kept only on this phone", prefs.clipboardHistory) {
+                prefs.clipboardHistory = it; if (!it) prefs.clips = emptyList()
+            }
+        }
+    }
+
+    // --- Learned words ---
+
+    private fun learnedWords() {
+        val words = Suggest.learnedWords(ctx)
+        section(null, "Words you typed that are not in the dictionary. After you use one twice, it is suggested and never \u201Cfixed\u201D. Delete any you typed by mistake.") { c ->
+            if (words.isEmpty()) info(c, "No learned words yet.")
+            words.take(500).forEach { (w, n) ->
+                actionRow(c, w, if (n == 1) "Used once" else "Used $n times", "Delete") { Suggest.forgetWords(ctx, setOf(w)); render() }
+            }
+        }
+        if (words.isNotEmpty()) body.addView(LinearLayout(ctx).apply {
+            gravity = Gravity.END; setPadding(0, pal.dp(12), 0, 0)
+            addView(pill("Delete all", filled = true) {
+                AlertDialog.Builder(ctx).setTitle("Delete all ${words.size} learned words?")
+                    .setMessage("Your own typo fixes go too. This cannot be undone.")
+                    .setPositiveButton("Delete all") { _, _ -> Suggest.forgetAll(ctx); handler.postDelayed({ render() }, 200) }
+                    .setNegativeButton("Cancel", null).show()
+            })
+        })
+    }
+
+    // --- Tap calibration ---
+
+    /** Calibration in progress: round (1 based), position in the sentence, and the samples so far. */
+    private class Calib { var round = 1; var pos = 0; val samples = ArrayList<TapMap.Sample>() }
+    private var calib: Calib? = null
+    private var calibKeys: FrameLayout? = null
+
+    private fun calibrate() {
+        val cal = calib ?: Calib().also { calib = it }
+        val progress = label("", 13f, pal.muted).apply { setPadding(pal.dp(4), pal.dp(8), pal.dp(4), pal.dp(4)) }
+        val line = label("", 22f, pal.text).apply { setPadding(pal.dp(4), pal.dp(8), pal.dp(4), pal.dp(16)) }
+        fun paint() {
+            progress.text = "Round ${cal.round} of $ROUNDS. Type at your normal speed. Slips are fine, keep going."
+            line.text = android.text.SpannableString(SENTENCE).apply {
+                setSpan(android.text.style.ForegroundColorSpan(pal.muted), 0, cal.pos, 0)
+                if (cal.pos < SENTENCE.length) {
+                    setSpan(android.text.style.ForegroundColorSpan(pal.accent), cal.pos, cal.pos + 1, 0)
+                    setSpan(android.text.style.UnderlineSpan(), cal.pos, cal.pos + 1, 0)
+                }
+            }
+        }
+        body.addView(progress); body.addView(line)
+        val keys = Keys(ctx, pal).apply { previewAllowed = false }
+        val none = object : KeyActions {
+            override fun type(text: String) {}
+            override fun backspace() {}
+            override fun deleteWord() {}
+            override fun moveCursor(steps: Int) {}
+            override fun enter() {}
+            override fun showMic() {}
+        }
+        val q = QwertyView(ctx, keys, pal, none)
+        q.onRawDown = { x, y ->
+            val ch = SENTENCE[cal.pos].lowercaseChar()
+            if (ch != ' ') q.letterRect(ch)?.let { r ->
+                val fx = (x - r.centerX()) / r.width(); val fy = (y - r.centerY()) / r.height()
+                // Far from the letter means a slip, not an aim: leave it out.
+                if (kotlin.math.abs(fx) < 1.2f && kotlin.math.abs(fy) < 1.0f) cal.samples += TapMap.Sample(ch, fx, fy, cal.round.toFloat())
+            }
+            cal.pos++
+            if (cal.pos >= SENTENCE.length) {
+                cal.pos = 0; cal.round++
+                if (cal.round > ROUNDS) finishCalibration(cal)
+            }
+            if (calib != null) paint()
+        }
+        paint()
+        val rows = if (prefs.numberRow) 5f / 4f else 1f
+        // At the bottom, full width and the keyboard's own height, so the keys are where they are when typing.
+        val h = pal.dp(232 * prefs.height * rows)
+        calibKeys = FrameLayout(ctx).apply {
+            setBackgroundColor(pal.bg); setPadding(pal.dp(3), pal.dp(2), pal.dp(3), pal.dp(4))
+            addView(q, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, h))
+        }
+        root.addView(calibKeys, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM))
+    }
+
+    private fun finishCalibration(cal: Calib) {
+        calib = null
+        prefs.tapMap = TapMap.encode(TapMap.fromSamples(cal.samples))
+        handler.post { show(Screen.TYPING); notice = "Done. Bolkey now knows where your thumbs land. It takes effect the next time the keyboard opens."; render() }
+    }
+
+    // --- Languages ---
+
+    @Volatile private var packBusy: String? = null
+
+    private fun languages() {
+        val installed = LangPacks.installed(ctx)
+        section("On this phone", "Tap the globe key above the keys to switch. In Hindi and Marathi, type in English letters (namaste) and get Devanagari (नमस्ते). Other languages add their words to suggestions and autocorrect, with accents (esta gives está).") { c ->
+            info(c, "English: built in")
+            installed.forEach { p -> actionRow(c, p.name, "Installed", "Remove") { LangPacks.remove(ctx, p.id); if (prefs.language == p.id) prefs.language = "en"; render() } }
+        }
+        fun available(title: String, list: List<LangPacks.Info>) {
+            val todo = list.filter { it !in installed }
+            if (todo.isEmpty()) return
+            section(title) { c ->
+                todo.forEach { p ->
+                    if (packBusy == p.id) actionRow(c, p.name, "Downloading ${p.size}…", null) {}
+                    else actionRow(c, p.name, p.size, if (packBusy == null) "Download" else null) { downloadPack(p) }
+                }
+            }
+        }
+        available("Indian languages", LangPacks.CATALOG.filter { it.indian })
+        available("More languages", LangPacks.CATALOG.filter { !it.indian })
+        section("Add from a file", "If a download does not work, save the pack file on the phone (for example from the bolkey-packs page on GitHub) and add it here.") { c ->
+            actionRow(c, "Add a language pack", "A .tsv.gz file", "Choose") { host.pickFile(PICK_PACK) }
+        }
+    }
+
+    private fun downloadPack(p: LangPacks.Info) {
+        packBusy = p.id; render()
+        Thread {
+            val err = LangPacks.download(ctx, p)
+            host.runOnUi { packBusy = null; notice = err ?: "${p.name} is ready. Tap the globe key to switch to it."; render() }
+        }.start()
+    }
+
+    fun onFilePicked(requestCode: Int, uri: Uri) {
+        if (requestCode == PICK_BACKUP_SAVE) return saveBackup(uri)
+        if (requestCode == PICK_BACKUP_OPEN) return openBackup(uri)
+        if (requestCode != PICK_PACK) return
+        Thread {
+            val err = LangPacks.import(ctx, uri)
+            host.runOnUi { notice = err ?: "Language pack added. Tap the globe key to switch to it."; show(Screen.LANGUAGES) }
+        }.start()
+    }
+
+    // --- Backup ---
+
+    private fun backup() {
+        section(null, "One file with everything Bolkey learned on this phone and all your settings. Keep it safe: it holds your snippets and pinned clips.") { c ->
+            actionRow(c, "Export", "Learned words, typing fixes, snippets, pinned clips, tap calibration and settings. You choose where the file goes.", "Export") {
+                host.createFile(PICK_BACKUP_SAVE, Backup.fileName(), Backup.MIME)
+            }
+            actionRow(c, "Import", "Load a backup file. You can add it to what is here or replace it.", "Import") { host.pickFile(PICK_BACKUP_OPEN) }
+        }
+        section("Not in the backup") { c ->
+            info(c, "Voice models and language packs. They are big, so download them again in Voice models and Languages.")
+            info(c, "Clipboard history you did not pin.")
+        }
+    }
+
+    private fun saveBackup(uri: Uri) {
+        notice = runCatching { "Backup saved: " + Backup.export(ctx, uri) + "." }.getOrElse { "Could not save the backup. ${it.message ?: ""}".trim() }
+        show(Screen.BACKUP)
+    }
+
+    private fun openBackup(uri: Uri) {
+        val file = runCatching { Backup.open(ctx, uri) }.getOrElse {
+            notice = if (it is IllegalArgumentException) it.message else "Could not read that file."
+            show(Screen.BACKUP); return
+        }
+        fun restore(replace: Boolean) {
+            val done = runCatching { Backup.write(ctx, Backup.combine(Backup.read(ctx), file, replace)) }
+            android.widget.Toast.makeText(ctx, if (done.isSuccess) "Backup restored. Close and reopen the keyboard to use it." else "Could not restore the backup.", android.widget.Toast.LENGTH_LONG).show()
+            host.restart()   // theme and other settings may have changed
+        }
+        AlertDialog.Builder(ctx)
+            .setTitle("Restore this backup?")
+            .setMessage("It holds ${file.summary()}.\n\nAdd: keep what is on this phone and add what is new.\n\nReplace: this phone ends up exactly like the backup.")
+            .setPositiveButton("Add") { _, _ -> restore(false) }
+            .setNeutralButton("Replace") { _, _ -> restore(true) }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    // --- Text shortcuts ---
+
+    private fun shortcuts() {
+        val all = prefs.shortcuts
+        section(null, "Text you write often. Tap the snippets key above the keyboard to insert one. Give a snippet a shortcut, and typing it then space also works. Kept only on this phone.") { c ->
+            if (all.isEmpty()) info(c, "No snippets yet. For example: your address, or your email with the shortcut @@.")
+            all.forEach { (k, v) -> actionRow(c, v.replace('\n', ' '), if (Snippets.typed(k)) "Shortcut: $k" else "No shortcut", "Edit") { editShortcut(k, v) } }
+        }
+        body.addView(LinearLayout(ctx).apply {
+            gravity = Gravity.END; setPadding(0, pal.dp(12), 0, 0)
+            addView(pill("Add a snippet", filled = true) { editShortcut(null, null) })
+        })
+    }
+
+    /** Add or edit a snippet. [fromKeyboard]: opened from the keyboard, so close settings when done. */
+    fun editShortcut(key: String?, value: String?, fromKeyboard: Boolean = false) {
+        fun field(h: String, t: String?, lines: Int) = EditText(ctx).apply {
+            hint = h; setText(t.orEmpty()); minLines = lines; setTextColor(pal.text); setHintTextColor(pal.muted)
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or
+                (if (lines > 1) android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE or android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES else android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS)
+        }
+        val v = field("Text, e.g. your address", value, 3)
+        val k = field("Shortcut (optional), e.g. @@", key?.takeIf { Snippets.typed(it) }, 1)
+        val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(pal.dp(20), pal.dp(8), pal.dp(20), 0); addView(v); addView(k) }
+        val d = AlertDialog.Builder(ctx).setTitle(if (key == null) "New snippet" else "Edit snippet").setView(box)
+            .setPositiveButton("Save") { _, _ ->
+                val nk = k.text.toString().trim(); val nv = v.text.toString()
+                if (nv.isBlank() || nk.any { it.isWhitespace() }) { notice = "A snippet needs some text, and a shortcut cannot have spaces."; render(); return@setPositiveButton }
+                // Keep a tap-only snippet's hidden key when it is edited, so its place in the list stays.
+                val newKey = nk.ifEmpty { key?.takeIf { !Snippets.typed(it) } ?: Snippets.newKey() }
+                prefs.shortcuts = prefs.shortcuts.toMutableMap().apply { key?.let { remove(it) }; put(newKey, nv) }
+                render()
+            }
+            .setNegativeButton("Cancel", null)
+        if (key != null) d.setNeutralButton("Delete") { _, _ -> prefs.shortcuts = prefs.shortcuts - key; render() }
+        if (fromKeyboard) d.setOnDismissListener { host.done() }
+        d.show()
+    }
+
+    // --- Clipboard item editor (opened from the keyboard's clipboard) ---
+
+    fun editClip(old: String) {
+        val box = EditText(ctx).apply { setText(old); minLines = 3; setTextColor(pal.text); setSelection(old.length) }
+        val frame = FrameLayout(ctx).apply { setPadding(pal.dp(20), pal.dp(8), pal.dp(20), 0); addView(box) }
+        AlertDialog.Builder(ctx).setTitle("Edit clipboard item").setView(frame)
+            .setPositiveButton("Save") { _, _ -> ClipPanel.replace(prefs, old, box.text.toString()) }
+            .setNeutralButton("Delete") { _, _ -> ClipPanel.replace(prefs, old, "") }
+            .setNegativeButton("Cancel", null)
+            .setOnDismissListener { host.done() }
+            .show()
+    }
+
+    private fun look() {
+        section(null) { c ->
+            choiceRow(c, "Theme", listOf("System" to "system", "Light" to "light", "Dark" to "dark"), prefs.theme) { prefs.theme = it; host.restart() }
+            choiceRow(c, "Keyboard height", listOf("Short" to 0.85f, "Normal" to 1f, "Tall" to 1.15f, "Extra tall" to 1.3f), prefs.height) { prefs.height = it }
+            choiceRow(c, "One-handed", listOf("Off" to 0, "Keys on the left" to 1, "Keys on the right" to 2), prefs.oneHand) { prefs.oneHand = it }
+        }
+        section("Feedback") { c ->
+            choiceRow(c, "Vibration", listOf("Off" to 0, "Light" to 1, "Medium" to 2, "Strong" to 3), prefs.vibration) { prefs.vibration = it }
+            choiceRow(c, "Key sound", listOf("Off" to 0f, "Quiet" to 0.2f, "Medium" to 0.5f, "Loud" to 1f), prefs.soundVolume) { prefs.soundVolume = it }
+            choiceRow(c, "Long-press delay", listOf("Short" to 250, "Normal" to 350, "Long" to 550), prefs.longPressMs) { prefs.longPressMs = it }
+        }
+    }
+
+    private fun about() {
+        val version = runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName }.getOrNull() ?: "?"
+        section(null) { c ->
+            info(c, "Bolkey $version")
+            info(c, "What you say is turned into text on this phone. Bolkey uses the internet only to download models and language packs.")
+        }
+        section("Problem reports", "If Bolkey froze or crashed, Android keeps a short note on why. Save it to Downloads and share it, so the cause can be found.") { c ->
+            val list = Health.problems(ctx)
+            if (list.isEmpty()) info(c, "No freezes or crashes recorded.")
+            list.take(3).forEach { info(c, Health.describe(it)) }
+            actionRow(c, "Save a report", "A text file in Downloads. Nothing is sent.", "Save") {
+                notice = Health.save(ctx)?.let { "Saved $it to Downloads." } ?: "Could not save the report."
+                render()
+            }
+        }
+        section("Licences") { c ->
+            hub.specs().filter { it.license.isNotBlank() }.forEach { info(c, "${it.name}: ${it.license}") }
+            info(c, "Speech runtime: sherpa-onnx (Apache 2.0) with ONNX Runtime (MIT)")
+            info(c, "Kotlin standard library: Apache 2.0")
+            info(c, "Icons: Material Symbols, Apache 2.0")
+            info(c, "Emoji order: Unicode emoji data, Unicode License v3")
+            info(c, "English word list: Android Open Source Project, Apache License 2.0")
+            info(c, "Language packs: AI4Bharat Aksharantar (CC BY 4.0) spellings and Leipzig Corpora Collection word counts (CC BY 4.0; Goldhahn, Eckart and Quasthoff, LREC 2012)")
+        }
+    }
+
+    // --- UI kit: section label + rounded card of rows ---
+
+    private fun sectionLabel(t: String) = label(t, 14f, pal.accent, medium = true).apply { setPadding(pal.dp(16), pal.dp(24), pal.dp(16), pal.dp(8)) }
+
+    private fun section(title: String?, note: String? = null, fill: (LinearLayout) -> Unit) {
+        if (title != null) body.addView(sectionLabel(title)) else body.addView(View(ctx), LinearLayout.LayoutParams(1, pal.dp(12)))
+        note?.let { body.addView(label(it, 14f, pal.muted).apply { setPadding(pal.dp(16), 0, pal.dp(16), pal.dp(10)) }) }
+        val card = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            background = pal.rounded(pal.surface, 16)
+            clipToOutline = true
+        }
+        fill(card)
+        body.addView(card)
+    }
+
+    private fun rowFrame(card: LinearLayout, onClick: (() -> Unit)? = null): LinearLayout {
+        if (card.childCount > 0) card.addView(View(ctx).apply {
+            setBackgroundColor(pal.divider)
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 1).apply { marginStart = pal.dp(16); marginEnd = pal.dp(16) }
+        })
+        return LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            minimumHeight = pal.dp(56)
+            setPadding(pal.dp(16), pal.dp(12), pal.dp(12), pal.dp(12))
+            if (onClick != null) { background = pal.keyBg(pal.surface, 0); setOnClickListener { onClick() } }
+            card.addView(this)
+        }
+    }
+
+    private fun texts(title: String, summary: String?) = LinearLayout(ctx).apply {
+        orientation = LinearLayout.VERTICAL; layoutParams = weighted()
+        addView(label(title, 16f, pal.text))
+        summary?.takeIf { it.isNotBlank() }?.let { addView(label(it, 14f, pal.muted).apply { setPadding(0, pal.dp(2), 0, 0) }) }
+    }
+
+    private fun navRow(card: LinearLayout, icon: Int, title: String, summary: String, go: () -> Unit) {
+        val row = rowFrame(card, go)
+        row.minimumHeight = pal.dp(64)
+        row.addView(ImageView(ctx).apply {
+            setImageResource(icon); imageTintList = ColorStateList.valueOf(pal.accent)
+            layoutParams = LinearLayout.LayoutParams(pal.dp(24), pal.dp(24)).apply { marginEnd = pal.dp(20) }
+        })
+        row.addView(texts(title, summary))
+        row.addView(ImageView(ctx).apply {
+            setImageResource(R.drawable.ic_chevron_right); imageTintList = ColorStateList.valueOf(pal.muted)
+            layoutParams = LinearLayout.LayoutParams(pal.dp(20), pal.dp(20))
+        })
+    }
+
+    private fun switchRow(card: LinearLayout, title: String, summary: String?, value: Boolean, set: (Boolean) -> Unit) {
+        lateinit var sw: Switch
+        val row = rowFrame(card) { sw.isChecked = !sw.isChecked }
+        row.addView(texts(title, summary))
+        sw = Switch(ctx).apply {
+            isChecked = value
+            val states = arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf())
+            thumbTintList = ColorStateList(states, intArrayOf(pal.accent, pal.muted))
+            trackTintList = ColorStateList(states, intArrayOf(pal.accentSoft, pal.divider))
+            setOnCheckedChangeListener { _, v -> set(v) }
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginStart = pal.dp(12) }
+        }
+        row.addView(sw)
+    }
+
+    /** Shows the current value as the summary; tap opens a single-choice dialog. */
+    private fun <T> choiceRow(card: LinearLayout, title: String, options: List<Pair<String, T>>, current: T, set: (T) -> Unit) {
+        val idx = options.indexOfFirst { it.second == current }.coerceAtLeast(0)
+        val row = rowFrame(card) {
+            AlertDialog.Builder(ctx)
+                .setTitle(title)
+                .setSingleChoiceItems(options.map { it.first }.toTypedArray(), idx) { d, which -> set(options[which].second); d.dismiss(); render() }
+                .setNegativeButton("Cancel", null)
+                .show()
+        }
+        row.addView(texts(title, options[idx].first))
+    }
+
+    private fun actionRow(card: LinearLayout, title: String, summary: String?, action: String?, f: () -> Unit) {
+        val row = rowFrame(card)
+        row.addView(texts(title, summary))
+        if (action != null) row.addView(pill(action, filled = false, f))
+    }
+
+    private fun info(card: LinearLayout, t: String, accent: Boolean = false) {
+        val row = rowFrame(card)
+        row.addView(label(t, 14f, if (accent) pal.accent else pal.muted).apply { layoutParams = weighted() })
+    }
+
+    private fun banner(t: String) = label(t, 14f, pal.text).apply {
+        background = pal.rounded(pal.accentSoft, 12)
+        setPadding(pal.dp(16), pal.dp(12), pal.dp(16), pal.dp(12))
+        layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = pal.dp(12) }
+    }
+
+    private fun pill(t: String, filled: Boolean, f: () -> Unit) = TextView(ctx).apply {
+        text = t; textSize = 14f; typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        gravity = Gravity.CENTER
+        setTextColor(if (filled) pal.onAccent else pal.accent)
+        background = pal.keyBg(if (filled) pal.accent else pal.accentSoft, 20)
+        setPadding(pal.dp(16), 0, pal.dp(16), 0)
+        layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, pal.dp(36)).apply { marginStart = pal.dp(12) }
+        setOnClickListener { f() }
+    }
+
+    private fun iconButton(icon: Int, desc: String, tint: Int = pal.text, f: () -> Unit) = ImageView(ctx).apply {
+        setImageResource(icon); imageTintList = ColorStateList.valueOf(tint)
+        contentDescription = desc
+        scaleType = ImageView.ScaleType.CENTER
+        background = pal.keyBg(android.graphics.Color.TRANSPARENT, 24)
+        layoutParams = LinearLayout.LayoutParams(pal.dp(48), pal.dp(48))
+        setOnClickListener { f() }
+    }
+
+    private fun label(t: String, size: Float, color: Int, medium: Boolean = false) = TextView(ctx).apply {
+        text = t; textSize = size; setTextColor(color)
+        if (medium) typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+    }
+
+    private fun weighted() = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+
+    private fun mb(bytes: Long) = "${(bytes + 500_000) / 1_000_000} MB"
+
+    companion object {
+        private const val SENTENCE = "the quick brown fox jumps over the lazy dog"
+        private const val ROUNDS = 4
+        const val PICK_IMPORT = 2; const val PICK_MODEL_FOLDER = 3; const val PICK_PACK = 4; const val PICK_BACKUP_SAVE = 5; const val PICK_BACKUP_OPEN = 6 }
+}

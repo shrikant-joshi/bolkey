@@ -1,0 +1,12 @@
+# Build output and local files
+.gradle/
+build/
+local.properties
+*.iml
+.idea/
+__pycache__/
+# Never commit these: the speech runtime is downloaded, keys stay out of the repo
+keyboard/app/libs/*.aar
+*.jks
+*.keystore
+.env
