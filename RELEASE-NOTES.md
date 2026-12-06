@@ -2,55 +2,36 @@
 
 ## 0.7.4
 
-**New**
-- Spell check: Bolkey can underline words it does not know in any app and offer its closest words on tap. Turn it on in Settings > Typing > Underline unknown words (it opens Android's spell checker setting; pick Bolkey there).
-- Fix a word in place: put the cursor anywhere in a word and the suggestion strip shows fixes for that word. Tap one to replace the whole word.
-- Find more models: in Voice models, tap Check to list speech models from the Hugging Face Open ASR Leaderboard that can run on the phone, with error rate, size and licence. Download one like any other model. Whisper and Canary models are now supported (long recordings are cut into pieces of 25 seconds or less).
-- The globe key shows the language in use: EN, HING, हिं, मरा, ES and so on.
-
-**Changes**
-- Learned words now lists only your own words, the ones not in the dictionary. Common words you type still move up in suggestions, but no longer fill the list.
-- A suggestion you tap is never learned. If it replaces a typo you left earlier, the typo is forgotten and remembered as a fix.
-
-**Fixes**
-- The note that names the new language (and the incognito and voice model notes) stays on screen and points at the key you tapped.
-
-## 0.7.3
-
-**Fixes**
-- Filler removal no longer deletes real words that look like fillers: "the ER", "UM", "ERM", "35 mm", "5 Ah" and "to err" stay.
-- After "scratch that", the next sentence starts with a capital ("We met. We left.", not "We met. we left.").
-- "literal" always types the command words, also when that type of command is switched off ("say literal comma" gives "say comma").
-- "next item" continues a numbered or bulleted list on the fresh line after you press Enter.
-
-## 0.7.1
-
-**Changes**
-- "Period" is no longer a voice command, because it is too common as a plain word ("trial period"). Say "full stop" to type a full stop.
-
-## 0.6.2
+All changes since 0.5.3, the last public release.
 
 **New**
 - Quick Note: one tap to dictate a note, from a home-screen widget, a Quick Settings tile (works on the lock screen) or a long-press on the Bolkey icon. Bolkey listens at once. When you stop, you choose Save, Share, Copy or Discard. Nothing is saved until you tap Save, and the first Save asks which folder to use.
 - Notes are Markdown files with front matter (time, model, length, tag), named like "2026-12-03 2014 Call Ravi about the.md". Pick any folder, for example an Obsidian vault, in Settings > Quick Note.
 - Keep audio (on by default): the recording is saved as .m4a in an "audio" folder and plays inside the note in Obsidian. Audio quality: Standard (16 kHz, about 15 MB per hour) or High (48 kHz, about 70 MB per hour, for media work).
 - A note keeps recording with the screen off. Until you choose, the note is kept privately inside Bolkey (updated at every pause), so a crash or a closed sheet loses nothing: the next Quick Note shows it again with Save and Discard.
-
-## 0.5.5
-
-**New**
+- Spell check: Bolkey can underline words it does not know in any app and offer its closest words on tap. Turn it on in Settings > Typing > Underline unknown words (it opens Android's spell checker setting; pick Bolkey there).
+- Fix a word in place: put the cursor anywhere in a word and the suggestion strip shows fixes for that word. Tap one to replace the whole word.
+- Find more models: in Voice models, tap Check to list speech models from the Hugging Face Open ASR Leaderboard that can run on the phone, with error rate, size and licence. Download one like any other model.
+- Whisper and Canary speech models are supported. Long recordings are cut into pieces of 25 seconds or less for them.
 - Emoji search: in the emoji panel, tap the magnifier and type a word like "heart" or "pizza".
 - Smart emoji: while you type a word, an emoji that matches it (or the one you use most) shows next to the suggestions. Tap it to add it after the word.
-- Incognito: tap the hat-and-glasses key in the top bar. While it is on, nothing is learned or kept. It stays on until you turn it off.
+- Incognito: tap the hat-and-glasses key in the top bar, or use Settings > Typing. While it is on, nothing is learned or kept: no learned words, typing fixes, clipboard history, recent emoji or dictation drafts. It stays on until you turn it off.
+- The globe key shows the language in use: EN, HING, हिं, मरा, ES and so on.
 
 **Changes**
+- "Period" is no longer a voice command, because it is too common as a plain word ("trial period"). Say "full stop" to type a full stop.
+- Learned words now lists only your own words, the ones not in the dictionary. Common words you type still move up in suggestions, but no longer fill the list.
+- A suggestion you tap is never learned. If it replaces a typo you left earlier, the typo is forgotten and remembered as a fix.
 - The voice model chip shows only on the mic screen. The top-bar icons share the space evenly.
-
-## 0.5.4
 
 **Fixes**
 - A dictation is no longer lost when the screen turns off. The screen stays on while Bolkey listens or writes down. If the keyboard closes mid-dictation (power button, app switch), Bolkey stops and keeps what you said: it is typed when you come back to the same text box, or put on the clipboard if you open another one.
 - Long dictations are saved on the phone piece by piece. If Android ends the keyboard, the saved text goes to the clipboard the next time the keyboard opens. Password and incognito fields are never saved.
+- Filler removal no longer deletes real words that look like fillers: "the ER", "UM", "ERM", "35 mm", "5 Ah" and "to err" stay.
+- After "scratch that", the next sentence starts with a capital ("We met. We left.", not "We met. we left.").
+- "literal" always types the command words, also when that type of command is switched off ("say literal comma" gives "say comma").
+- "next item" continues a numbered or bulleted list on the fresh line after you press Enter.
+- The note that names the new language (and the incognito and voice model notes) stays on screen and points at the key you tapped.
 
 ## 0.5.3 (first public release)
 
