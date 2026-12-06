@@ -22,8 +22,15 @@ object Fillers {
         var t = text.substring(lead.length)
         val sounds = if (all) SOUNDS_ALL else SOUNDS
         // Between commas ("I went, um, home") the commas go too.
-        t = Regex("(?i),\\s*(${sounds.pattern.removePrefix("(?i)")})\\s*,").replace(t, " ")
-        t = sounds.replace(t, "")
+        t = Regex("(?i),\\s*(${sounds.pattern.removePrefix("(?i)")})\\s*,").replace(t) { m ->
+            when {
+                realWord(m.groupValues[1], afterNumber = false) -> m.value
+                afterNumber(t, m) -> ", "   // "35, um, mm" keeps a comma, so the next word does not look like a unit
+                else -> " "
+            }
+        }
+        val t0 = t
+        t = sounds.replace(t0) { m -> if (realWord(m.value, afterNumber(t0, m))) m.value else "" }
         if (all) {
             t = Regex("(?i),\\s*like\\s*,").replace(t, " ")
             t = LIKE.replace(t, "")
@@ -37,8 +44,18 @@ object Fillers {
     }
 
     /** How many fillers [clean] with all would take out (for the key's label). */
-    fun count(text: String): Int = SOUNDS_ALL.findAll(text).count() + LIKE.findAll(text).count() +
+    fun count(text: String): Int = SOUNDS_ALL.findAll(text).count { !realWord(it.value, afterNumber(text, it)) } + LIKE.findAll(text).count() +
         HEDGE.findAll(text).count { m -> text.substring(0, m.range.first).trimEnd().substringAfterLast(' ').trim(',', '.').lowercase() !in KEEP_BEFORE }
+
+    /**
+     * A word that only looks like a filler: an acronym in capitals ("the ER", "UM"), a unit right after
+     * a number ("35 mm", "5 Ah"), or the verb "err" ("to err is human").
+     */
+    private fun realWord(w: String, afterNumber: Boolean) =
+        (w.length >= 2 && w.all { it.isUpperCase() }) || w.lowercase() == "err" || afterNumber
+
+    private val NUMBER_BEFORE = Regex("\\d[ \\t]*$")
+    private fun afterNumber(text: String, m: MatchResult) = NUMBER_BEFORE.containsMatchIn(text.substring(0, m.range.first))
 
     private fun tidy(t0: String, original: String): String {
         var t = t0

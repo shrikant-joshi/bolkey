@@ -4,6 +4,11 @@
     <!-- Only for downloading models. Speech is never sent anywhere. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Quick Note: keep recording with the screen off, and show the Stop notification. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- Optional: lets models live in a folder the user picks (e.g. Download/bolkey-models). -->
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
     <application
@@ -22,6 +27,33 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- Quick Note: a sheet over any app. Separate task, so it never pulls up Bolkey's settings. -->
+        <activity android:name=".NoteActivity" android:exported="false"
+            android:label="@string/note_short"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:taskAffinity=".note"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize" />
+        <service android:name=".NoteService"
+            android:foregroundServiceType="microphone"
+            android:exported="false" />
+        <service android:name=".NoteTile"
+            android:label="@string/note_short"
+            android:icon="@drawable/ic_mic"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+        <receiver android:name=".NoteWidget" android:exported="false"
+            android:label="@string/note_short">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/note_widget_info" />
+        </receiver>
         <service android:name=".BolkeyIme"
             android:label="@string/ime_name"
             android:permission="android.permission.BIND_INPUT_METHOD"
@@ -30,6 +62,17 @@
                 <action android:name="android.view.InputMethod" />
             </intent-filter>
             <meta-data android:name="android.view.im" android:resource="@xml/method" />
+        </service>
+        <!-- Red underline under unknown words in other apps: Android's spell checker slot. The user
+             picks Bolkey under Settings > ... > Spell checker. Reads the same word list, never writes. -->
+        <service android:name=".SpellCheck"
+            android:label="@string/spell_name"
+            android:permission="android.permission.BIND_TEXT_SERVICE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.textservice.SpellCheckerService" />
+            </intent-filter>
+            <meta-data android:name="android.view.textservice.scs" android:resource="@xml/spellchecker" />
         </service>
     </application>
 </manifest>

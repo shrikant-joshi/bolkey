@@ -44,7 +44,7 @@ interface SettingsHost {
  * the way keyboard apps usually lay settings out.
  */
 class SettingsUi(private val ctx: Context, private val host: SettingsHost) {
-    enum class Screen(val title: String) { MAIN("Bolkey"), MODELS("Voice models"), VOICE("Voice"), TYPING("Typing"), LANGUAGES("Languages"), SHORTCUTS("Snippets"), LOOK("Look and feel"), ABOUT("About"), CALIBRATE("Tap accuracy"), LEARNED("Learned words"), BACKUP("Backup") }
+    enum class Screen(val title: String) { MAIN("Bolkey"), MODELS("Voice models"), VOICE("Voice"), TYPING("Typing"), LANGUAGES("Languages"), SHORTCUTS("Snippets"), LOOK("Look and feel"), ABOUT("About"), CALIBRATE("Tap accuracy"), LEARNED("Learned words"), BACKUP("Backup"), NOTES("Quick Note") }
 
     private val pal = Palette(ctx)
     private val prefs = Prefs(ctx)
@@ -57,6 +57,10 @@ class SettingsUi(private val ctx: Context, private val host: SettingsHost) {
     private var notice: String? = null
     private var storageStatus: String? = null
     @Volatile private var busy = false
+    /** Last leaderboard check (from the cache file), or null if never checked. */
+    internal var board: Leaderboard.Result? = runCatching { Leaderboard.cached(ctx.filesDir) }.getOrNull()
+    private var boardStatus: String? = null
+    @Volatile private var boardBusy = false
 
     val root = FrameLayout(ctx).apply { setBackgroundColor(pal.bg) }
     private val scroll = ScrollView(ctx).apply { isFillViewport = true }
@@ -123,6 +127,7 @@ class SettingsUi(private val ctx: Context, private val host: SettingsHost) {
             Screen.CALIBRATE -> calibrate()
             Screen.LEARNED -> learnedWords()
             Screen.BACKUP -> backup()
+            Screen.NOTES -> notes()
         }
         scroll.post { scroll.scrollTo(0, y) }
     }
@@ -159,6 +164,7 @@ class SettingsUi(private val ctx: Context, private val host: SettingsHost) {
             navRow(c, R.drawable.ic_mic, "Voice", voiceSummary()) { show(Screen.VOICE) }
             navRow(c, R.drawable.ic_keyboard, "Typing", typingSummary()) { show(Screen.TYPING) }
             navRow(c, R.drawable.ic_language, "Languages", LangPacks.languages(ctx).joinToString(", ") { it.short }) { show(Screen.LANGUAGES) }
+            navRow(c, R.drawable.ic_mic, "Quick Note", "One tap to dictate a note. " + if (prefs.notesFolder == null) "Pick a folder" else "Saved to your folder") { show(Screen.NOTES) }
             navRow(c, R.drawable.ic_text_snippet, "Snippets", prefs.shortcuts.size.let { if (it == 0) "Your address, email and more, one tap away" else "$it saved" }) { show(Screen.SHORTCUTS) }
             navRow(c, R.drawable.ic_palette, "Look and feel", lookSummary()) { show(Screen.LOOK) }
             navRow(c, R.drawable.ic_settings_backup_restore, "Backup", "Save what Bolkey learned to a file") { show(Screen.BACKUP) }
@@ -215,7 +221,68 @@ class SettingsUi(private val ctx: Context, private val host: SettingsHost) {
             ready.forEach { modelRow(c, it, it.id == inUse) }
         }
         if (rest.isNotEmpty()) section(if (ready.isEmpty()) "Pick one to download" else "Available") { c -> rest.forEach { modelRow(c, it, false) } }
+        leaderboard(specs)
         storage()
+    }
+
+    // --- Find more models: the Open ASR Leaderboard, phone-ready models only ---
+
+    private fun leaderboard(specs: List<EngineSpec>) {
+        val b = board
+        section("Find more models", if (b == null) null else "Ranked by word errors on the Open ASR Leaderboard: lower is better. Only models that can run on this phone are shown.") { c ->
+            if (b == null) {
+                actionRow(c, "Check the leaderboard", "See which top speech models on Hugging Face can run on this phone, and how accurate they are. Uses the internet once.", if (boardBusy) null else "Check") { checkBoard() }
+            } else {
+                b.entries.forEach { e -> boardRow(c, e, specs.firstOrNull { it.repo == e.engine.repo }) }
+                if (b.entries.isEmpty()) info(c, "None of the leaderboard models has a phone version yet.")
+                val day = java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM).format(java.util.Date(b.checkedAt))
+                actionRow(c, "Checked $day", "${b.entries.size} of ${b.total} leaderboard models can run on a phone.", if (boardBusy) null else "Check again") { checkBoard() }
+                actionRow(c, "See the full leaderboard", "Opens Hugging Face in the browser.", "Open") {
+                    host.open(Intent(Intent.ACTION_VIEW, Uri.parse(Leaderboard.PAGE)))
+                }
+            }
+            boardStatus?.let { info(c, it, accent = true) }
+        }
+    }
+
+    private fun boardRow(card: LinearLayout, e: Leaderboard.Entry, have: EngineSpec?) {
+        val row = rowFrame(card)
+        val s = e.engine
+        val by = e.modelId.substringBefore('/')
+        val facts = listOfNotNull("${"%.1f".format(e.wer)}% errors", "by $by", mb(s.sizeBytes), s.license.takeIf { it.isNotBlank() }).joinToString(" · ")
+        row.addView(texts(s.name, facts))
+        if (have != null) row.addView(label(if (have.missing(hub.modelsDir).isEmpty()) "Downloaded" else "In list", 14f, pal.muted).apply { setPadding(pal.dp(12), 0, pal.dp(8), 0) })
+        else row.addView(iconButton(R.drawable.ic_download, "Download ${s.name}", pal.accent) { addFromBoard(e) })
+    }
+
+    private fun addFromBoard(e: Leaderboard.Entry) {
+        val s = e.engine
+        fun go() {
+            runCatching { Leaderboard.addToModels(hub.root, s) }.onFailure { notice = "Could not add ${s.name}: ${EngineHub.describe(it)}"; render(); return }
+            startDownload(hub.specs().firstOrNull { it.id == s.id } ?: s)
+        }
+        if (s.sizeBytes < BIG) return go()
+        AlertDialog.Builder(ctx)
+            .setMessage("${s.name} is ${mb(s.sizeBytes)}. Big models can take several seconds to turn speech into text on a phone. Download it anyway?")
+            .setPositiveButton("Download") { _, _ -> go() }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    /** Network, only when the user taps Check. Runs off the main thread. */
+    private fun checkBoard() {
+        val dir = ctx.filesDir ?: return
+        boardBusy = true; boardStatus = "Connecting to Hugging Face…"; render()
+        Thread {
+            val map = runCatching { ctx.assets.open("leaderboard-map.json").bufferedReader().use { it.readText() } }.getOrDefault("{}")
+            val r = runCatching { Leaderboard.fetch(dir, map) { p -> host.runOnUi { boardStatus = p; render() } } }
+            host.runOnUi {
+                boardBusy = false
+                r.onSuccess { board = it; boardStatus = null }
+                    .onFailure { boardStatus = "Could not check: ${EngineHub.describe(it)}. Are you online?" }
+                render()
+            }
+        }.start()
     }
 
     /** One compact line per model: state mark, name and facts, one trailing action. */
@@ -235,7 +302,8 @@ class SettingsUi(private val ctx: Context, private val host: SettingsHost) {
                 val pct = if (p!!.total > 0) (p.done * 100 / p.total).toInt() else 0
                 "$pct% of ${mb(p.total)}" + (p.failed?.let { " · $it" } ?: "")
             }
-            else -> listOfNotNull(mb(s.sizeBytes).takeIf { s.sizeBytes > 0 }, s.blurb.substringAfter(". ", s.blurb).removeSuffix(".").takeIf { it.isNotBlank() }).joinToString(" · ")
+            else -> listOfNotNull(board?.entries?.firstOrNull { it.engine.repo == s.repo && s.repo.isNotBlank() }?.let { "${"%.1f".format(it.wer)}% errors" },
+                mb(s.sizeBytes).takeIf { s.sizeBytes > 0 }, s.blurb.substringAfter(". ", s.blurb).removeSuffix(".").takeIf { it.isNotBlank() }).joinToString(" · ")
         }
         val texts = texts(s.name, facts)
         if (downloading) texts.addView(ProgressBar(ctx, null, android.R.attr.progressBarStyleHorizontal).apply {
@@ -300,6 +368,7 @@ class SettingsUi(private val ctx: Context, private val host: SettingsHost) {
 
     /** Called by the Activity with a folder the user picked. */
     fun onFolderPicked(requestCode: Int, tree: Uri) {
+        if (requestCode == PICK_NOTES_FOLDER) return useNotesFolder(tree)
         if (requestCode == PICK_MODEL_FOLDER) useFolder(tree) else if (requestCode == PICK_IMPORT) import(tree)
     }
 
@@ -381,8 +450,19 @@ class SettingsUi(private val ctx: Context, private val host: SettingsHost) {
         section("Suggestions", "Words you type often are learned on this phone and never leave it.") { c ->
             switchRow(c, "Word suggestions", "Tap a word above the keys to use it", prefs.suggestions) { prefs.suggestions = it }
             switchRow(c, "Fix typos as I type", "Fixes a clear slip when you press space. Backspace right after puts your word back.", prefs.autoCorrect) { prefs.autoCorrect = it }
+            switchRow(c, "Emoji with suggestions", "Shows an emoji that matches the word, or the one you use most. Tap it to add it after the word.", prefs.emojiSuggest) { prefs.emojiSuggest = it }
+            val spell = bolkeySpellCheckerOn(ctx)
+            actionRow(c, "Underline unknown words",
+                when (spell) {
+                    true -> "On. Apps show a red line under words Bolkey does not know. Tap the word, or move the cursor onto it, for the closest words."
+                    false -> "Off. In Android settings, pick Bolkey as the spell checker. Apps then show a red line under words Bolkey does not know."
+                    null -> "In Android settings, pick Bolkey as the spell checker. Apps then show a red line under words Bolkey does not know."
+                }, if (spell == true) "Change" else "Set up") { openSpellCheckerSettings(ctx) }
             val n = Suggest.learnedWords(ctx).size
             actionRow(c, "Learned words", if (n == 0) "None yet. Kept only on this phone." else "$n words, kept only on this phone", "Show") { show(Screen.LEARNED) }
+        }
+        section("Incognito", "Also on the keyboard: the hat-and-glasses key in the top bar. It stays on until you turn it off.") { c ->
+            switchRow(c, "Incognito", "Nothing is learned or kept: no new words, typo fixes, tap positions, clipboard history, recent emoji or dictation drafts.", prefs.incognito) { prefs.incognito = it }
         }
         section("Clipboard") { c ->
             switchRow(c, "Clipboard history", "Recent copies, kept only on this phone", prefs.clipboardHistory) {
@@ -644,10 +724,49 @@ class SettingsUi(private val ctx: Context, private val host: SettingsHost) {
             info(c, "Speech runtime: sherpa-onnx (Apache 2.0) with ONNX Runtime (MIT)")
             info(c, "Kotlin standard library: Apache 2.0")
             info(c, "Icons: Material Symbols, Apache 2.0")
-            info(c, "Emoji order: Unicode emoji data, Unicode License v3")
+            info(c, "Emoji order, names and search words: Unicode emoji data and CLDR, Unicode License v3")
             info(c, "English word list: Android Open Source Project, Apache License 2.0")
             info(c, "Language packs: AI4Bharat Aksharantar (CC BY 4.0) spellings and Leipzig Corpora Collection word counts (CC BY 4.0; Goldhahn, Eckart and Quasthoff, LREC 2012)")
         }
+    }
+
+    // --- Quick Note ---
+
+    private fun notes() {
+        val store = NoteStore(ctx)
+        section(null, "Tap the widget, the Quick Settings tile, or long-press the Bolkey icon. Bolkey listens at once. When you stop, you choose: Save (as a Markdown file in your folder), Share, Copy or Discard. Nothing is saved until you tap Save.") { c ->
+            actionRow(c, "Notes folder", store.describe(), if (store.picked) "Change" else "Choose") { host.pickFolder(PICK_NOTES_FOLDER) }
+            info(c, "Tip: pick your Obsidian vault (or a folder inside it). Audio goes in an \"audio\" folder next to the notes.")
+        }
+        section("Audio") { c ->
+            switchRow(c, "Keep audio", "Save the recording with each note you save. You can turn it off on any note before saving.", prefs.noteAudio) { prefs.noteAudio = it; render() }
+            if (prefs.noteAudio) choiceRow(c, "Audio quality", listOf(
+                "Standard: 16 kHz, about 15 MB per hour" to "standard",
+                "High: 48 kHz, about 70 MB per hour (for media work)" to "high",
+            ), prefs.noteQuality) { prefs.noteQuality = it }
+        }
+        section("Ways to start") { c ->
+            actionRow(c, "Home-screen widget", "A round mic button", "Add") {
+                if (!NoteWidget.requestPin(ctx)) { notice = "Your launcher can't add it from here. Long-press the home screen, tap Widgets, find Bolkey."; render() }
+            }
+            if (android.os.Build.VERSION.SDK_INT >= 33) actionRow(c, "Quick Settings tile", "Swipe down from any app, even the lock screen", "Add") { NoteTile.requestAdd(ctx) }
+            else info(c, "Quick Settings tile: swipe down twice, tap the pencil, and drag \"Quick note\" in.")
+            info(c, "App icon: long-press Bolkey's icon and tap \"Quick note\". You can drag it to the home screen too.")
+            actionRow(c, "Try it now", null, "Start") { host.open(NoteEntry.intent(ctx)) }
+        }
+    }
+
+    private fun useNotesFolder(tree: Uri) {
+        val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+        val ok = runCatching { ctx.contentResolver.takePersistableUriPermission(tree, flags) }.isSuccess
+        if (!ok) { notice = "Bolkey could not keep access to that folder. Try another one."; render(); return }
+        // Let go of the old folder, so Android's list of granted folders stays short.
+        prefs.notesFolder?.takeIf { it != tree.toString() }?.let { old ->
+            runCatching { ctx.contentResolver.releasePersistableUriPermission(Uri.parse(old), flags) }
+        }
+        prefs.notesFolder = tree.toString()
+        notice = "New notes go to ${NoteStore(ctx).describe()}."
+        render()
     }
 
     // --- UI kit: section label + rounded card of rows ---
@@ -776,5 +895,7 @@ class SettingsUi(private val ctx: Context, private val host: SettingsHost) {
     companion object {
         private const val SENTENCE = "the quick brown fox jumps over the lazy dog"
         private const val ROUNDS = 4
-        const val PICK_IMPORT = 2; const val PICK_MODEL_FOLDER = 3; const val PICK_PACK = 4; const val PICK_BACKUP_SAVE = 5; const val PICK_BACKUP_OPEN = 6 }
+        /** Ask before downloading a model bigger than this. */
+        private const val BIG = 1_200_000_000L
+        const val PICK_IMPORT = 2; const val PICK_MODEL_FOLDER = 3; const val PICK_PACK = 4; const val PICK_BACKUP_SAVE = 5; const val PICK_BACKUP_OPEN = 6; const val PICK_NOTES_FOLDER = 7 }
 }

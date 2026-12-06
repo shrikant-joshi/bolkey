@@ -188,6 +188,41 @@ class Prefs(ctx: Context) {
         get() = sp.getString("recentEmoji", "")!!.split(' ').filter { it.isNotEmpty() }
         set(v) = sp.edit().putString("recentEmoji", v.joinToString(" ")).apply()
 
+    /** How often each emoji was used ("emoji=count" pairs), for the most-used emoji in the suggestion strip. */
+    var emojiCounts: Map<String, Int>
+        get() = sp.getString("emojiCounts", "")!!.split(' ').mapNotNull { p ->
+            val i = p.lastIndexOf('='); if (i <= 0) null else p.substring(0, i) to (p.substring(i + 1).toIntOrNull() ?: return@mapNotNull null)
+        }.toMap()
+        set(v) = sp.edit().putString("emojiCounts", v.entries.joinToString(" ") { "${it.key}=${it.value}" }).apply()
+
+    /** Emoji next to word suggestions: one that matches the word, else the one used most. */
+    var emojiSuggest: Boolean
+        get() = sp.getBoolean("emojiSuggest", true)
+        set(v) = sp.edit().putBoolean("emojiSuggest", v).apply()
+
+    /**
+     * Incognito, turned on by the user: nothing typed or used is learned or kept (words, typo fixes,
+     * autocorrect tuning, tap positions, clipboard history, emoji use, dictation drafts).
+     */
+    var incognito: Boolean
+        get() = sp.getBoolean("incognito", false)
+        set(v) = sp.edit().putBoolean("incognito", v).apply()
+
+    /** Quick Note: the folder notes are saved in (a tree URI from Android's folder picker), or null. */
+    var notesFolder: String?
+        get() = sp.getString("notesFolder", null)
+        set(v) = sp.edit().putString("notesFolder", v).apply()
+
+    /** Quick Note: keep the audio next to the note. On unless the user turns it off. */
+    var noteAudio: Boolean
+        get() = sp.getBoolean("noteAudio", true)
+        set(v) = sp.edit().putBoolean("noteAudio", v).apply()
+
+    /** Quick Note audio quality: "standard" (16 kHz, 32 kbps) or "high" (48 kHz, 160 kbps). */
+    var noteQuality: String
+        get() = sp.getString("noteQuality", "standard") ?: "standard"
+        set(v) = sp.edit().putString("noteQuality", v).apply()
+
     /** Changes when a setting that needs a new keyboard view changes. */
     val lookKey get() = "$theme|$height|$numberRow|$oneHand"
 }

@@ -92,13 +92,20 @@ class KeyPreview(private val overlay: FrameLayout, private val pal: Palette) {
         return (x / cellW).toInt().coerceIn(0, cells - 1)
     }
 
-    /** Show a short line of text (e.g. a model name) under [anchor] for a moment. */
+    /** Show a short line of text (e.g. a model name) under [anchor] for a moment, inside the keyboard's width. */
     fun note(anchor: View, msg: String) {
         bubble.removeCallbacks(hideNow)
         note.text = msg
-        shape(FrameLayout.LayoutParams.WRAP_CONTENT, pal.dp(36), listOf(note), weighted = false)
+        // Measure now, so the bubble can be centred on the key and kept on screen (a right-edge key
+        // used to push it off the side). Long text is cut with "…" rather than going off screen.
+        val room = maxOf(pal.dp(80), overlay.width - pal.dp(16))
+        note.maxLines = 1; note.ellipsize = android.text.TextUtils.TruncateAt.END
+        note.measure(View.MeasureSpec.makeMeasureSpec(room, View.MeasureSpec.AT_MOST), View.MeasureSpec.UNSPECIFIED)
+        val w = minOf(note.measuredWidth, room)
+        shape(w, pal.dp(36), listOf(note), weighted = false)
+        note.layoutParams = (note.layoutParams as LinearLayout.LayoutParams).also { it.width = w }
         val (kx, ky) = offset(anchor)
-        bubble.translationX = kx.toFloat()
+        bubble.translationX = (kx + anchor.width / 2 - w / 2).coerceIn(pal.dp(8), maxOf(pal.dp(8), overlay.width - w - pal.dp(8))).toFloat()
         bubble.translationY = (ky + anchor.height + pal.dp(2)).toFloat()
         bubble.visibility = View.VISIBLE
         bubble.postDelayed(hideNow, 1500)

@@ -1,0 +1,18 @@
+{
+ "_note": "Open ASR Leaderboard model id -> sherpa-onnx export on Hugging Face, for exports whose card has no base_model field. Exports that name their base_model are found without this list.",
+ "map": {
+  "nvidia/parakeet-tdt-0.6b-v2": "csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8",
+  "nvidia/canary-180m-flash": "csukuangfj/sherpa-onnx-nemo-canary-180m-flash-en-es-de-fr-int8",
+  "nvidia/stt_en_conformer_ctc_large": "csukuangfj/sherpa-onnx-nemo-ctc-en-conformer-large",
+  "nvidia/stt_en_conformer_ctc_small": "csukuangfj/sherpa-onnx-nemo-ctc-en-conformer-small",
+  "distil-whisper/distil-large-v3.5": "csukuangfj/sherpa-onnx-whisper-distil-large-v3.5",
+  "openai/whisper-large-v3": "csukuangfj/sherpa-onnx-whisper-large-v3",
+  "openai/whisper-large-v2": "csukuangfj/sherpa-onnx-whisper-large-v2",
+  "openai/whisper-medium.en": "csukuangfj/sherpa-onnx-whisper-medium.en",
+  "openai/whisper-small.en": "csukuangfj/sherpa-onnx-whisper-small.en",
+  "openai/whisper-base.en": "csukuangfj/sherpa-onnx-whisper-base.en",
+  "openai/whisper-tiny.en": "csukuangfj/sherpa-onnx-whisper-tiny.en",
+  "moonshine-ai/moonshine-base": "csukuangfj/sherpa-onnx-moonshine-base-en-int8",
+  "moonshine-ai/moonshine-tiny": "csukuangfj/sherpa-onnx-moonshine-tiny-en-int8"
+ }
+}

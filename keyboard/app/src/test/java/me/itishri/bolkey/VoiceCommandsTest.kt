@@ -14,6 +14,11 @@ class VoiceCommandsTest {
         assertEquals("Note: buy milk; eggs", run("Note colon buy milk semicolon eggs"))
     }
 
+    @Test fun periodIsAPlainWord() {
+        assertEquals("The trial period ends Monday.", run("The trial period ends Monday full stop"))
+        assertEquals("Period.", run("Period."))
+    }
+
     @Test fun modelPunctuationAroundCommandsGoes() {
         assertEquals("Hello, how are you?", run("Hello. Comma, how are you, question mark."))
         assertEquals("Hello, how are you?", run("Hello, comma. How are you? Question mark."))

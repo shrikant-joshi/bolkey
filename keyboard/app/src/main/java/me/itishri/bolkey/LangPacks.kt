@@ -39,6 +39,12 @@ object LangPacks {
     /** Where packs download from: the public bolkey-packs repository. */
     const val BASE = "https://raw.githubusercontent.com/shrikant-joshi/bolkey-packs/main/"
 
+    /** A few letters for the globe key, so the keyboard always shows which dictionary is in use. */
+    fun badge(l: Info) = when (l.id) {
+        "en" -> "EN"; "hinglish" -> "HING"; "hi-phonetic" -> "हिं"; "mr-phonetic" -> "मरा"
+        else -> l.id.uppercase()
+    }
+
     fun info(id: String) = if (id == "en") ENGLISH else CATALOG.firstOrNull { it.id == id }
 
     private fun dir(ctx: Context) = File(ctx.filesDir, "packs").apply { mkdirs() }

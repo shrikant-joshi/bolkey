@@ -11,9 +11,11 @@ When you need to fix a word, the full keyboard is one tap away.
 - Pick a speech model in the app. English models range from 124 MB to 800 MB. Hindi and Marathi models are about 55 MB each.
 - Fillers like "um" and "uh" are left out. One tap removes "like", "kind of" and "sort of" too.
 - Undo and redo, one dictation at a time.
+- Quick Note: dictate a note from a widget, a Quick Settings tile or the app icon, and save it as Markdown (with the audio, if you like) to a folder you pick.
 
 **Keys**
 - Word suggestions and autocorrect that learn your words, on the phone only.
+- Spell check in any app: unknown words get a red underline, with Bolkey's closest words as fixes.
 - Hold a key for its number, symbol or accents.
 - Slide on the space bar to move the cursor. Slide left from Backspace to delete whole words.
 - Snippets: save text you write often and insert it with one tap, or with a short shortcut.
@@ -29,7 +31,7 @@ When you need to fix a word, the full keyboard is one tap away.
 ## Privacy
 
 - Speech, text, learned words, clipboard and snippets stay on the phone.
-- The app goes online only to download speech models and language packs, and only when you ask.
+- The app goes online only when you ask: to download speech models and language packs, or to check the Hugging Face list of models.
 - Password and incognito fields: nothing is learned or saved.
 
 ## Requirements

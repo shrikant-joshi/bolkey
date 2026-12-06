@@ -13,6 +13,7 @@ class BackupTest {
         pinned = listOf("pinned one", "pinned \"two\""),
         tapMap = "a:1,2;b:-3,0",
         fixKept = 4.5f, fixUndone = 0.25f,
+        used = mapOf("the" to 40, "to" to 12),
         settings = mapOf("theme" to "dark", "height" to 1.15f, "vibration" to 2, "autoCap" to false,
             "someLong" to 123456789012L, "tags" to setOf("x", "y"), "app:com.whatsapp" to "fluid-speech-pro"),
     )

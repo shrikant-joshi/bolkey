@@ -7,11 +7,18 @@ import android.media.MediaRecorder
 import kotlin.math.sqrt
 
 /**
- * Records 16 kHz mono audio on its own thread until stop() or cancel().
+ * Records mono audio on its own thread until stop() or cancel(). The models always get 16 kHz.
+ * [rate] is what the mic records at: 16 kHz, or 48 kHz for Quick Note's High audio quality (then a
+ * 16 kHz copy is made for the model). [onPcm] gets every raw block at [rate] (for saving the audio).
  * [onLevel] gets a 0..1 loudness value about 10 times a second (from the record thread).
  */
-class Recorder(private val onLevel: (Float) -> Unit) {
-    private val chunk = SAMPLE_RATE / 10
+class Recorder(
+    private val rate: Int = SAMPLE_RATE,
+    private val onPcm: ((ShortArray, Int) -> Unit)? = null,
+    private val onLevel: (Float) -> Unit,
+) {
+    private val chunk = rate / 10
+    private val down = if (rate == SAMPLE_RATE) null else Downsampler(rate / SAMPLE_RATE)
     private val maxSamples = SAMPLE_RATE * MAX_SECONDS
     private var thread: Thread? = null
     @Volatile private var running = false
@@ -44,12 +51,14 @@ class Recorder(private val onLevel: (Float) -> Unit) {
                     val n = rec.read(shorts, 0, chunk)
                     if (n < 0) { running = false; lost = true; break }   // mic taken away (call, other app)
                     if (n == 0) continue
-                    val f = FloatArray(n) { shorts[it] / 32768f }
+                    onPcm?.invoke(shorts, n)
+                    val raw = FloatArray(n) { shorts[it] / 32768f }
                     var sum = 0.0
-                    for (x in f) sum += x * x
+                    for (x in raw) sum += x * x
                     onLevel((sqrt(sum / n) * 8).toFloat().coerceIn(0f, 1f))
+                    val f = down?.process(raw) ?: raw
                     synchronized(parts) {
-                        if (total < maxSamples) { parts.add(f); total += n } else full = true
+                        if (total < maxSamples) { parts.add(f); total += f.size } else full = true
                     }
                 }
             } catch (e: Throwable) {
@@ -88,4 +97,40 @@ class Recorder(private val onLevel: (Float) -> Unit) {
     fun cancel() { stop() }
 
     companion object { const val MAX_SECONDS = 120 }
+}
+
+/**
+ * Makes 16 kHz from a higher rate that is a whole multiple of it (48 kHz -> factor 3): a low-pass
+ * filter (windowed sinc, cut at 7.2 kHz) so nothing above 8 kHz folds back, then every [factor]-th
+ * sample. Keeps its state between blocks, so pieces join without clicks.
+ */
+class Downsampler(private val factor: Int) {
+    private val taps: FloatArray = run {
+        val n = 16 * factor + 1
+        val fc = 0.45 / factor   // cut-off as a fraction of the input rate
+        val m = (n - 1) / 2.0
+        val h = DoubleArray(n) { i ->
+            val x = i - m
+            val sinc = if (x == 0.0) 2 * fc else kotlin.math.sin(2 * Math.PI * fc * x) / (Math.PI * x)
+            sinc * (0.54 - 0.46 * kotlin.math.cos(2 * Math.PI * i / (n - 1)))   // Hamming window
+        }
+        val sum = h.sum()
+        FloatArray(n) { (h[it] / sum).toFloat() }
+    }
+    private val hist = FloatArray(taps.size - 1)
+    private var phase = 0
+
+    fun process(input: FloatArray): FloatArray {
+        val buf = hist + input
+        val out = ArrayList<Float>(input.size / factor + 1)
+        var i = phase
+        while (i < input.size) {
+            var acc = 0f
+            for (k in taps.indices) acc += taps[k] * buf[i + k]
+            out.add(acc); i += factor
+        }
+        phase = i - input.size
+        buf.copyInto(hist, 0, buf.size - hist.size, buf.size)
+        return out.toFloatArray()
+    }
 }

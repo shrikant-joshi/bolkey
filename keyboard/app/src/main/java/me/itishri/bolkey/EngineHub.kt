@@ -20,12 +20,12 @@ class EngineHub(private val ctx: Context) {
     val modelsDir: File get() = prefs.modelFolder?.takeIf { hasAllFiles() }?.let(::File) ?: appModelsDir
 
     fun usingFolder() = prefs.modelFolder != null && hasAllFiles()
-    // Made on first use: Settings and the setup guide only list models, so they never start this thread.
-    private val worker by lazy { Executors.newSingleThreadExecutor { r -> Thread(r, "bolkey-engine") } }
     private var closed = false
     private val main = Handler(Looper.getMainLooper())
-
-    @Volatile private var loaded: OfflineEngine? = null
+    private val worker get() = sharedWorker
+    private var loaded: OfflineEngine?
+        get() = sharedLoaded
+        set(v) { sharedLoaded = v }
 
     /** The built-in catalog, plus any extra engines from a models.json pushed next to models/. */
     /** The built-in catalog never changes while the app runs, so parse it once. */
@@ -65,14 +65,13 @@ class EngineHub(private val ctx: Context) {
         }
     }
 
-    /** Free the model memory (e.g. when memory is low). */
-    fun unload() { if (!closed) worker.execute { runCatching { loaded?.close() }; loaded = null } }
+    /** Free the model memory (e.g. when memory is low). Skipped while a Quick Note is using it. */
+    fun unload() { if (!closed) worker.execute { if (pins.get() == 0) { runCatching { loaded?.close() }; loaded = null } } }
 
-    /** The keyboard is going away: free the model and end the thread (after any queued work). */
+    /** The keyboard is going away: free the model (unless a Quick Note is using it). The shared thread stays. */
     fun close() {
         if (closed) return
         unload(); closed = true
-        worker.shutdown()
     }
 
     private fun ensure(spec: EngineSpec): OfflineEngine {
@@ -83,6 +82,18 @@ class EngineHub(private val ctx: Context) {
     }
 
     companion object {
+        /**
+         * The keyboard and Quick Note run in one process and share ONE loaded model and ONE engine
+         * thread, so using both never holds the model in memory twice. Made on first use: Settings
+         * and the setup guide only list models, so they never start this thread.
+         */
+        private val sharedWorker by lazy { Executors.newSingleThreadExecutor { r -> Thread(r, "bolkey-engine").apply { isDaemon = true } } }
+        @Volatile private var sharedLoaded: OfflineEngine? = null
+        /** How many Quick Notes are using the model now. While above 0, unload() does nothing. */
+        private val pins = java.util.concurrent.atomic.AtomicInteger(0)
+        fun pin() { pins.incrementAndGet() }
+        fun unpin() { if (pins.decrementAndGet() < 0) pins.set(0) }
+
         /** "All files access" exists from Android 11. */
         fun hasAllFiles() = android.os.Build.VERSION.SDK_INT >= 30 &&
             runCatching { android.os.Environment.isExternalStorageManager() }.getOrDefault(false)

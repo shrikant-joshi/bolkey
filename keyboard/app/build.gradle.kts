@@ -12,8 +12,8 @@ android {
         applicationId = "me.itishri.bolkey"
         minSdk = 29
         targetSdk = 35
-        versionCode = 28
-        versionName = "0.5.3"
+        versionCode = 38
+        versionName = "0.7.4"
         ndk { abiFilters += listOf("arm64-v8a") } // high-end phones only
     }
 
@@ -29,6 +29,12 @@ android {
         }
     }
     buildTypes {
+        // Dev builds get their own app ID, name and icon colour (src/debug/res), so they install
+        // next to the public release instead of replacing it. Release builds are unchanged.
+        debug {
+            applicationIdSuffix = ".dev"
+            versionNameSuffix = "-dev"
+        }
         release {
             isMinifyEnabled = false
             signingConfig = signingConfigs.getByName(if (keystore != null) "release" else "debug")

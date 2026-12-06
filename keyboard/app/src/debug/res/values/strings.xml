@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dev build names, so it is easy to tell apart from the public app in the launcher and keyboard list. -->
+<resources>
+    <string name="app_name">Bolkey Dev</string>
+    <string name="ime_name">Bolkey Dev voice keyboard</string>
+    <string name="spell_name">Bolkey Dev</string>
+    <string name="note_short">Dev note</string>
+</resources>

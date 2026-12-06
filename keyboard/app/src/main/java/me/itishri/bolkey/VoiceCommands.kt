@@ -37,7 +37,7 @@ object VoiceCommands {
 
     private val COMMANDS = listOf(
         Cmd("comma", Kind.ATTACH, ","),
-        Cmd("full stop", Kind.ATTACH, "."), Cmd("period", Kind.ATTACH, "."),
+        Cmd("full stop", Kind.ATTACH, "."),   // not "period": too common as a plain word
         Cmd("question mark", Kind.ATTACH, "?"),
         Cmd("exclamation mark", Kind.ATTACH, "!"), Cmd("exclamation point", Kind.ATTACH, "!"),
         Cmd("colon", Kind.ATTACH, ":"),
@@ -95,7 +95,9 @@ object VoiceCommands {
         var capsWord = false
         var undoLast = false
         var lastWasCmd = false
-        val lastLine = before.substringAfterLast('\n')
+        // The line the list is on: the cursor's line, or the line above when Enter was just pressed after an item.
+        val lines = before.split('\n')
+        val lastLine = if (lines.size >= 2 && lines.last().isEmpty()) lines[lines.size - 2] else lines.last()
         var list = when {                 // 0 none, -1 bullets, n numbered (last number)
             lastLine.startsWith(BULLET) -> -1
             else -> NUMBERED_LINE.find(lastLine)?.groupValues?.get(1)?.toIntOrNull() ?: 0
@@ -123,8 +125,9 @@ object VoiceCommands {
             Group.EDIT -> on.editing
             Group.ALWAYS -> on.punctuation || on.formatting || on.editing
         }
-        fun match(i: Int): Cmd? = COMMANDS.firstOrNull { c ->
-            enabled(c) && i + c.words.size <= toks.size && c.words.indices.all { toks[i + it].key == c.words[it] }
+        /** [any]: also commands whose group is off (after "literal", which always types the words). */
+        fun match(i: Int, any: Boolean = false): Cmd? = COMMANDS.firstOrNull { c ->
+            (any || enabled(c)) && i + c.words.size <= toks.size && c.words.indices.all { toks[i + it].key == c.words[it] }
         }
 
         var i = 0
@@ -141,7 +144,7 @@ object VoiceCommands {
             }
             val n = c.words.size
             if (c.kind == Kind.LITERAL) {
-                val next = if (i + 1 < toks.size) match(i + 1) else null
+                val next = if (i + 1 < toks.size) match(i + 1, any = true) else null
                 if (next == null) {   // "the literal meaning": a plain word
                     if (tail.isNotEmpty()) { trimSpaces(); out.append(tail) }
                     word(toks[i].body); tail = toks[i].tail; lastWasCmd = false; i++; continue
@@ -197,7 +200,8 @@ object VoiceCommands {
                     val cut = body.indexOfLast { it in ".!?\n" }
                     out.setLength(0)
                     if (cut >= 0) out.append(body, 0, cut + 1)
-                    lowerNext = false; upperNext = false; glue = false
+                    // What follows starts a sentence when an earlier one is kept; at the start, the keyboard fits the case.
+                    lowerNext = false; upperNext = out.isNotEmpty(); glue = false
                 }
                 Kind.LITERAL -> Unit
             }

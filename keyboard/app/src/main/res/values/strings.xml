@@ -2,4 +2,11 @@
 <resources>
     <string name="app_name">Bolkey</string>
     <string name="ime_name">Bolkey voice keyboard</string>
+    <string name="spell_name">Bolkey</string>
+    <string name="spell_en_us">English (US)</string>
+    <string name="spell_en_gb">English (UK)</string>
+    <string name="spell_en_in">English (India)</string>
+    <string name="note_start">New Quick Note</string>
+    <string name="note_short">Quick note</string>
+    <string name="note_widget_desc">One tap to dictate a note</string>
 </resources>

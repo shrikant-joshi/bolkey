@@ -1,0 +1,1 @@
+{"sha":"9077164e0d3dd1d5353743e89ceaa1d3a770838c","siblings":[{"rfilename":".gitattributes","size":1561},{"rfilename":"decoder.int8.onnx","size":74437848},{"rfilename":"encoder.int8.onnx","size":132678643},{"rfilename":"test_wavs/de.wav","size":121388},{"rfilename":"test_wavs/en.wav","size":184608},{"rfilename":"tokens.txt","size":53555}]}

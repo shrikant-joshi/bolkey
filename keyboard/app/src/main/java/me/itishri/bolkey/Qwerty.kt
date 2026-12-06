@@ -322,7 +322,7 @@ class QwertyView(ctx: android.content.Context, private val keys: Keys, private v
 
     /** Opt-in learning: keep where this tap landed unless the next key is Backspace. */
     private fun learnFrom(key: KeyView, rect: android.graphics.RectF, x: Float, y: Float) {
-        if (!prefs.learnTaps || onRawDown != null) return
+        if (!prefs.learnTaps || prefs.incognito || onRawDown != null) return
         pendingTap?.let { if (key.contentDescription != "Backspace") taps.learn(it.c, it.fx, it.fy) }
         pendingTap = letterOf(key)?.let { c ->
             val fx = (x - rect.centerX()) / rect.width(); val fy = (y - rect.centerY()) / rect.height()
