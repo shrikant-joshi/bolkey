@@ -1,6 +1,8 @@
 package me.itishri.bolkey
 
 import com.k2fsa.sherpa.onnx.FeatureConfig
+import com.k2fsa.sherpa.onnx.OfflineCanaryModelConfig
+import com.k2fsa.sherpa.onnx.OfflineWhisperModelConfig
 import com.k2fsa.sherpa.onnx.OfflineModelConfig
 import com.k2fsa.sherpa.onnx.OfflineMoonshineModelConfig
 import com.k2fsa.sherpa.onnx.OfflineNemoEncDecCtcModelConfig
@@ -18,7 +20,7 @@ data class RemoteFile(val src: String, val dst: String, val size: Long)
 /**
  * One entry in catalog.json or models.json. Model files live under <externalFiles>/models/<dir>/.
  * Offline (whole-clip) engines only.
- * kind: offline_transducer | offline_ctc | offline_moonshine
+ * kind: offline_transducer | offline_ctc | offline_moonshine | offline_whisper | offline_canary
  */
 data class EngineSpec(
     val id: String,
@@ -35,6 +37,8 @@ data class EngineSpec(
     val cachedDecoder: String = "",
     val tokens: String = "tokens.txt",
     val threads: Int = 4,
+    /** Spoken language for Whisper and Canary ("" for English-only Whisper). */
+    val language: String = "en",
     val langs: List<String> = emptyList(),
     val shortTag: String = "",
     val blurb: String = "",
@@ -56,16 +60,31 @@ data class EngineSpec(
         "offline_transducer" -> listOf(encoder, decoder, joiner, tokens)
         "offline_ctc" -> listOf(model, tokens)
         "offline_moonshine" -> listOf(preprocessor, encoder, uncachedDecoder, cachedDecoder, tokens)
+        "offline_whisper", "offline_canary" -> listOf(encoder, decoder, tokens)
         else -> emptyList()
     }
 
-    val supported get() = kind in setOf("offline_transducer", "offline_ctc", "offline_moonshine")
+    val supported get() = kind in KINDS
+
+    /** The same JSON shape [parse] reads. */
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("id", id); put("name", name); put("kind", kind); put("dir", dir)
+        listOf("modelType" to modelType, "encoder" to encoder, "decoder" to decoder, "joiner" to joiner, "model" to model,
+            "preprocessor" to preprocessor, "uncachedDecoder" to uncachedDecoder, "cachedDecoder" to cachedDecoder,
+            "tag" to shortTag, "blurb" to blurb, "repo" to repo, "license" to license)
+            .forEach { (k, v) -> if (v.isNotEmpty()) put(k, v) }
+        put("tokens", tokens); put("threads", threads); put("language", language); put("revision", revision)
+        put("langs", org.json.JSONArray(langs))
+        put("files", org.json.JSONArray().apply { remote.forEach { f -> put(JSONObject().put("src", f.src).put("dst", f.dst).put("size", f.size)) } })
+    }
 
     /** File names missing on disk. A missing file would crash native code, so check first. */
     fun missing(modelsRoot: File): List<String> =
         files().filter { it.isBlank() || !File(File(modelsRoot, dir), it).isFile }
 
     companion object {
+        val KINDS = setOf("offline_transducer", "offline_ctc", "offline_moonshine", "offline_whisper", "offline_canary")
+
         fun parse(json: String): List<EngineSpec> {
             val arr = JSONObject(json).getJSONArray("engines")
             return (0 until arr.length()).map { i ->
@@ -87,6 +106,7 @@ data class EngineSpec(
                     cachedDecoder = o.optString("cachedDecoder"),
                     tokens = o.optString("tokens", "tokens.txt"),
                     threads = o.optInt("threads", 4),
+                    language = o.optString("language", "en"),
                     langs = if (langs == null) emptyList() else (0 until langs.length()).map(langs::getString),
                     shortTag = o.optString("tag"),
                     blurb = o.optString("blurb"),
@@ -127,6 +147,14 @@ class OfflineEngine(val spec: EngineSpec, modelsRoot: File) : AutoCloseable {
                 ),
                 tokens = p(spec.tokens), numThreads = spec.threads,
             )
+            "offline_whisper" -> OfflineModelConfig(
+                whisper = OfflineWhisperModelConfig(encoder = p(spec.encoder), decoder = p(spec.decoder), language = spec.language, task = "transcribe"),
+                tokens = p(spec.tokens), numThreads = spec.threads,
+            )
+            "offline_canary" -> OfflineModelConfig(
+                canary = OfflineCanaryModelConfig(encoder = p(spec.encoder), decoder = p(spec.decoder), srcLang = spec.language, tgtLang = spec.language, usePnc = true),
+                tokens = p(spec.tokens), numThreads = spec.threads,
+            )
             else -> error("Not an offline engine: ${spec.kind}")
         }
         rec = OfflineRecognizer(
@@ -138,7 +166,16 @@ class OfflineEngine(val spec: EngineSpec, modelsRoot: File) : AutoCloseable {
         )
     }
 
-    fun transcribe(samples: FloatArray): String {
+    /**
+     * Whisper and Canary hear at most about 30 seconds at a time, so a longer clip is cut into
+     * pieces at quiet moments and the texts are joined. Other engines take the whole clip.
+     */
+    fun transcribe(samples: FloatArray): String =
+        if (spec.kind == "offline_whisper" || spec.kind == "offline_canary")
+            pieces(samples, MAX_PIECE).joinToString(" ") { decode(it) }.trim()
+        else decode(samples)
+
+    private fun decode(samples: FloatArray): String {
         val s = rec.createStream()
         try {
             s.acceptWaveform(samples, SAMPLE_RATE)
@@ -150,4 +187,27 @@ class OfflineEngine(val spec: EngineSpec, modelsRoot: File) : AutoCloseable {
     }
 
     override fun close() = rec.release()
+
+    companion object {
+        const val MAX_PIECE = 25 * SAMPLE_RATE
+
+        /** Cut [x] into pieces of at most [max] samples, each cut at the quietest 0.1 s in its last third. */
+        fun pieces(x: FloatArray, max: Int): List<FloatArray> {
+            val out = ArrayList<FloatArray>()
+            var start = 0
+            val frame = SAMPLE_RATE / 10
+            while (x.size - start > max) {
+                var best = start + max; var bestE = Float.MAX_VALUE
+                var f = start + max * 2 / 3
+                while (f + frame <= start + max) {
+                    var e = 0f; for (i in f until f + frame) e += x[i] * x[i]
+                    if (e < bestE) { bestE = e; best = f + frame / 2 }
+                    f += frame
+                }
+                out += x.copyOfRange(start, best); start = best
+            }
+            out += x.copyOfRange(start, x.size)
+            return out
+        }
+    }
 }

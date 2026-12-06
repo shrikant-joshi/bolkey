@@ -8,7 +8,8 @@ Bolkey's own code is under the BSD 3-Clause License (see `LICENSE`). It includes
 |---|---|---|---|
 | English word list with frequencies | `keyboard/app/src/main/assets/dict_en.txt` | Android Open Source Project (AOSP) LatinIME `en_US` word list | Apache License 2.0 |
 | Emoji list and groups | `keyboard/app/src/main/assets/emoji.txt` | Unicode `emoji-test.txt` 15.1 | Unicode License v3 |
-| Icons | `keyboard/app/src/main/res/drawable/ic_*.xml` (except the app icon and the Shift icons) | Google Material Symbols | Apache License 2.0 |
+| Emoji names and search keywords | `keyboard/app/src/main/assets/emoji_en.tsv` | Unicode CLDR 49 English annotations (built with `tools/emoji/build_emoji_keywords.py`) | Unicode License v3 |
+| Icons | `keyboard/app/src/main/res/drawable/ic_*.xml` (except the app icon, the Shift icons and the incognito icon) | Google Material Symbols | Apache License 2.0 |
 
 ## Used at build time (downloaded, not in this repository)
 
@@ -28,6 +29,8 @@ Speech models (from Hugging Face, pinned to exact revisions in `keyboard/app/src
 | Parakeet TDT 0.6B v2 (NVIDIA, sherpa-onnx export) | CC BY 4.0 |
 | Moonshine Base and Tiny (Useful Sensors, sherpa-onnx export) | MIT |
 | Shruti Hindi and Marathi (Udgam Labs) | Apache License 2.0 |
+
+Voice models > Find more models reads the public Hugging Face Open ASR Leaderboard (https://huggingface.co/spaces/hf-audio/open_asr_leaderboard) when the user taps Check. Each model it lists comes from a sherpa-onnx export on Hugging Face and shows its own license in the app.
 
 Language packs (from https://github.com/shrikant-joshi/bolkey-packs, built with `tools/packs/build_packs.py`):
 

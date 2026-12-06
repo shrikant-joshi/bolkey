@@ -16,7 +16,15 @@ class KeyView(ctx: Context, private val pal: Palette) : TextView(ctx) {
     var lowPriority = false
     var iconTint: Int = pal.text
         set(v) { field = v; invalidate() }
+    /** A short word under the icon, e.g. the typing language on the globe key. */
+    var badge: String? = null
+        set(v) { field = v; invalidate() }
 
+    private val badgePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        textAlign = Paint.Align.CENTER
+        textSize = pal.dp(10).toFloat()
+        isFakeBoldText = true
+    }
     private val hintPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textAlign = Paint.Align.RIGHT
         textSize = pal.dp(10).toFloat()
@@ -29,12 +37,19 @@ class KeyView(ctx: Context, private val pal: Palette) : TextView(ctx) {
 
     override fun onDraw(c: Canvas) {
         super.onDraw(c)
+        val b = badge
         icon?.let { d ->
-            val s = pal.dp(22)
-            val l = (width - s) / 2; val t = (height - s) / 2
+            // With a badge: a smaller icon, raised, and the badge under it.
+            val s = pal.dp(if (b == null) 22 else 17)
+            val gap = pal.dp(1); val bh = if (b == null) 0 else gap + badgePaint.textSize.toInt()
+            val l = (width - s) / 2; val t = (height - s - bh) / 2
             d.setBounds(l, t, l + s, t + s)
             d.setTint(iconTint)
             d.draw(c)
+            if (b != null) {
+                badgePaint.color = iconTint
+                c.drawText(b, width / 2f, (t + s + gap).toFloat() - badgePaint.ascent(), badgePaint)
+            }
         }
         hint?.let { h ->
             hintPaint.color = pal.muted

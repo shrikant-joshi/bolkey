@@ -27,12 +27,44 @@ class ScreensTest {
 
     @Test fun main() = shot(SettingsUi.Screen.MAIN)
     @Test fun models() = shot(SettingsUi.Screen.MODELS)
+
+    /** Voice models after "Check the leaderboard" (sample rows; the real list comes from Hugging Face). */
+    @Test fun modelsLeaderboard() {
+        val ui = SettingsUi(paparazzi.context, host)
+        fun e(id: String, wer: Double, kind: String, size: Long, lic: String) = Leaderboard.Entry(id, wer, 0,
+            EngineSpec(id = "lb-$id", name = Leaderboard.pretty(id), kind = kind, repo = "csukuangfj/x-$id", license = lic, remote = listOf(RemoteFile("a", "a", size))))
+        ui.board = Leaderboard.Result(1_764_806_400_000L, 65, listOf(
+            e("moondream/parakeet-ultra", 5.32, "offline_transducer", 670_000_000, "cc-by-4.0"),
+            e("nvidia/canary-180m-flash", 7.12, "offline_canary", 207_000_000, "CC BY 4.0"),
+            e("openai/whisper-small.en", 8.59, "offline_whisper", 375_000_000, "MIT"),
+        ))
+        ui.show(SettingsUi.Screen.MODELS)
+        paparazzi.snapshot(ui.root, "models_leaderboard")
+    }
     @Test fun voice() = shot(SettingsUi.Screen.VOICE)
     @Test fun typing() = shot(SettingsUi.Screen.TYPING)
     @Test fun look() = shot(SettingsUi.Screen.LOOK)
     @Test fun languages() = shot(SettingsUi.Screen.LANGUAGES)
     @Test fun calibrate() = shot(SettingsUi.Screen.CALIBRATE)
     @Test fun backup() = shot(SettingsUi.Screen.BACKUP)
+    @Test fun notes() = shot(SettingsUi.Screen.NOTES)
+
+    private fun noteSheet(v: NoteSheet.Shown, name: String) {
+        val acts = object : NoteSheet.Actions {
+            override fun stop() {}; override fun dropAudio() {}; override fun share(text: String) {}
+            override fun copy(text: String) {}; override fun close() {}; override fun settings() {}
+            override fun save(text: String) {}; override fun discard() {}; override fun pickFolder() {}
+        }
+        val sheet = NoteSheet(paparazzi.context, Palette(paparazzi.context), acts)
+        sheet.show(v)
+        paparazzi.snapshot(sheet.root, name)
+    }
+
+    @Test fun noteListening() = noteSheet(NoteSheet.Shown(NoteSheet.Mode.LISTENING, "Call Ravi about the episode edit", "Listening… tap to stop", true), "note_listening")
+    @Test fun noteReady() = noteSheet(NoteSheet.Shown(NoteSheet.Mode.READY, "Call Ravi about the episode edit before Friday.", "Not saved yet", true,
+        where = "You'll choose a folder when you save"), "note_ready")
+    @Test fun noteSaved() = noteSheet(NoteSheet.Shown(NoteSheet.Mode.SAVED, "Call Ravi about the episode edit before Friday.", "Saved to Documents/Vault", true,
+        name = "2026-12-03 2014 Call Ravi about the episode.md"), "note_saved")
     @Test fun shortcuts() {
         shot(SettingsUi.Screen.SHORTCUTS)
     }
@@ -119,6 +151,40 @@ class KeyboardShotTest {
         preview.show(g, listOf("g"))
         paparazzi.snapshot(root, "qwerty")
     }
+
+    /** Top bar with the language on the globe key, and the language note after a tap: it must stay on screen. */
+    private fun toolbar(lang: LangPacks.Info, name: String) {
+        val ctx = paparazzi.context
+        val pal = Palette(ctx)
+        val keys = Keys(ctx, pal)
+        fun small(label: String, icon: Int) = keys.key(label, 0f, icon = icon) {}.apply { background = pal.keyBg(pal.bg) }
+        val globe = small("Language", R.drawable.ic_language).apply { badge = LangPacks.badge(lang) }
+        val bar = android.widget.LinearLayout(ctx).apply {
+            setBackgroundColor(pal.bg)
+            listOf(R.drawable.ic_incognito, R.drawable.ic_text_snippet, R.drawable.ic_content_paste, R.drawable.ic_mood, R.drawable.ic_settings).forEach {
+                addView(small("x", it), android.widget.LinearLayout.LayoutParams(0, -1, 1f))
+            }
+            addView(globe, android.widget.LinearLayout.LayoutParams(0, -1, 1f))
+            addView(small("Keys", R.drawable.ic_keyboard), android.widget.LinearLayout.LayoutParams(pal.dp(44), -1))
+        }
+        val content = android.widget.LinearLayout(ctx).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            setBackgroundColor(pal.bg)
+            addView(bar, android.widget.LinearLayout.LayoutParams(-1, pal.dp(44)))
+            addView(android.view.View(ctx), android.widget.LinearLayout.LayoutParams(-1, pal.dp(60)))
+        }
+        val root = android.widget.FrameLayout(ctx).apply { addView(content) }
+        val preview = KeyPreview(root, pal)
+        val w = ctx.resources.displayMetrics.widthPixels
+        root.measure(android.view.View.MeasureSpec.makeMeasureSpec(w, android.view.View.MeasureSpec.EXACTLY), android.view.View.MeasureSpec.makeMeasureSpec(0, android.view.View.MeasureSpec.UNSPECIFIED))
+        root.layout(0, 0, root.measuredWidth, root.measuredHeight)
+        preview.note(globe, lang.name)
+        paparazzi.snapshot(root, name)
+    }
+
+    @Test fun toolbarEnglish() = toolbar(LangPacks.ENGLISH, "toolbar_en")
+    @Test fun toolbarHindi() = toolbar(LangPacks.info("hi-phonetic")!!, "toolbar_hi")
+    @Test fun toolbarHinglish() = toolbar(LangPacks.info("hinglish")!!, "toolbar_hinglish")
 
     private fun field(f: QwertyView.Field, icon: Int, name: String) {
         val ctx = paparazzi.context

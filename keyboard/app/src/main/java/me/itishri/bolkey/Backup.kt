@@ -21,7 +21,7 @@ object Backup {
 
     /** Keys in prefs "bolkey" that never go in [Data.settings]. The first four have their own place in the file. */
     private val OWN = setOf("pinnedClips", "shortcuts", "tapMap", "fixKept", "fixUndone")
-    private val PHONE_ONLY = setOf("clips", "modelFolder", "onboarded")
+    private val PHONE_ONLY = setOf("clips", "modelFolder", "onboarded", "incognito")
     private fun isSetting(k: String) = k !in OWN && k !in PHONE_ONLY
 
     data class Data(
@@ -34,6 +34,8 @@ object Backup {
         val fixUndone: Float = 0f,
         /** Boolean, Int, Long, Float, String or Set<String>, as SharedPreferences holds them. */
         val settings: Map<String, Any> = emptyMap(),
+        /** How often dictionary words were typed: only orders suggestions. Not learned words. */
+        val used: Map<String, Int> = emptyMap(),
     ) {
         /** One line for the user: what this holds. */
         fun summary(): String = listOfNotNull(
@@ -53,6 +55,7 @@ object Backup {
     fun toJson(d: Data, appVersion: String, saved: String): String = JSONObject().apply {
         put("app", "bolkey"); put("format", FORMAT); put("appVersion", appVersion); put("saved", saved)
         put("learnedWords", JSONObject().apply { d.words.toSortedMap().forEach { (k, v) -> put(k, v) } })
+        put("wordUse", JSONObject().apply { d.used.toSortedMap().forEach { (k, v) -> put(k, v) } })
         put("typingFixes", JSONObject().apply { d.fixes.toSortedMap().forEach { (k, v) -> put(k, v) } })
         put("snippets", JSONObject().apply { d.snippets.forEach { (k, v) -> put(k, v) } })
         put("pinnedClips", JSONArray(d.pinned))
@@ -84,6 +87,7 @@ object Backup {
         require(o.optInt("format", 0) in 1..FORMAT) { "This backup was made by a newer Bolkey. Update Bolkey, then try again." }
         fun obj(name: String) = o.optJSONObject(name) ?: JSONObject()
         val words = obj("learnedWords").let { w -> w.keys().asSequence().associateWith { w.optInt(it) }.filter { it.key.isNotBlank() && it.value > 0 } }
+        val used = obj("wordUse").let { w -> w.keys().asSequence().associateWith { w.optInt(it) }.filter { it.key.isNotBlank() && it.value > 0 } }
         val fixes = obj("typingFixes").let { f -> f.keys().asSequence().associateWith { f.optString(it) }.filter { it.key.isNotBlank() && it.value.isNotBlank() } }
         val snippets = obj("snippets").let { s -> s.keys().asSequence().associateWith { s.optString(it) }.filter { it.value.isNotEmpty() } }
         val pinned = o.optJSONArray("pinnedClips")?.let { a -> (0 until a.length()).map(a::optString).filter { it.isNotEmpty() } } ?: emptyList()
@@ -103,7 +107,7 @@ object Backup {
             v?.let { k to it }
         }.toMap()
         return Data(words, fixes, snippets, pinned, o.optString("tapCalibration", ""),
-            tune.optDouble("kept", 0.0).toFloat(), tune.optDouble("undone", 0.0).toFloat(), settings)
+            tune.optDouble("kept", 0.0).toFloat(), tune.optDouble("undone", 0.0).toFloat(), settings, used)
     }
 
     /**
@@ -120,12 +124,14 @@ object Backup {
         fixKept = if (phone.fixKept == 0f && phone.fixUndone == 0f) file.fixKept else phone.fixKept,
         fixUndone = if (phone.fixKept == 0f && phone.fixUndone == 0f) file.fixUndone else phone.fixUndone,
         settings = file.settings + phone.settings,
+        used = file.used + phone.used.mapValues { (k, v) -> maxOf(v, file.used[k] ?: 0) },
     )
 
     // --- Phone side ---
 
     private fun learnedFile(ctx: Context) = File(ctx.filesDir, "learned_words.txt")
     private fun fixesFile(ctx: Context) = File(ctx.filesDir, "my_fixes.txt")
+    private fun usedFile(ctx: Context) = File(ctx.filesDir, Suggest.USED_FILE)
 
     private fun readTsv(f: File): Map<String, String> = runCatching {
         f.readLines().mapNotNull { l -> l.split('\t').takeIf { it.size == 2 }?.let { it[0] to it[1] } }.toMap()
@@ -144,12 +150,14 @@ object Backup {
             fixKept = prefs.fixKept,
             fixUndone = prefs.fixUndone,
             settings = all.filterKeys(::isSetting).filterValues { it != null }.mapValues { it.value!! },
+            used = readTsv(usedFile(ctx)).mapValues { it.value.toIntOrNull() ?: 0 }.filterValues { it > 0 },
         )
     }
 
     /** Make the phone hold [d]. Clipboard history, the models folder and setup state are left alone. */
     fun write(ctx: Context, d: Data) {
         learnedFile(ctx).writeText(d.words.entries.joinToString("") { "${it.key}\t${it.value}\n" })
+        usedFile(ctx).writeText(d.used.entries.joinToString("") { "${it.key}\t${it.value}\n" })
         fixesFile(ctx).writeText(d.fixes.entries.joinToString("") { "${it.key}\t${it.value}\n" })
         val sp = ctx.getSharedPreferences("bolkey", Context.MODE_PRIVATE)
         val e = sp.edit()

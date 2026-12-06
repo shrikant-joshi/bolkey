@@ -16,8 +16,12 @@ class Suggest(private val ctx: Context) {
     @Volatile private var sorted: Array<String> = emptyArray()
     /** How each word is usually written (keeps "I", "Pune", "don't"). */
     private val display = java.util.concurrent.ConcurrentHashMap<String, String>()
+    /** The user's own words: typed by them and not in the dictionary. This is the user dictionary. */
     private val learned = java.util.concurrent.ConcurrentHashMap<String, Int>()
     private val learnedFile = File(ctx.filesDir, "learned_words.txt")
+    /** How often the user typed dictionary words. Only nudges the order of suggestions; never shown as learned words. */
+    private val used = java.util.concurrent.ConcurrentHashMap<String, Int>()
+    private val usedFile = File(ctx.filesDir, USED_FILE)
     private val io = Executors.newSingleThreadScheduledExecutor()
 
     val ready get() = sorted.isNotEmpty()
@@ -40,9 +44,16 @@ class Suggest(private val ctx: Context) {
             }
         }
         seen = learnedFile.lastModified()
-        runCatching {
-            learnedFile.readLines().forEach { line ->
-                val p = line.split('\t'); if (p.size == 2) learned[p[0]] = p[1].toIntOrNull() ?: 0
+        runCatching { readCounts(usedFile, used) }
+        runCatching { readCounts(learnedFile, learned) }
+        // Before 0.7.4 every typed word went into the learned list, so "to" topped it. Move
+        // dictionary words to the usage counts; the learned list keeps only the user's own words.
+        val moved = learned.keys.filter { it in f }
+        if (moved.isNotEmpty()) {
+            for (k in moved) used.merge(k, learned.remove(k) ?: 0, ::maxOf)
+            runCatching {
+                writeCounts(usedFile, used); writeCounts(learnedFile, learned)
+                seen = learnedFile.lastModified()
             }
         }
         for ((k, _) in learned) if (k !in f) display.putIfAbsent(k, k)
@@ -69,18 +80,29 @@ class Suggest(private val ctx: Context) {
         val base = freq[k] ?: extra[k]
         val mine = learned[k] ?: 0
         if (base == null && mine < LEARN_AFTER) return null
-        return (base ?: 120) + 12.0 * ln(1.0 + mine)
+        return (base ?: 120) + 12.0 * ln(1.0 + mine + (used[k] ?: 0))
     }
 
     fun isWord(word: String) = score(fold(word)) != null
 
+    /** In the dictionary (English or the language pack in use), not only learned from the user. */
+    private fun inDictionary(k: String) = k in freq || k in extra
+
     /**
-     * Up to 3 suggestions for the word being typed. The middle one is the best guess.
-     * The typed word itself comes first when it is a real word, so a tap on it is always safe.
+     * The closest known words to [typed], best first, for a word the user left as typed (red
+     * underline, cursor on the word). Includes the two-slip and missed-space fixes autocorrect knows.
      */
-    fun suggest(typed: String): List<String> {
+    fun closest(typed: String, n: Int = 5): List<String> {
         if (!ready || typed.isEmpty()) return emptyList()
         val k = fold(typed)
+        val out = LinkedHashSet<String>()
+        runCatching { correction(typed) }.getOrNull()?.let { out += it }
+        for (w in ranked(k)) { if (out.size >= n) break; out += fitCase(w, typed) }
+        return out.filter { fold(it) != k }.take(n)
+    }
+
+    /** Known words near [k] (completions and one-typo fixes), best first. */
+    private fun ranked(k: String): List<String> {
         val cands = HashMap<String, Double>()
         // Completions: words that start with what was typed.
         var i = java.util.Arrays.binarySearch(sorted, k).let { if (it < 0) -it - 1 else it }
@@ -92,7 +114,17 @@ class Suggest(private val ctx: Context) {
         }
         // Corrections: one typo away (swap, drop, add or change a letter).
         for ((e, cost) in edits(k)) score(e)?.let { s -> cands.merge(e, s - cost, ::maxOf) }
-        val best = cands.entries.sortedByDescending { it.value }.map { it.key }.filter { it != k }.take(2)
+        return cands.entries.sortedByDescending { it.value }.map { it.key }.filter { it != k }
+    }
+
+    /**
+     * Up to 3 suggestions for the word being typed. The middle one is the best guess.
+     * The typed word itself comes first when it is a real word, so a tap on it is always safe.
+     */
+    fun suggest(typed: String): List<String> {
+        if (!ready || typed.isEmpty()) return emptyList()
+        val k = fold(typed)
+        val best = ranked(k).take(2)
         // Layout: the middle slot is the best guess. A real typed word wins the middle; an unknown one sits left.
         val out = if (score(k) != null) listOfNotNull(best.getOrNull(0), k, best.getOrNull(1))
                   else listOf(k) + best
@@ -166,11 +198,16 @@ class Suggest(private val ctx: Context) {
         bg { runCatching { mineFile.writeText(mine.entries.joinToString("") { "${it.key}\t${it.value}\n" }) } }
     }
 
-    /** Remember a word the user typed or picked, so it shows up later. */
+    /**
+     * The user typed [word] themselves. A dictionary word only counts toward the order of
+     * suggestions; a word not in the dictionary goes in the user's own list (the user dictionary).
+     * Never call this for words the keyboard put in (autocorrect, a picked suggestion).
+     */
     fun learn(word: String) {
         val shown = word.lowercase().trim('\'', '-'); val k = fold(shown)
         if (k.length < 2 || !k.all { it.isLetter() || it == '\'' || it == '-' }) return
         bg { runCatching {
+            if (inDictionary(k)) { used[k] = (used[k] ?: 0) + 1; dirty = true; return@runCatching }
             learned[k] = (learned[k] ?: 0) + 1
             display.putIfAbsent(k, shown)
             if (k !in freq) {
@@ -191,6 +228,20 @@ class Suggest(private val ctx: Context) {
         if (!saveQueued) { saveQueued = true; runCatching { io.schedule({ saveQueued = false; save() }, 5, java.util.concurrent.TimeUnit.SECONDS) } }
     }
 
+    /**
+     * Take back one [learn] of [word]: it was a typo the user later replaced with a suggestion.
+     * Only touches the user's own words, never dictionary counts.
+     */
+    fun unlearn(word: String) {
+        val k = fold(word.lowercase().trim('\'', '-'))
+        bg { runCatching {
+            val n = learned[k] ?: return@runCatching
+            if (n <= 1) learned.remove(k) else learned[k] = n - 1
+            dirty = true
+        } }
+        if (!saveQueued) { saveQueued = true; runCatching { io.schedule({ saveQueued = false; save() }, 5, java.util.concurrent.TimeUnit.SECONDS) } }
+    }
+
     @Volatile private var dirty = false
     @Volatile private var saveQueued = false
 
@@ -198,8 +249,9 @@ class Suggest(private val ctx: Context) {
         if (!dirty) return@runCatching
         dirty = false
         // Settings changed the file since we read it (words deleted, backup imported): take that, not our older copy.
+        writeCounts(usedFile, used)
         if (learnedFile.lastModified() != seen) { reloadNow(); return@runCatching }
-        learnedFile.writeText(learned.entries.joinToString("") { "${it.key}\t${it.value}\n" })
+        writeCounts(learnedFile, learned)
         seen = learnedFile.lastModified()
     }
 
@@ -213,8 +265,11 @@ class Suggest(private val ctx: Context) {
     private fun reloadNow() {
         seen = learnedFile.lastModified()
         val now = HashMap<String, Int>()
-        if (learnedFile.isFile) learnedFile.readLines().forEach { line -> val p = line.split('\t'); if (p.size == 2) now[p[0]] = p[1].toIntOrNull() ?: 0 }
+        if (learnedFile.isFile) runCatching { readCounts(learnedFile, now) }
         learned.keys.retainAll(now.keys); learned.putAll(now)
+        val use = HashMap<String, Int>()
+        if (usedFile.isFile) runCatching { readCounts(usedFile, use) }
+        used.keys.retainAll(use.keys); used.putAll(use)
         mine.clear(); runCatching { mineFile.readLines().forEach { line -> val p = line.split('\t'); if (p.size == 2) mine[p[0]] = p[1] } }
         sorted = (freq.keys + learned.keys + extra.keys).distinct().sorted().toTypedArray()
     }
@@ -256,10 +311,19 @@ class Suggest(private val ctx: Context) {
 
     companion object {
         const val LEARN_AFTER = 2
+        /** Counts of dictionary words the user typed (order of suggestions only). */
+        const val USED_FILE = "word_use.txt"
+
+        private fun readCounts(f: File, into: MutableMap<String, Int>) {
+            if (!f.isFile) return
+            f.readLines().forEach { line -> val p = line.split('\t'); if (p.size == 2) into[p[0]] = p[1].toIntOrNull() ?: 0 }
+        }
+        private fun writeCounts(f: File, m: Map<String, Int>) = f.writeText(m.entries.joinToString("") { "${it.key}\t${it.value}\n" })
 
         /** Delete every learned word and hand fix (Settings). The keyboard picks it up when it next opens. */
         fun forgetAll(ctx: Context) = runCatching {
             File(ctx.filesDir, "learned_words.txt").delete(); File(ctx.filesDir, "my_fixes.txt").delete()
+            File(ctx.filesDir, USED_FILE).delete()
         }
 
         /** Learned words with how often they were used, most used first (for Settings). */

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<spell-checker xmlns:android="http://schemas.android.com/apk/res/android"
+    android:label="@string/spell_name"
+    android:settingsActivity="me.itishri.bolkey.SetupActivity">
+    <subtype android:label="@string/spell_en_us" android:subtypeLocale="en_US" android:languageTag="en-US" />
+    <subtype android:label="@string/spell_en_gb" android:subtypeLocale="en_GB" android:languageTag="en-GB" />
+    <subtype android:label="@string/spell_en_in" android:subtypeLocale="en_IN" android:languageTag="en-IN" />
+</spell-checker>

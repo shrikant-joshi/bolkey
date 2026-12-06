@@ -3,6 +3,8 @@ package me.itishri.bolkey
 import android.content.Context
 import android.text.TextUtils
 import android.view.Gravity
+import android.view.View
+import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -11,7 +13,8 @@ import android.widget.TextView
  * Emoji in the standard Unicode (CLDR) groups and order, with a Recent tab.
  * Data: assets/emoji.txt, made from Unicode's emoji-test.txt.
  */
-class EmojiPanel(ctx: Context, private val keys: Keys, private val pal: Palette, private val prefs: Prefs, private val act: KeyActions, private val back: () -> Unit) : LinearLayout(ctx) {
+class EmojiPanel(ctx: Context, private val keys: Keys, private val pal: Palette, private val prefs: Prefs, private val act: KeyActions,
+                 private val used: (String) -> Unit, private val search: () -> Unit, private val back: () -> Unit) : LinearLayout(ctx) {
     private data class Group(val name: String, val icon: Int, val items: List<String>)
 
     private val groups: List<Group>
@@ -41,7 +44,8 @@ class EmojiPanel(ctx: Context, private val keys: Keys, private val pal: Palette,
         addView(scroll)
         addView(keys.row(
             keys.key("ABC", 1.5f, alt = true) { back() },
-            keys.spaceKey(4f, act),
+            keys.key("Search emoji", 1.2f, alt = true, icon = R.drawable.ic_search) { search() },
+            keys.spaceKey(3f, act),
             keys.backspaceKey(1.5f, act),
         ))
         show(current)
@@ -79,10 +83,111 @@ class EmojiPanel(ctx: Context, private val keys: Keys, private val pal: Palette,
 
     private fun pick(e: String) {
         act.type(e)
-        prefs.recentEmoji = (listOf(e) + prefs.recentEmoji.filter { it != e }).take(RECENT_MAX)
+        used(e)
     }
 
-    companion object { private const val COLS = 8; private const val RECENT_MAX = 32 }
+    companion object { private const val COLS = 8; const val RECENT_MAX = 32 }
+}
+
+/**
+ * Emoji search: a search box, a row of matching emoji, and letter keys that type into the box
+ * (not into the app). Tap an emoji to type it into the app. Names and keywords: Unicode CLDR.
+ */
+class EmojiSearchPanel(ctx: Context, private val keys: Keys, private val pal: Palette, private val prefs: Prefs, private val act: KeyActions,
+                       private val used: (String) -> Unit, private val back: () -> Unit) : LinearLayout(ctx) {
+    private val query = StringBuilder()
+    private val box = TextView(ctx)
+    private val clear: KeyView
+    private val results = LinearLayout(ctx).apply { orientation = HORIZONTAL }
+    private val resultScroll = HorizontalScrollView(ctx).apply { isHorizontalScrollBarEnabled = false }
+    private val letters: QwertyView
+
+    /** Keys here edit the search words, not the app's text. */
+    private val searchKeys = object : KeyActions {
+        override fun type(text: String) { if (query.length < 40) { query.append(text.lowercase()); update() } }
+        override fun backspace() { if (query.isNotEmpty()) { query.setLength(query.length - 1); update() } }
+        override fun deleteWord() {
+            val t = query.trimEnd(); val cut = t.lastIndexOf(' ') + 1
+            query.setLength(cut); update()
+        }
+        override fun moveCursor(steps: Int) {}
+        override fun enter() { first()?.let(::pick) }
+        override fun showMic() {}
+    }
+
+    init {
+        orientation = VERTICAL
+        box.apply {
+            textSize = 16f; setTextColor(pal.text); setHintTextColor(pal.muted); hint = "Search emoji"
+            gravity = Gravity.CENTER_VERTICAL; maxLines = 1; ellipsize = TextUtils.TruncateAt.START
+            background = pal.rounded(pal.key, 20)
+            setPadding(pal.dp(12), 0, pal.dp(12), 0)
+            val glass = context.getDrawable(R.drawable.ic_search)!!.mutate().apply { setTint(pal.muted); setBounds(0, 0, pal.dp(18), pal.dp(18)) }
+            setCompoundDrawablesRelative(glass, null, null, null); compoundDrawablePadding = pal.dp(8)
+        }
+        clear = keys.key("Clear search", 0f, icon = R.drawable.ic_close) { query.setLength(0); update() }.apply { background = pal.keyBg(pal.bg) }
+        addView(LinearLayout(ctx).apply {
+            orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, pal.dp(2), 0, pal.dp(2))
+            addView(keys.key("Back to emoji", 0f, icon = R.drawable.ic_arrow_back) { back() }.apply { background = pal.keyBg(pal.bg) },
+                LayoutParams(pal.dp(44), LayoutParams.MATCH_PARENT))
+            addView(box, LayoutParams(0, LayoutParams.MATCH_PARENT, 1f).apply { val m = pal.dp(3); setMargins(m, m, m, m) })
+            addView(clear, LayoutParams(pal.dp(44), LayoutParams.MATCH_PARENT))
+        }, LayoutParams(LayoutParams.MATCH_PARENT, pal.dp(44)))
+        resultScroll.addView(results, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT))
+        addView(resultScroll, LayoutParams(LayoutParams.MATCH_PARENT, pal.dp(48)))
+        letters = QwertyView(ctx, keys, pal, searchKeys)
+        addView(letters, LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
+        letters.spaceLabel = "space"
+        letters.reset(capitalize = false, enterIcon = R.drawable.ic_check, enterLabel = "Use first")
+        update()
+    }
+
+    /** Opened from the emoji panel: start with an empty search. */
+    fun open() { query.setLength(0); letters.reset(capitalize = false, enterIcon = R.drawable.ic_check, enterLabel = "Use first"); update() }
+
+    /** Show the results for [q], as if typed. */
+    fun searchFor(q: String) { query.setLength(0); query.append(q.lowercase()); update() }
+
+    private var shown: List<String> = emptyList()
+    private fun first() = shown.firstOrNull()
+
+    private fun update() {
+        val q = query.toString()
+        box.text = q
+        clear.visibility = if (q.isEmpty()) View.INVISIBLE else View.VISIBLE
+        results.removeAllViews()
+        val index = EmojiIndex.get(context)
+        shown = when {
+            q.isBlank() -> prefs.recentEmoji
+            index == null -> emptyList()
+            else -> index.search(q)
+        }
+        if (shown.isEmpty()) {
+            results.addView(TextView(context).apply {
+                text = when {
+                    q.isBlank() -> "Type a word, like heart or pizza"
+                    index == null -> "Loading emoji names…"
+                    else -> "No emoji for “${q.trim()}”"
+                }
+                textSize = 13f; setTextColor(pal.muted); gravity = Gravity.CENTER_VERTICAL
+                setPadding(pal.dp(12), 0, pal.dp(12), 0)
+            }, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT))
+            if (index == null && q.isNotBlank()) postDelayed({ update() }, 300)
+        }
+        shown.forEach { e ->
+            results.addView(keys.key(e, 0f) { pick(e) }.apply {
+                textSize = 24f; background = pal.keyBg(pal.bg)
+                contentDescription = index?.name(e) ?: e
+            }, LayoutParams(pal.dp(46), LayoutParams.MATCH_PARENT))
+        }
+        resultScroll.scrollTo(0, 0)
+    }
+
+    private fun pick(e: String) {
+        act.type(e)
+        used(e)
+    }
 }
 
 /**

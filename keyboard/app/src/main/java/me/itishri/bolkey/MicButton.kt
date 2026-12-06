@@ -17,7 +17,8 @@ class MicButton(ctx: Context, private val pal: Palette) : View(ctx) {
     enum class State { IDLE, LISTENING, BUSY, DISABLED }
 
     var state = State.IDLE
-        set(v) { field = v; contentDescription = v.name.lowercase(); invalidate() }
+        // Keep the screen on while listening or writing down, so a screen timeout never cuts a dictation.
+        set(v) { field = v; contentDescription = v.name.lowercase(); keepScreenOn = v == State.LISTENING || v == State.BUSY; invalidate() }
 
     private var level = 0f      // smoothed 0..1
     @Volatile private var target = 0f

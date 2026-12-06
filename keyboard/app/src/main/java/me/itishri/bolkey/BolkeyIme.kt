@@ -41,9 +41,17 @@ class BolkeyIme : InputMethodService(), KeyActions {
     private lateinit var emojiPanel: EmojiPanel
     private lateinit var clipPanel: ClipPanel
     private lateinit var snippetPanel: SnippetPanel
+    private lateinit var emojiSearch: EmojiSearchPanel
+    private lateinit var incognitoKey: KeyView
+    private lateinit var globe: KeyView
+    /** Not named "top"/"body" alone: inside a View's apply {} "top" means View.getTop(). */
+    private lateinit var topBar: LinearLayout
+    private lateinit var panelArea: FrameLayout
+    /** Height of the panel area, without the extra room emoji search borrows from the top bar. */
+    private var bodyHeight = 0
     /** Height of the gesture bar, as last reported. */
     private var navInset = 0
-    private val panels get() = listOf(micPanel, qwerty, emojiPanel, clipPanel, snippetPanel)
+    private val panels get() = listOf(micPanel, qwerty, emojiPanel, clipPanel, snippetPanel, emojiSearch)
 
     private val main = android.os.Handler(android.os.Looper.getMainLooper())
     private val unloadLater = Runnable { hub.unload() }
@@ -111,7 +119,7 @@ class BolkeyIme : InputMethodService(), KeyActions {
     private fun noteHandFix(word: String) {
         val start = if (selStart >= 0) selStart - word.length else -1
         leftTypo?.let { (typo, at, time) ->
-            if (at == start && System.currentTimeMillis() - time < 120_000 && suggest.isWord(word)) suggest.learnFix(typo, word)
+            if (at == start && System.currentTimeMillis() - time < 120_000 && suggest.isWord(word)) correctedLater(typo, word)
         }
         leftTypo = if (start >= 0 && !suggest.isWord(word)) Triple(word, start, System.currentTimeMillis()) else leftTypo?.takeIf { it.second != start }
     }
@@ -123,8 +131,8 @@ class BolkeyIme : InputMethodService(), KeyActions {
      * Autocorrect tunes itself on this phone: each fix kept or undone nudges how sure it must be.
      * Recent fixes count most (old ones fade), so it follows how you type now. Nothing leaves the phone.
      */
-    private fun fixKept() { prefs.fixKept = prefs.fixKept * FIX_FADE + 1f; prefs.fixUndone *= FIX_FADE }
-    private fun fixUndone() { prefs.fixUndone = prefs.fixUndone * FIX_FADE + 1f; prefs.fixKept *= FIX_FADE }
+    private fun fixKept() { if (learningOff()) return; prefs.fixKept = prefs.fixKept * FIX_FADE + 1f; prefs.fixUndone *= FIX_FADE }
+    private fun fixUndone() { if (learningOff()) return; prefs.fixUndone = prefs.fixUndone * FIX_FADE + 1f; prefs.fixKept *= FIX_FADE }
 
     /** How sure a fix must be: about 80 by default, up to 140 if fixes are often undone, down to 60 if never. */
     private fun fixBar(): Double {
@@ -148,17 +156,25 @@ class BolkeyIme : InputMethodService(), KeyActions {
         var stoppedAt = 0L
     }
     private var dictation: Dictation? = null
+    /** Text written down while the keyboard was hidden (screen off, app switch): (field, text, private), typed when that box opens again. */
+    private var held: Triple<String, String, Boolean>? = null
+    /** Text of the dictation so far, kept on disk so a killed keyboard can still give it back. Never used for private fields. */
+    private val draftFile by lazy { java.io.File(filesDir, "dictation_draft.txt") }
 
     override fun onCreate() {
         super.onCreate()
         Health.installCrashLog(this)
+        NoteSession.imeAlive = true
+        Shortcuts.publish(this)
         hub = EngineHub(this)
         prefs = Prefs(this)
         clipboard.addPrimaryClipChangedListener(clipListener)
         suggest = Suggest(this).also { it.load() }
+        EmojiIndex.get(this)   // starts loading emoji names in the background
     }
 
     override fun onDestroy() {
+        NoteSession.imeAlive = false
         clipboard.removePrimaryClipChangedListener(clipListener)
         // Android can end this keyboard and start a new one in the same process (switching keyboards,
         // updates). Free the model (hundreds of MB) and the threads now, or each restart keeps a copy.
@@ -171,7 +187,7 @@ class BolkeyIme : InputMethodService(), KeyActions {
 
     /** Save the current clipboard text to history (only works while Bolkey is the active keyboard). */
     private fun captureClip() {
-        if (!prefs.clipboardHistory || incognito(currentInputEditorInfo) || currentInputEditorInfo?.let(::isPassword) == true) return
+        if (!prefs.clipboardHistory || learningOff() || currentInputEditorInfo?.let(::isPassword) == true) return
         val clip = runCatching { clipboard.primaryClip }.getOrNull() ?: return
         val sensitive = clip.description?.extras?.getBoolean("android.content.extra.IS_SENSITIVE") == true
         if (sensitive || clip.itemCount == 0) return
@@ -210,22 +226,26 @@ class BolkeyIme : InputMethodService(), KeyActions {
         val snippetKey = small("Snippets", R.drawable.ic_text_snippet) { showPanel(snippetPanel) }
         val emojiKey = small("Emoji", R.drawable.ic_mood) { showPanel(emojiPanel) }
         val settingsKey = small("Bolkey settings", R.drawable.ic_settings) { openSetup() }
+        incognitoKey = small("Incognito", R.drawable.ic_incognito) { toggleIncognito() }
         // Globe: next typing language (English, Hinglish, Hindi, ...). Hold it to switch to another keyboard app.
-        val globe = small("Language. Hold to switch keyboard.", R.drawable.ic_language) { nextLanguage() }.apply {
+        globe = small("Language. Hold to switch keyboard.", R.drawable.ic_language) { nextLanguage() }.apply {
             setOnLongClickListener { (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager).showInputMethodPicker(); true }
         }
         modeKey = small("Keys", R.drawable.ic_keyboard) { if (micPanel.visibility == View.VISIBLE) showKeys() else showMic() }
-        val top = LinearLayout(this).apply {
+        topBar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, pal.dp(44))
             addView(langChip)
             // While typing a word, suggestions take the place of the icons.
             toolIcons = LinearLayout(this@BolkeyIme).apply {
                 gravity = Gravity.END
-                addView(snippetKey); addView(clipKey); addView(emojiKey); addView(settingsKey); addView(globe)
+                // Icons share the bar evenly: wider when the voice model chip is hidden (keys), narrower beside it (mic).
+                listOf(incognitoKey, snippetKey, clipKey, emojiKey, settingsKey, globe).forEach { k ->
+                    addView(k, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply { val m = pal.dp(2); setMargins(m, m, m, m) })
+                }
             }
             strip = LinearLayout(this@BolkeyIme).apply { visibility = View.GONE }
-            stripSlots.clear()
+            stripSlots.clear(); emojiSlot = null; emojiDivider = null
             addView(toolIcons, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f))
             addView(strip, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f))
             addView(modeKey)
@@ -255,20 +275,22 @@ class BolkeyIme : InputMethodService(), KeyActions {
             ))
         }
         qwerty = QwertyView(this, keys, pal, this).apply { visibility = View.GONE }
-        emojiPanel = EmojiPanel(this, keys, pal, prefs, this) { showKeys() }.apply { visibility = View.GONE }
+        emojiPanel = EmojiPanel(this, keys, pal, prefs, this, used = ::emojiUsed, search = { showPanel(emojiSearch) }) { showKeys() }.apply { visibility = View.GONE }
+        emojiSearch = EmojiSearchPanel(this, keys, pal, prefs, this, used = ::emojiUsed) { showPanel(emojiPanel) }.apply { visibility = View.GONE }
         clipPanel = ClipPanel(this, keys, pal, this, prefs, edit = { c -> editClip(c) }, snippets = { showPanel(snippetPanel) }) { showKeys() }.apply { visibility = View.GONE }
         snippetPanel = SnippetPanel(this, keys, pal, this, prefs, edit = { k -> editSnippet(k) }, clipboard = { showPanel(clipPanel) }) { showKeys() }.apply { visibility = View.GONE }
 
         val rows = if (prefs.numberRow) 5f / 4f else 1f   // number row adds a fifth row
-        val body = FrameLayout(this).apply {
-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, pal.dp(232 * prefs.height * rows))
+        bodyHeight = pal.dp(232 * prefs.height * rows)
+        panelArea = FrameLayout(this).apply {
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, bodyHeight)
             panels.forEach(::addView)
         }
         val content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(pal.bg)
             setPadding(pal.dp(3), pal.dp(2), pal.dp(3), pal.dp(4))
-            addView(top); addView(body)
+            addView(topBar); addView(panelArea)
             // Keep keys clear of the gesture bar on edge-to-edge devices.
             // A new keyboard view (after a height or theme change) gets no insets until something
             // asks again, so it starts with the last known gesture bar height and asks at once.
@@ -322,6 +344,7 @@ class BolkeyIme : InputMethodService(), KeyActions {
         val field = fieldOf(info)
         keys.previewAllowed = !isPassword(info)
         // Passwords and number-type fields open on keys. Otherwise: the mode used last, or the user's pick.
+        refreshIncognito()
         val keysFirst = when {
             isPassword(info) || field != QwertyView.Field.TEXT && field != QwertyView.Field.EMAIL && field != QwertyView.Field.URL -> true
             prefs.openWith == "keys" -> true
@@ -329,8 +352,10 @@ class BolkeyIme : InputMethodService(), KeyActions {
             else -> prefs.lastMode == "keys"
         }
         if (keysFirst) showKeys(remember = false) else showMic(remember = false)
+        if (decoding) mic.state = MicButton.State.BUSY
         when {
             isPassword(info) -> say("Password field. Nothing is saved or learned.")
+            prefs.incognito -> say("Incognito is on. Nothing is saved or learned.")
             incognito(info) -> say("Incognito. Nothing is saved or learned.")
             else -> idleStatus()
         }
@@ -339,6 +364,7 @@ class BolkeyIme : InputMethodService(), KeyActions {
         applyLanguage()
         qwerty.reset(capitalize = wantsCap(), field = field, enterIcon = icon, enterLabel = label)
         refreshSuggestions()
+        giveBackHeld(info)
         if (prefs.unloadAfterMin != UNLOAD_ON_KEYS || micPanel.visibility == View.VISIBLE)
             engine?.let { e -> hub.preload(e) { msg -> say("Could not load ${e.name}: $msg") } }
     }
@@ -357,8 +383,9 @@ class BolkeyIme : InputMethodService(), KeyActions {
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {
-        recorder?.cancel(); recorder = null
-        if (dictation?.ended == false) dictation = null   // closed mid-dictation: drop it
+        // Hidden mid-dictation (power button, app switch): stop, but keep every word. The text is
+        // written down now and typed when this box opens again (see giveBackHeld).
+        if (recorder != null) finishRecording()
         main.removeCallbacks(suggestSoon); suggestSeq++
         if (latin.isNotEmpty()) { latin.clear(); currentInputConnection?.finishComposingText() }
         if (!decoding) mic.state = MicButton.State.IDLE
@@ -397,7 +424,7 @@ class BolkeyIme : InputMethodService(), KeyActions {
         var heard = false; var lastLoud = System.currentTimeMillis(); var fired = false
         val cutting = java.util.concurrent.atomic.AtomicBoolean(false)
         val info = currentInputEditorInfo
-        val d = Dictation(spec, fieldKey(info), info == null || incognito(info) || isPassword(info))
+        val d = Dictation(spec, fieldKey(info), info == null || learningOff() || isPassword(info))
         lateinit var r: Recorder
         r = Recorder { lvl ->
             mic.setLevel(lvl)
@@ -443,6 +470,7 @@ class BolkeyIme : InputMethodService(), KeyActions {
         d.seconds += audio.size / SAMPLE_RATE.toFloat()
         hub.transcribe(d.spec, audio) { res ->
             d.pieces[i] = res.getOrElse { e -> d.error = e; "" }
+            saveDraft(d)
             maybeFinish(d)
         }
     }
@@ -454,6 +482,8 @@ class BolkeyIme : InputMethodService(), KeyActions {
         decoding = false
         mic.state = MicButton.State.IDLE
         val text = d.pieces.filterNotNull().map { it.trim() }.filter { it.isNotEmpty() }.joinToString(" ")
+        if (text.isNotEmpty() && !isInputViewShown) { held = Triple(d.field, text, d.private); return }   // typed on return; draft stays on disk
+        clearDraft()
         when {
             // The user moved to another text box (or app) while it was being written down: never type it there.
             text.isNotEmpty() && fieldKey(currentInputEditorInfo) != d.field -> {
@@ -467,6 +497,39 @@ class BolkeyIme : InputMethodService(), KeyActions {
             d.error != null -> say("Error: ${EngineHub.describe(d.error!!)}")
             else -> say("Didn't catch that. Try again?")
         }
+    }
+
+    /** Save the pieces written down so far, so nothing is lost if Android ends the keyboard mid-dictation. */
+    private fun saveDraft(d: Dictation) {
+        if (d.private) return
+        val text = d.pieces.filterNotNull().map { it.trim() }.filter { it.isNotEmpty() }.joinToString(" ")
+        if (text.isNotEmpty()) runCatching { draftFile.writeText(text) }
+    }
+
+    private fun clearDraft() { runCatching { draftFile.delete() } }
+
+    /**
+     * Give back dictated text that could not be typed yet: held text goes into the same box it was
+     * meant for (else the clipboard), and a draft left by a keyboard that Android ended goes to the clipboard.
+     */
+    private fun giveBackHeld(info: EditorInfo) {
+        val h = held
+        if (h != null) {
+            held = null; clearDraft()
+            if (fieldKey(info) == h.first) { insertDictation(h.second); say("Typed what you said before the keyboard closed.") }
+            else if (h.third) say("You left that text box, so the text was not typed.")
+            else toClipboard(h.second, "You left that text box, so the text is on the clipboard.")
+            return
+        }
+        if (dictation != null) return
+        val draft = runCatching { if (draftFile.exists()) draftFile.readText() else "" }.getOrDefault("")
+        clearDraft()
+        if (draft.isNotBlank()) toClipboard(draft, "Found your last unfinished dictation. It is on the clipboard.")
+    }
+
+    private fun toClipboard(text: String, msg: String) {
+        runCatching { clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Bolkey dictation", text)) }
+        say(msg)
     }
 
     /** Insert at the cursor, adding a space if we are right after a word, and fitting the case to the sentence. */
@@ -593,7 +656,7 @@ class BolkeyIme : InputMethodService(), KeyActions {
         val i = ready.indexOfFirst { it.id == engine?.id }
         val next = ready[(i + 1) % ready.size]
         engine = next; hub.selectedId = next.id
-        currentInputEditorInfo?.packageName?.let { prefs.setAppModel(it, next.id) }
+        if (!learningOff()) currentInputEditorInfo?.packageName?.let { prefs.setAppModel(it, next.id) }
         refreshChip()
         say(next.name)
         keys.preview?.note(langChip, "Voice model: ${next.name}")
@@ -615,6 +678,14 @@ class BolkeyIme : InputMethodService(), KeyActions {
 
     private fun showPanel(p: View) {
         panels.forEach { it.visibility = if (it === p) View.VISIBLE else View.GONE }
+        // The voice model chip only matters on the mic screen.
+        langChip.visibility = if (p === micPanel) View.VISIBLE else View.GONE
+        // Emoji search takes the top bar's room for its search box, so its keys stay a usable size.
+        val searching = p === emojiSearch
+        topBar.visibility = if (searching) View.GONE else View.VISIBLE
+        val h = bodyHeight + if (searching) pal.dp(44) else 0
+        if (panelArea.layoutParams.height != h) { panelArea.layoutParams.height = h; panelArea.requestLayout() }
+        if (searching) emojiSearch.open()
         // "Free model memory: when I switch to keys": the model is only held while the mic screen is up.
         if (prefs.unloadAfterMin == UNLOAD_ON_KEYS && ::hub.isInitialized) {
             if (p === micPanel) engine?.let { e -> hub.preload(e) { msg -> say("Could not load ${e.name}: $msg") } }
@@ -667,6 +738,34 @@ class BolkeyIme : InputMethodService(), KeyActions {
     /** The app asked for no learning (incognito tabs, private chats). */
     private fun incognito(info: EditorInfo?) = (info?.imeOptions ?: 0) and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING != 0
 
+    /** Nothing may be learned or kept now: the user's incognito switch, or the app asked for it. */
+    private fun learningOff() = prefs.incognito || incognito(currentInputEditorInfo)
+
+    private fun toggleIncognito() {
+        prefs.incognito = !prefs.incognito
+        // Forget what was waiting to be learned from the last few words.
+        corrected = null; leftTypo = null
+        refreshIncognito()
+        val msg = if (prefs.incognito) "Incognito on. Nothing is saved or learned." else "Incognito off"
+        say(msg); keys.preview?.note(incognitoKey, msg)
+    }
+
+    /** The incognito key: filled and tinted while incognito is on, so the state is clear at a glance. */
+    private fun refreshIncognito() {
+        if (!::incognitoKey.isInitialized) return
+        val on = prefs.incognito
+        incognitoKey.background = pal.keyBg(if (on) pal.accentSoft else pal.bg)
+        incognitoKey.iconTint = if (on) pal.accent else pal.text
+        incognitoKey.contentDescription = if (on) "Incognito is on. Tap to turn off." else "Incognito is off. Tap to turn on."
+    }
+
+    /** An emoji was typed: keep it in Recent and count it for the suggestion strip (not in incognito). */
+    private fun emojiUsed(e: String) {
+        if (learningOff()) return
+        prefs.recentEmoji = (listOf(e) + prefs.recentEmoji.filter { it != e }).take(EmojiPanel.RECENT_MAX)
+        EmojiUse.count(prefs, e)
+    }
+
     override fun type(text: String) {
         val ic = currentInputConnection ?: return
         // Phonetic typing: English letters build up a word, shown in the other script as you go.
@@ -713,7 +812,7 @@ class BolkeyIme : InputMethodService(), KeyActions {
                 return
             }
             if (word.isNotEmpty() && canLearn()) {
-                suggest.learn(word)
+                learnTyped(word)
                 noteHandFix(word)
             }
         }
@@ -736,6 +835,48 @@ class BolkeyIme : InputMethodService(), KeyActions {
         return before.substring(i)
     }
 
+    /**
+     * The word the cursor sits in or right after, split at the cursor: (letters before, letters
+     * after). Used when the cursor is moved onto a word to fix it. Empty when not on a word.
+     */
+    private fun wordAtCursor(): Pair<String, String> {
+        val ic = currentInputConnection ?: return "" to ""
+        val before = textBefore()
+        var i = before.length
+        while (i > 0 && (before[i - 1].isLetter() || before[i - 1] == '\'')) i--
+        val head = before.substring(i)
+        if (!textAfter().let { it.isNotEmpty() && it[0].isLetter() }) return head to ""
+        val after = ic.getTextAfterCursor(48, 0)?.toString().orEmpty()
+        return head to after.takeWhile { it.isLetter() || it == '\'' }
+    }
+
+    /** Unknown words the user typed and left as they were, this session (they may come back to fix them). */
+    private val leftAsTyped = LinkedHashMap<String, Int>()
+
+    /** The user typed [word] themselves: learn it, and remember it if it is not a known word. */
+    private fun learnTyped(word: String) {
+        if (!suggest.isWord(word)) {
+            val k = Suggest.fold(word)
+            leftAsTyped[k] = (leftAsTyped[k] ?: 0) + 1
+            while (leftAsTyped.size > 200) leftAsTyped.remove(leftAsTyped.keys.first())
+        }
+        suggest.learn(word)
+    }
+
+    /**
+     * The strip replaced [typo] with [word]. If [typo] was a word the user typed and left as it was,
+     * it was a mistake: take it back out of the learned words, and fix it this way next time.
+     * The picked word itself is never learned (it came from the keyboard, not the user).
+     */
+    private fun correctedLater(typo: String, word: String) {
+        val k = Suggest.fold(typo)
+        val n = leftAsTyped[k] ?: return
+        if (n <= 1) leftAsTyped.remove(k) else leftAsTyped[k] = n - 1
+        if (learningOff()) return
+        suggest.unlearn(typo)
+        suggest.learnFix(typo, word)
+    }
+
     private fun suggestionsAllowed(): Boolean {
         val info = currentInputEditorInfo ?: return false
         if (!prefs.suggestions || isPassword(info)) return false
@@ -747,8 +888,7 @@ class BolkeyIme : InputMethodService(), KeyActions {
 
     /** Coalesce bursts (typing, key repeat, cursor moves) into one update per frame. */
     /** Learn words only where suggestions are allowed, and never in incognito fields. */
-    private fun canLearn(): Boolean = suggestionsAllowed() &&
-        (currentInputEditorInfo?.imeOptions ?: 0) and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING == 0
+    private fun canLearn(): Boolean = suggestionsAllowed() && !learningOff()
 
     private fun refreshSuggestions() {
         if (!::strip.isInitialized) return
@@ -758,12 +898,19 @@ class BolkeyIme : InputMethodService(), KeyActions {
     private fun refreshSuggestionsNow() {
         if (!::strip.isInitialized) return
         if (latin.isNotEmpty()) { phoneticCands.takeIf { it.isNotEmpty() }?.let { showSuggestions(latin.toString(), listOf(latin.toString()) + it.take(2), plain = true) }; return }
-        val word = if (qwerty.visibility == View.VISIBLE && suggestionsAllowed()) currentWord() else ""
+        val on = qwerty.visibility == View.VISIBLE && suggestionsAllowed()
+        var word = if (on) currentWord() else ""
+        var tail = ""
+        // Cursor moved into the middle of a word (to fix it): suggest for the whole word.
+        if (on && word.isEmpty()) wordAtCursor().let { (head, after) -> if (after.isNotEmpty()) { word = head + after; tail = after } }
         val seq = ++suggestSeq
-        if (word.isEmpty()) { showSuggestions(word, emptyList()); return }
+        if (word.isEmpty()) { stripTail = ""; showSuggestions(word, emptyList()); return }
         // Look up words off the main thread, so fast typing never waits for the dictionary.
-        suggest.suggestAsync(word) { list -> main.post { if (seq == suggestSeq) showSuggestions(word, list) } }
+        suggest.suggestAsync(word) { list -> main.post { if (seq == suggestSeq) { stripTail = tail; showSuggestions(word, list) } } }
     }
+
+    /** Letters of the shown word that are after the cursor (cursor in mid-word), else empty. */
+    private var stripTail = ""
 
     private var suggestSeq = 0
 
@@ -774,7 +921,7 @@ class BolkeyIme : InputMethodService(), KeyActions {
         }
         // Three slots built once and reused, so a key press only changes text (no new views, no re-layout).
         if (stripSlots.isEmpty()) for (i in 0 until 3) {
-            if (i > 0) strip.addView(View(this).apply { setBackgroundColor(pal.divider) }, LinearLayout.LayoutParams(pal.dp(1), pal.dp(20)).apply { gravity = Gravity.CENTER_VERTICAL })
+            if (i > 0) strip.addView(divider())
             stripSlots += TextView(this).apply {
                 textSize = 16f; gravity = Gravity.CENTER; maxLines = 1
                 ellipsize = android.text.TextUtils.TruncateAt.END
@@ -782,6 +929,23 @@ class BolkeyIme : InputMethodService(), KeyActions {
                 setOnClickListener { v -> keys.flushPending(); (tag as? Pair<*, *>)?.let { (typed, w) -> keys.feedback(v); pick(typed as String, w as String) } }
             }.also { strip.addView(it, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f)) }
         }
+        if (emojiSlot == null) {
+            emojiDivider = divider().also { strip.addView(it) }
+            emojiSlot = TextView(this).apply {
+                textSize = 20f; gravity = Gravity.CENTER; maxLines = 1
+                background = pal.keyBg(pal.bg)
+                setOnClickListener { v -> keys.flushPending(); (tag as? Pair<*, *>)?.let { (typed, e) -> keys.feedback(v); appendEmoji(typed as String, e as String) } }
+            }.also { strip.addView(it, LinearLayout.LayoutParams(pal.dp(52), LinearLayout.LayoutParams.MATCH_PARENT)) }
+        }
+        // Smart emoji: one that means the word ("pizza"), else the one used most. Tapping adds it after the word.
+        val emoji = if (plain || !prefs.emojiSuggest || word.isEmpty() || stripTail.isNotEmpty()) null
+            else EmojiIndex.get(this)?.forWord(word, prefs.emojiCounts) ?: EmojiUse.top(prefs)
+        emojiSlot?.apply {
+            text = emoji.orEmpty(); tag = emoji?.let { word to it }
+            contentDescription = emoji?.let { e -> "Add ${EmojiIndex.get(this@BolkeyIme)?.name(e) ?: "emoji"} after the word" }
+            visibility = if (emoji != null) View.VISIBLE else View.GONE
+        }
+        emojiDivider?.visibility = emojiSlot?.visibility ?: View.GONE
         stripSlots.forEachIndexed { i, tv ->
             val w = list.getOrNull(i)
             val best = list.size > 1 && i == 1
@@ -796,6 +960,27 @@ class BolkeyIme : InputMethodService(), KeyActions {
     }
 
     private val stripSlots = ArrayList<TextView>()
+    private var emojiSlot: TextView? = null
+    private var emojiDivider: View? = null
+
+    private fun divider() = View(this).apply {
+        setBackgroundColor(pal.divider)
+        layoutParams = LinearLayout.LayoutParams(pal.dp(1), pal.dp(20)).apply { gravity = Gravity.CENTER_VERTICAL }
+    }
+
+    /** Strip emoji tapped: keep the word as typed and add the emoji after it ("pizza 🍕 "). */
+    private fun appendEmoji(typed: String, e: String) {
+        val ic = currentInputConnection ?: return
+        settleCorrection()
+        val before = textBefore()
+        if (!before.endsWith(typed)) { type(e); emojiUsed(e); return }   // the word moved on: just type the emoji
+        val add = " $e "
+        ic.commitText(add, 1)
+        expect(before + add, add.length)
+        if (canLearn()) { learnTyped(typed); noteHandFix(typed) }
+        emojiUsed(e)
+        lastSpaceAt = 0; lastInsert = null; updateUndo(); refreshCaps(); refreshSuggestions()
+    }
     private val medium by lazy { android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL) }
 
     /** Replace the word being typed with [w], plus a space. */
@@ -808,14 +993,28 @@ class BolkeyIme : InputMethodService(), KeyActions {
             return
         }
         settleCorrection()
-        ic.beginBatchEdit()
+        val tail = stripTail.takeIf { it.isNotEmpty() && typed.endsWith(it) && textAfter().startsWith(it.take(1)) }.orEmpty()
+        val head = typed.dropLast(tail.length)
         val before = textBefore()
-        ic.deleteSurroundingText(typed.length, 0)
-        ic.commitText("$w ", 1)
+        if (!before.endsWith(head)) { refreshSuggestions(); return }   // the text moved on under the tap
+        // An old word, not the one being typed: the cursor was moved onto it (mid-word, or right after
+        // a word typed and left earlier). Swap the word in place, no extra space.
+        val revisit = tail.isNotEmpty() || Suggest.fold(typed) in leftAsTyped
+        val add = if (revisit && (tail.isNotEmpty() || textAfter().firstOrNull()?.isWhitespace() == true)) w else "$w "
+        ic.beginBatchEdit()
+        ic.deleteSurroundingText(head.length, tail.length)
+        ic.commitText(add, 1)
         ic.endBatchEdit()
-        expect(before.dropLast(typed.length) + "$w ", w.length + 1 - typed.length)
-        if (canLearn()) suggest.learn(w)
-        lastSpaceAt = System.currentTimeMillis()
+        if (tail.isNotEmpty()) forgetText() else expect(before.dropLast(head.length) + add, add.length - head.length)
+        stripTail = ""
+        if (canLearn()) {
+            when {
+                // The user kept their own spelling on purpose: it is their word now.
+                w == typed && !suggest.isWord(w) -> { repeat(Suggest.LEARN_AFTER) { suggest.learn(w) }; leftAsTyped.remove(Suggest.fold(w)) }
+                w != typed -> correctedLater(typed, w)
+            }
+        }
+        lastSpaceAt = if (add.endsWith(" ")) System.currentTimeMillis() else 0
         lastInsert = null; updateUndo(); refreshCaps(); refreshSuggestions()
     }
 
@@ -907,6 +1106,8 @@ class BolkeyIme : InputMethodService(), KeyActions {
         val langs = LangPacks.languages(this)
         language = langs.firstOrNull { it.id == prefs.language } ?: LangPacks.ENGLISH
         if (::qwerty.isInitialized) qwerty.spaceLabel = if (langs.size > 1) language.short else "space"
+        // The globe key always shows the language in use, on both the keys and the mic screen.
+        if (::globe.isInitialized) { globe.badge = LangPacks.badge(language); globe.contentDescription = "Language: ${language.name}. Tap for next, hold to switch keyboard." }
         suggest.setExtra(if (language.kind == "latin" && language.id != "en") language.id else null)
         if (language.kind == "phonetic" && phoneticId != language.id) {
             val id = language.id
@@ -920,12 +1121,12 @@ class BolkeyIme : InputMethodService(), KeyActions {
 
     private fun nextLanguage() {
         val langs = LangPacks.languages(this)
-        if (langs.size < 2) { say("Only English is installed. Add languages in Bolkey settings, Languages."); keys.preview?.note(modeKey, "Add languages in settings"); return }
+        if (langs.size < 2) { say("Only English is installed. Add languages in Bolkey settings, Languages."); keys.preview?.note(globe, "Add languages in settings"); return }
         if (latin.isNotEmpty()) commitComposing()
         val i = langs.indexOfFirst { it.id == language.id }
         prefs.language = langs[(i + 1) % langs.size].id
         applyLanguage()
-        keys.preview?.note(modeKey, language.name)
+        keys.preview?.note(globe, language.name)
         refreshCaps(); refreshSuggestions()
     }
 
