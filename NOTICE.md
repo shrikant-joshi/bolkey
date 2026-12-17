@@ -7,6 +7,7 @@ Bolkey's own code is under the BSD 3-Clause License (see `LICENSE`). It includes
 | What | Where | Source | License |
 |---|---|---|---|
 | English word list with frequencies | `keyboard/app/src/main/assets/dict_en.txt` | Android Open Source Project (AOSP) LatinIME `en_US` word list | Apache License 2.0 |
+| British English words (UK and India spelling) | `keyboard/app/src/main/assets/dict_en_gb.txt` | AOSP LatinIME `en_GB` word list (via the aosp-dictionaries collection), words not in the US list | Apache License 2.0 |
 | Emoji list and groups | `keyboard/app/src/main/assets/emoji.txt` | Unicode `emoji-test.txt` 15.1 | Unicode License v3 |
 | Emoji names and search keywords | `keyboard/app/src/main/assets/emoji_en.tsv` | Unicode CLDR 49 English annotations (built with `tools/emoji/build_emoji_keywords.py`) | Unicode License v3 |
 | Icons | `keyboard/app/src/main/res/drawable/ic_*.xml` (except the app icon, the Shift icons and the incognito icon) | Google Material Symbols | Apache License 2.0 |
@@ -18,6 +19,11 @@ Bolkey's own code is under the BSD 3-Clause License (see `LICENSE`). It includes
 | sherpa-onnx Android library (speech recognition runtime) | https://github.com/k2-fsa/sherpa-onnx | Apache License 2.0 |
 | ONNX Runtime (inside the sherpa-onnx library, shipped in the APK) | https://github.com/microsoft/onnxruntime | MIT License |
 | Kotlin standard library (shipped in the APK) | https://github.com/JetBrains/kotlin | Apache License 2.0 |
+| AI Chat library by Arm (Clean-up runtime, shipped in the APK) | https://github.com/arm/ai-chat | Apache License 2.0 |
+| llama.cpp and ggml (inside the AI Chat library) | https://github.com/ggml-org/llama.cpp | MIT License |
+| KleidiAI (inside the AI Chat library) | https://github.com/ARM-software/kleidiai | Apache License 2.0 |
+| OpenMP runtime, libomp (inside the AI Chat library) | https://github.com/llvm/llvm-project | Apache License 2.0 with LLVM Exceptions |
+| kotlinx.coroutines (shipped in the APK) | https://github.com/Kotlin/kotlinx.coroutines | Apache License 2.0 |
 
 ## Downloaded by the app when the user asks
 
@@ -29,6 +35,13 @@ Speech models (from Hugging Face, pinned to exact revisions in `keyboard/app/src
 | Parakeet TDT 0.6B v2 (NVIDIA, sherpa-onnx export) | CC BY 4.0 |
 | Moonshine Base and Tiny (Useful Sensors, sherpa-onnx export) | MIT |
 | Shruti Hindi and Marathi (Udgam Labs) | Apache License 2.0 |
+
+Clean-up text models (GGUF files from Hugging Face, pinned in the `llms` list of `catalog.json`):
+
+| Model | License |
+|---|---|
+| SmolLM3 3B (Hugging Face; ggml-org Q4_K_M and Unsloth Q4_0 GGUF) | Apache License 2.0 |
+| Qwen3 1.7B (Alibaba Qwen, Unsloth GGUF) | Apache License 2.0 |
 
 Voice models > Find more models reads the public Hugging Face Open ASR Leaderboard (https://huggingface.co/spaces/hf-audio/open_asr_leaderboard) when the user taps Check. Each model it lists comes from a sherpa-onnx export on Hugging Face and shows its own license in the app.
 

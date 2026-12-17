@@ -1,4 +1,14 @@
-# Bolkey
+<p align="center"><img src="assets/header.png" alt="Bolkey: voice-first keyboard for Android. Speech stays on your phone." width="100%"></p>
+
+<p align="center">
+  <a href="https://github.com/shrikant-joshi/bolkey/releases/latest"><img src="https://img.shields.io/github/v/release/shrikant-joshi/bolkey?label=release&color=173F3A" alt="Latest release"></a>
+  <a href="https://github.com/shrikant-joshi/bolkey/blob/main/LICENSE"><img src="https://img.shields.io/badge/licence-BSD--3--Clause-173F3A" alt="Licence: BSD-3-Clause"></a>
+  <a href="https://github.com/shrikant-joshi/bolkey#requirements"><img src="https://img.shields.io/badge/Android-10%2B-173F3A?logo=android&logoColor=white" alt="Android 10 or later"></a>
+  <a href="https://github.com/shrikant-joshi/bolkey#privacy"><img src="https://img.shields.io/badge/speech-on--device%2C%20no%20cloud-F2A93B" alt="Speech: on-device, no cloud"></a>
+</p>
+<p align="center">
+  <a href="https://apps.obtainium.imranr.dev/redirect.html?r=obtainium://add/https://github.com/shrikant-joshi/bolkey"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="54"></a>
+</p>
 
 Bolkey is a voice-first keyboard for Android. Tap the mic, speak, and your words appear at the cursor. All speech recognition runs on your phone. Nothing you say or type leaves it.
 
@@ -31,8 +41,11 @@ When you need to fix a word, the full keyboard is one tap away.
 ## Privacy
 
 - Speech, text, learned words, clipboard and snippets stay on the phone.
-- The app goes online only when you ask: to download speech models and language packs, or to check the Hugging Face list of models.
+- The app goes online only when you ask: to download models and language packs, to check the Hugging Face list of models, or to search the web (DuckDuckGo).
 - Password and incognito fields: nothing is learned or saved.
+- No ads, no analytics, no automatic crash reports. Crash details stay on the phone until you share them.
+
+Full details: [PRIVACY.md](PRIVACY.md).
 
 ## Requirements
 
@@ -42,6 +55,8 @@ When you need to fix a word, the full keyboard is one tap away.
 ## Get it
 
 Download the latest APK from [Releases](../../releases). See [INSTALL.md](INSTALL.md) for steps, and for how to build it yourself.
+
+To get updates on your phone automatically, add Bolkey to [Obtainium](https://github.com/ImranR98/Obtainium) with the badge above, or add this repository URL in Obtainium by hand.
 
 ## What is new
 

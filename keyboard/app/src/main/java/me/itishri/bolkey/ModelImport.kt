@@ -34,6 +34,8 @@ class ModelImport(private val cr: ContentResolver, private val modelsDir: File, 
         require(targets.isNotEmpty()) { "No model folders found there" }
 
         total = targets.sumOf { size(it.first) }
+        val free = modelsDir.apply { mkdirs() }.usableSpace
+        require(free > total + (200L shl 20)) { "Not enough space: the models need ${total / 1_000_000} MB and ${free / 1_000_000} MB is free" }
         targets.forEach { (id, name) -> copyDir(id, File(modelsDir, name)) }
         return targets.map { it.second }
     }

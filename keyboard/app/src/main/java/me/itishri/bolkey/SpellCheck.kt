@@ -24,6 +24,7 @@ class SpellCheck : SpellCheckerService() {
             // Use the language pack in use on the keyboard too, so Spanish words in Spanish are fine.
             val lang = LangPacks.languages(this@SpellCheck).firstOrNull { it.id == Prefs(this@SpellCheck).language }
             words.setExtra(lang?.takeIf { it.kind == "latin" && it.id != "en" }?.id)
+            words.setSpelling(Prefs(this@SpellCheck).spelling)
         }
 
         override fun onGetSuggestions(textInfo: TextInfo, suggestionsLimit: Int): SuggestionsInfo =

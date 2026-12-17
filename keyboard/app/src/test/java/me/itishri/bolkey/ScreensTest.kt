@@ -7,6 +7,9 @@ import org.junit.Rule
 import org.junit.Test
 
 /** Renders settings screens to PNG (app/src/test/snapshots) so the design can be judged without a phone. */
+/** A typical spoken ramble, for the Clean-up screenshots. */
+private const val RAMBLE = "So um I was thinking that, uh, we should probably, like, move the team meeting to Thursday, no wait, Wednesday, because, you know, Ravi is out on Thursday and and we still need to, um, finalise the budget for the podcast. Oh and also I need to buy milk and, uh, call the plumber about the, the kitchen sink."
+
 class ScreensTest {
     @get:Rule
     val paparazzi = Paparazzi(deviceConfig = DeviceConfig.PIXEL_6, theme = "android:Theme.DeviceDefault.Light.NoActionBar")
@@ -47,6 +50,19 @@ class ScreensTest {
     @Test fun languages() = shot(SettingsUi.Screen.LANGUAGES)
     @Test fun calibrate() = shot(SettingsUi.Screen.CALIBRATE)
     @Test fun backup() = shot(SettingsUi.Screen.BACKUP)
+    @Test fun learnedWords() {
+        val ui = SettingsUi(paparazzi.context, host)
+        ui.learnedAll = listOf(
+            UserWords.Entry("Ravi", 14, 20_430), UserWords.Entry("Bolkey", 9, 20_432),
+            UserWords.Entry("teh", 1, 20_431, "Looks like a typo of \u201Cthe\u201D"), UserWords.Entry("befed", 1, 20_420, "Looks like \u201Cbe fed\u201D with a missed space"),
+            UserWords.Entry("Shrutam", 3, 0), UserWords.Entry("zorbix", 1, 0, "Used once"),
+        )
+        ui.show(SettingsUi.Screen.LEARNED)
+        paparazzi.snapshot(ui.root, "learned_words")
+        ui.learnedSel.addAll(listOf("teh", "befed"))
+        ui.render()
+        paparazzi.snapshot(ui.root, "learned_words_selected")
+    }
     @Test fun notes() = shot(SettingsUi.Screen.NOTES)
 
     private fun noteSheet(v: NoteSheet.Shown, name: String) {
@@ -65,6 +81,17 @@ class ScreensTest {
         where = "You'll choose a folder when you save"), "note_ready")
     @Test fun noteSaved() = noteSheet(NoteSheet.Shown(NoteSheet.Mode.SAVED, "Call Ravi about the episode edit before Friday.", "Saved to Documents/Vault", true,
         name = "2026-12-03 2014 Call Ravi about the episode.md"), "note_saved")
+    @Test fun cleanup() = shot(SettingsUi.Screen.CLEANUP)
+    @Test fun crashLog() = shot(SettingsUi.Screen.CRASHES)
+    @Test fun about() = shot(SettingsUi.Screen.ABOUT)
+    @Test fun noteReadyCleanUp() = noteSheet(NoteSheet.Shown(NoteSheet.Mode.READY, RAMBLE, "Not saved yet", true,
+        where = "Saves to Documents/Vault", cleanWith = "SmolLM3 3B"), "note_ready_cleanup")
+    @Test fun noteCleaning() = noteSheet(NoteSheet.Shown(NoteSheet.Mode.CLEANING, RAMBLE, "Cleaning up… 14.2 tokens/s", true,
+        cleaned = "Move the team meeting to Wednesday, because Ravi is out on", style = CleanupStyle.TIDY.id, styles = CleanupStyle.offered("")), "note_cleaning")
+    @Test fun noteCompare() = noteSheet(NoteSheet.Shown(NoteSheet.Mode.COMPARE, RAMBLE, "Done in 6.1 s · 14.2 tokens/s. Tap the one to keep.", true,
+        cleaned = "Move the team meeting to Wednesday, because Ravi is out on Thursday. We still need to finalise the budget for the podcast.\n\nAlso:\n- Buy milk.\n- Call the plumber about the kitchen sink.",
+        style = CleanupStyle.TIDY.id, styles = CleanupStyle.offered("")), "note_compare")
+
     @Test fun shortcuts() {
         shot(SettingsUi.Screen.SHORTCUTS)
     }
@@ -113,7 +140,44 @@ class LanguageTest {
         org.junit.Assert.assertEquals("है", p.candidates("hai").first())
         org.junit.Assert.assertEquals("मैं", p.candidates("mai").first())
         org.junit.Assert.assertEquals("नमस्ते", p.candidates("namast").first())
+        // The full list: every word for the spelling, then spelled-out guesses (पानी from "pani").
+        val many = p.candidates("hai", 48)
+        org.junit.Assert.assertTrue(many.toString(), "है" in many && "हाई" in many)
+        val guesses = p.candidates("pani", 48)
+        org.junit.Assert.assertTrue(guesses.toString(), "पानी" in guesses && guesses.size > 4)
         f.delete()
+    }
+
+    /** A pack added by hand, rows out of order, still loads right. */
+    @Test fun unsortedPack() {
+        val ctx = paparazzi.context
+        val f = LangPacks.file(ctx, "mr-phonetic")
+        java.util.zip.GZIPOutputStream(f.outputStream()).bufferedWriter().use {
+            it.write("#bolkey-pack 1\tmr-phonetic\tMarathi\tphonetic\n")
+            it.write("pani\tपाणी\t186\nahe\tआहे\t240\npani\tपानी\t106\n")
+        }
+        val p = Phonetic(ctx, "mr-phonetic")
+        org.junit.Assert.assertEquals("आहे", p.candidates("ahe").first())
+        org.junit.Assert.assertEquals(listOf("पाणी", "पानी"), p.candidates("pani").take(2))
+        f.delete()
+    }
+
+    @Test fun variants() {
+        fun has(latin: String, want: String) = org.junit.Assert.assertTrue("$latin: ${Translit.variants(latin)}", want in Translit.variants(latin))
+        has("pani", "पानी"); has("hain", "हैं"); has("tamatar", "टमाटर"); has("kal", "कल"); has("sambandh", "संबंध")
+        org.junit.Assert.assertEquals(Translit.devanagari("namaste"), Translit.variants("namaste").first())
+    }
+
+    /** The full list of choices that replaces the keys (expand button on the strip). */
+    @Test fun grid() {
+        val ctx = paparazzi.context
+        val pal = Palette(ctx)
+        val words = listOf("है", "हैं", "हाई", "हैं ना", "हाईकोर्ट", "हैरान", "हैदराबाद", "हमेशा", "हिंदुस्तानी", "हाल", "हई", "है़रत")
+        val box = android.widget.FrameLayout(ctx).apply {
+            setBackgroundColor(pal.bg)
+            addView(wordGrid(ctx, pal, words) { _, _ -> }, android.widget.FrameLayout.LayoutParams(-1, pal.dp(232)))
+        }
+        paparazzi.snapshot(box, "word-grid")
     }
 }
 
@@ -185,6 +249,59 @@ class KeyboardShotTest {
     @Test fun toolbarEnglish() = toolbar(LangPacks.ENGLISH, "toolbar_en")
     @Test fun toolbarHindi() = toolbar(LangPacks.info("hi-phonetic")!!, "toolbar_hi")
     @Test fun toolbarHinglish() = toolbar(LangPacks.info("hinglish")!!, "toolbar_hinglish")
+
+    /** The top bar as the keyboard builds it: a scrolling icon row (with Clean up), beside the voice model chip (mic) or not (keys). */
+    private fun scrollBar(withChip: Boolean, name: String) {
+        val ctx = paparazzi.context
+        val pal = Palette(ctx)
+        val keys = Keys(ctx, pal)
+        fun small(label: String, icon: Int) = keys.key(label, 0f, icon = icon) {}.apply { background = pal.keyBg(pal.bg) }
+        val row = ToolRow(ctx, minWidth = pal.dp(40), margin = pal.dp(2), hintColor = pal.muted).apply {
+            listOf(R.drawable.ic_auto_fix, R.drawable.ic_incognito, R.drawable.ic_text_snippet, R.drawable.ic_content_paste, R.drawable.ic_mood,
+                R.drawable.ic_search, R.drawable.ic_settings, R.drawable.ic_language).forEach { add(small("x", it)) }
+        }
+        val bar = android.widget.LinearLayout(ctx).apply {
+            setBackgroundColor(pal.bg)
+            if (withChip) addView(keys.key("Fluid Speech Pro", 0f, alt = true) {}.apply { setPadding(pal.dp(10), 0, pal.dp(12), 0) },
+                android.widget.LinearLayout.LayoutParams(-2, -1).apply { val m = pal.dp(3); setMargins(m, m, m, m) })
+            addView(row, android.widget.LinearLayout.LayoutParams(0, -1, 1f))
+            addView(small("Keys", R.drawable.ic_keyboard), android.widget.LinearLayout.LayoutParams(pal.dp(44), -1))
+        }
+        val root = android.widget.FrameLayout(ctx).apply {
+            setPadding(pal.dp(3), 0, pal.dp(3), 0); setBackgroundColor(pal.bg)
+            addView(bar, android.widget.FrameLayout.LayoutParams(-1, pal.dp(44)))
+        }
+        paparazzi.snapshot(root, name)
+    }
+
+    @Test fun toolbarKeys() = scrollBar(false, "toolbar_scroll_keys")
+    @Test fun toolbarMic() = scrollBar(true, "toolbar_scroll_mic")
+
+    /** Clean-up inside the keyboard: the panel that takes the keys' place. */
+    private fun keyCleanup(state: CleanupPanel.State, status: String, original: String, cleaned: String, name: String) {
+        val ctx = paparazzi.context
+        val pal = Palette(ctx)
+        val keys = Keys(ctx, pal)
+        val panel = CleanupPanel(ctx, keys, pal, object : CleanupPanel.Actions {
+            override fun stopCleanUp() {}; override fun keepOriginal() {}; override fun useCleaned(text: String) {}; override fun cleanupSettings() {}
+            override fun cleanupStyle(style: CleanupStyle) {}
+        })
+        panel.show(state, status, original, cleaned, CleanupStyle.CONCISE.id, CleanupStyle.offered("No headings."))
+        val root = android.widget.LinearLayout(ctx).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            setBackgroundColor(pal.bg)
+            setPadding(pal.dp(3), pal.dp(46), pal.dp(3), pal.dp(4))
+            addView(panel, android.widget.LinearLayout.LayoutParams(-1, pal.dp(232)))
+        }
+        paparazzi.snapshot(root, name)
+    }
+
+    @Test fun keyCleaning() = keyCleanup(CleanupPanel.State.WORKING, "Cleaning up… 14.2 tokens/s", RAMBLE,
+        "Move the team meeting to Wednesday, because Ravi is out on", "key_cleaning")
+    @Test fun keyCompare() = keyCleanup(CleanupPanel.State.DONE, "Done in 6.1 s · 14.2 tokens/s. Tap the one to keep.", RAMBLE,
+        "Move the team meeting to Wednesday, because Ravi is out on Thursday. We still need to finalise the budget for the podcast.\n\nAlso:\n- Buy milk.\n- Call the plumber about the kitchen sink.", "key_compare")
+    @Test fun keyNoModel() = keyCleanup(CleanupPanel.State.NO_MODEL, "Clean-up",
+        "Clean-up needs a small language model on this phone (about 1 to 2 GB). Get one in Settings > Clean-up.", "", "key_cleanup_no_model")
 
     private fun field(f: QwertyView.Field, icon: Int, name: String) {
         val ctx = paparazzi.context

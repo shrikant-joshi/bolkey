@@ -1,5 +1,33 @@
 # Release notes
 
+## 0.7.16
+
+All changes since 0.7.4, the last public release.
+
+**New**
+- Clean-up: a small language model, downloaded like a voice model, tidies a rambling dictation on the phone. Nothing leaves the phone. Get a model in Settings > Clean-up (SmolLM3 3B, SmolLM3 3B fast, or Qwen3 1.7B; 1.1 to 1.9 GB). The speed test there shows how fast it runs on your phone. Android 13 or later.
+- Clean-up in Quick Note: after you dictate a note, tap "Clean up". The original and the cleaned text show side by side. Tap the one to keep. Nothing is saved until you tap Save.
+- Clean-up in the keyboard: the wand key, first in the top bar, cleans the selected text, or all the text in the box. Tap "Use cleaned" to replace it, or "Keep original". The original goes to the clipboard panel. Not shown in password fields.
+- Clean-up styles: Tidy, Concise, Bullet points, Formal, or your own instruction (Settings > Clean-up > Style). Style chips above the side-by-side view run Clean-up again in another style.
+- Once you have used Clean-up, the model loads in the background after a long dictation, so Clean-up starts writing sooner.
+- Web search: the magnifier key opens a search panel inside the keyboard. Selected text fills the search box. Results come from DuckDuckGo, with sponsored results hidden. Tap a result to type its link into the app; hold it to open it in the browser. Nothing is sent until you tap Search, and nothing is kept when the panel closes. Not shown in password fields or incognito.
+- English spelling: US, UK or India (Settings > Typing > Suggestions). UK and India rank British spellings first ("colour", "centre"); India also knows words like "crore" and "prepone". The default follows your phone's region. US spellings are never autocorrected.
+- Learned words is now a clean-up tool: filter, sort (most used, least used, used recently, not used lately, A to Z), a "Likely junk" filter, select many at once, select by how often used, and Undo for 10 seconds after any delete.
+- Hindi and Marathi: the strip shows 3 Devanagari words. A new expand button opens a grid of up to 48 choices; it also works for Hinglish and the other language packs. Bigger word lists: 150,000 Hindi and Marathi words, 100,000 Hinglish spellings. Settings > Languages offers the update for packs installed before.
+- Space above the navigation bar (Settings > Look and feel): add a small gap so a low tap on Enter or Space does not press Back or Home. Off by default.
+- Crash log: Settings > About > Crash log shows the exact report, with Share, Save to Downloads and Clear.
+- A privacy policy (PRIVACY.md) explains what Bolkey keeps and what goes online.
+
+**Changes**
+- Punctuation hugs the word: "word ," becomes "word, " for , . ! ? ; and :. Smileys like ":)" stay as typed. Only in normal text fields.
+- After you type . , ! ? ; : or a quote mark on the symbols page, the keyboard goes back to letters (not inside numbers like 3.5 or 12:30).
+- Autocorrect only fixes a word you just typed in full on the keys. It never changes a word you tapped on, a dictated word, or a word you partly retyped. If you change a fixed word back by hand, it stays as you wrote it.
+- The top bar scrolls sideways when its icons do not all fit. A small arrow shows the side with more icons.
+- Bolkey no longer asks for All files access. Models live only in Bolkey's own storage. If you used models from your own folder, Bolkey offers to import them (it checks free space first) or forget them.
+- Every model file is checked (SHA-256) after download, after import and before first use. A damaged file is removed and reported, instead of crashing.
+- The setup guide shows the download size and the free space on the phone, and warns before space runs out.
+- TalkBack: all keys can be typed with TalkBack. The mic, the status line and the voice model chip are read out. Touch targets are at least 48 dp.
+
 ## 0.7.4
 
 All changes since 0.5.3, the last public release.

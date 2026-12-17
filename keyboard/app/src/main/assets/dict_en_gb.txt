@@ -1,0 +1,9995 @@
+centre	144	center
+theatre	135	theater
+metres	133	meters
+programme	133	program
+organisation	128	organization
+colour	127	color
+defence	127	defense
+honour	126	honor
+favour	125	favor
+recognised	124	recognized
+travelled	124	traveled
+organised	123	organized
+programmes	123	programs
+cancelled	122	canceled
+centres	122	centers
+kilometres	122	kilometers
+labour	122	labor
+behaviour	121	behavior
+grey	121
+neighbouring	121	neighboring
+organisations	121	organizations
+colours	120	colors
+travelling	120	traveling
+favourite	119	favorite
+criticised	117	criticized
+harbour	117	harbor
+metre	117	meter
+neighbourhood	117	neighborhood
+Kent	115
+coloured	115	colored
+honours	115	honors
+armour	114	armor
+licence	114	license
+kW	113
+televised	113	televized
+armoured	112	armored
+theatres	112	theaters
+tonnes	112
+aluminium	111
+catalogue	111	catalog
+cancellation	110
+centred	110
+favoured	110	favored
+merchandise	110	merchandize
+realised	110	realized
+characterised	109	characterized
+councillors	109
+litre	109	liter
+offence	109	offense
+councillor	108
+honoured	108	honored
+neighbours	108	neighbors
+defences	107	defenses
+humour	107	humor
+kidnapping	107
+petrol	107
+specialised	107	specialized
+doubts	106
+favourable	106	favorable
+analogue	105	analog
+recognise	105	recognize
+rumours	105	rumors
+modelled	104	modeled
+practised	104
+travellers	104	travelers
+authorised	103	authorized
+colourful	103	colorful
+judgement	103
+offences	103	offenses
+CH	102
+fibre	102	fiber
+kilometre	102	kilometer
+modelling	102	modeling
+neighbour	102	neighbor
+organise	102	organize
+learnt	101
+organising	101	organizing
+roundabout	101
+flavour	100	flavor
+jewellery	100
+neighbourhoods	100	neighborhoods
+realise	100	realize
+realises	100	realizes
+favourites	99	favorites
+labourers	99	laborers
+spelt	99
+rumoured	98	rumored
+specialising	98	specializing
+utilised	98	utilized
+calibre	97	caliber
+practise	97
+totalling	97	totaling
+tyres	97
+ye	97
+artefacts	96
+baptised	96	baptized
+litres	96	liters
+practising	96
+prologue	96	prolog
+reorganisation	96	reorganization
+traveller	96	traveler
+GS	95
+centimetres	95	centimeters
+emphasised	95	emphasized
+fibres	95	fibers
+PLC	94
+RM	94
+TBS	94
+analysed	94	analyzed
+fulfil	94
+licences	94	licenses
+mediaeval	94	medieval
+monologue	94	monolog
+organisers	94	organizers
+organises	94	organizes
+privatisation	94	privatization
+reorganised	94	reorganized
+ASA	93
+Domesday	93
+SB	93
+draught	93
+enquiry	93
+recognises	93	recognizes
+tyre	93
+advert	92
+focussed	92
+modernisation	92	modernization
+mould	92
+realising	92	realizing
+recognisable	92
+specialises	92	specializes
+Tara	91
+catalogues	91	catalogs
+favours	91	favors
+harbours	91	harbors
+merchandising	91	merchandizing
+nationalisation	91	nationalization
+organisational	91	organizational
+organiser	91	organizer
+publicised	91	publicized
+standardised	91	standardized
+tonne	91
+tumour	91	tumor
+adverts	90
+cheque	90
+civilisation	90	civilization
+colonisation	90	colonization
+colouring	90	coloring
+com's	90
+endeavour	90	endeavor
+enrolment	90
+greyish	90
+modernised	90	modernized
+nationalised	90	nationalized
+popularised	90	popularized
+recognising	90	recognizing
+rumour	90	rumor
+totalled	90	totaled
+BL	89
+Monty	89
+RX	89
+XXX	89
+amphitheatre	89	amphitheater
+apologised	89	apologized
+behaviours	89	behaviors
+centralised	89	centralized
+criticising	89	criticizing
+endeavours	89	endeavors
+favourably	89	favorably
+manoeuvre	89
+minimise	89	minimize
+remodelled	89	remodeled
+summarised	89	summarized
+utilise	89	utilize
+utilising	89	utilizing
+EV	88
+aerodrome	88
+aeroplane	88
+behavioural	88	behavioral
+favouring	88	favoring
+flavoured	88	flavored
+flavours	88	flavors
+honourable	88	honorable
+levelled	88	leveled
+millimetres	88	millimeters
+realisation	88	realization
+vapour	88	vapor
+Kemp	87
+analyse	87	analyze
+catalogued	87
+emphasise	87	emphasize
+equaliser	87	equalizer
+labourer	87	laborer
+localised	87	localized
+medallist	87
+moulded	87
+plough	87
+sabre	87	saber
+sulphur	87
+unfavourable	87	unfavorable
+Councillor	86
+PETA	86
+analogues	86	analogs
+analysing	86	analyzing
+industrialisation	86	industrialization
+lorry	86
+manoeuvres	86
+monologues	86	monologs
+organisation's	86	organization's
+privatised	86	privatized
+stylised	86	stylized
+valour	86	valor
+EUR	85
+categorised	85	categorized
+colouration	85	coloration
+dwelt	85
+endeavoured	85	endeavored
+finalised	85	finalized
+programme's	85	program's
+sceptical	85
+unauthorised	85	unauthorized
+EB	84
+VB	84
+anglicised	84	anglicized
+authorisation	84	authorization
+cancelling	84	canceling
+centrepiece	84	centerpiece
+criticise	84	criticize
+formalised	84	formalized
+judgements	84
+maximise	84	maximize
+naturalised	84	naturalized
+refuelling	84	refueling
+sulphide	84
+vigour	84	vigor
+woollen	84
+ATS	83
+EU's	83
+ROMs	83
+aether	83	ether
+apologise	83	apologize
+emphasises	83	emphasizes
+emphasising	83	emphasizing
+gaol	83
+greyhound	83
+honouring	83	honoring
+labours	83	labors
+marshalling	83	marshaling
+mobilised	83	mobilized
+motorised	83	motorized
+ochre	83
+parlour	83	parlor
+skilful	83
+specialise	83	specialize
+splendour	83	splendor
+subsidised	83	subsidized
+theatre's	83	theater's
+watercolour	83	watercolor
+woolly	83
+DPS	82
+KT	82
+characterisation	82	characterization
+cheques	82
+colonised	82	colonized
+despatched	82
+div	82
+draughtsman	82
+hospitalised	82	hospitalized
+industrialised	82	industrialized
+lorries	82
+materialised	82	materialized
+mechanised	82	mechanized
+moulding	82
+moulds	82
+scepticism	82
+serialised	82	serialized
+stabilised	82	stabilized
+tits	82
+anaesthetic	81	anesthetic
+dal	81
+enquiries	81
+fibreglass	81	fiberglass
+kan	81
+meagre	81
+micrometres	81	micrometers
+paralysed	81	paralyzed
+ploughs	81
+symbolise	81	symbolize
+symbolises	81	symbolizes
+troubadour	81
+utilises	81	utilizes
+FINA	80
+Sabrina	80
+Slavonic	80
+aeroplanes	80
+anaesthesia	80	anesthesia
+capitalise	80	capitalize
+despatches	80
+focussing	80
+generalised	80	generalized
+globalisation	80	globalization
+liberalisation	80	liberalization
+mal	80
+modernise	80	modernize
+nan	80
+odour	80	odor
+ploughing	80
+remodelling	80	remodeling
+symbolising	80	symbolizing
+tricolour	80	tricolor
+tumours	80	tumors
+urbanisation	80	urbanization
+watercolours	80	watercolors
+wattle	80
+Offaly	79
+cancellations	79
+colourless	79	colorless
+fictionalised	79	fictionalized
+levelling	79	leveling
+marvellous	79
+mobilisation	79	mobilization
+patronised	79	patronized
+praetor	79	pretor
+roundabouts	79
+stabilise	79	stabilize
+standardisation	79	standardization
+synchronised	79	synchronized
+synthesised	79	synthesized
+trialled	79	trialed
+tunnelling	79	tunneling
+Grey's	78
+JoJo	78
+Linnaeus	78	Linneus
+UFA	78
+centre's	78	center's
+computerised	78	computerized
+criticises	78	criticizes
+dramatised	78	dramatized
+equalised	78	equalized
+mai	78
+materialise	78	materialize
+panelling	78	paneling
+ploughed	78
+specialisation	78	specialization
+symbolised	78	symbolized
+callous	77
+capitalisation	77	capitalization
+characterise	77	characterize
+chequered	77
+fervour	77	fervor
+immortalised	77	immortalized
+instalment	77
+marginalised	77	marginalized
+mitre	77	miter
+moult	77
+practises	77
+pressurised	77	pressurized
+saviour	77	savior
+synthesiser	77	synthesizer
+urbanised	77	urbanized
+EDA	76
+authorise	76	authorize
+authorising	76	authorizing
+connexion	76
+customised	76	customized
+fertilisation	76	fertilization
+grilles	76
+lustre	76	luster
+optimised	76	optimized
+panellist	76
+pretence	76	pretense
+quarrelled	76	quarreled
+rationalisation	76	rationalization
+sombre	76	somber
+troubadours	76
+vandalised	76	vandalized
+AME	75
+UNIVAC	75
+YB	75
+armoury	75	armory
+cataloguing	75
+despatch	75
+mouldings	75
+panelled	75	paneled
+pedestrianised	75	pedestrianized
+penalised	75	penalized
+praetorian	75
+rivalled	75	rivaled
+sceptre	75	scepter
+sympathisers	75	sympathizers
+utilisation	75	utilization
+EDI	74
+capitalised	74	capitalized
+centimetre	74	centimeter
+channelled	74	channeled
+civilisations	74	civilizations
+civilised	74	civilized
+coxed	74
+dependant	74
+dramatisation	74	dramatization
+exchequer	74
+fertiliser	74	fertilizer
+harboured	74	harbored
+idealised	74	idealized
+jeweller	74	jeweler
+kinematic	74
+kinematics	74
+laboured	74	labored
+legalised	74	legalized
+modernising	74	modernizing
+polarised	74	polarized
+publicise	74	publicize
+sixpence	74
+theorised	74	theorized
+EMA	73
+IBO	73
+Weald	73
+aeon	73	eon
+apologises	73	apologizes
+artefact	73
+demeanour	73	demeanor
+diarrhoea	73	diarrhea
+enamoured	73	enamored
+lacklustre	73	lackluster
+leukaemia	73	leukemia
+manoeuvring	73
+micrometre	73	micrometer
+millimetre	73	millimeter
+mobilise	73	mobilize
+orthopaedic	73	orthopedic
+realtor	73
+revolutionised	73	revolutionized
+rigour	73	rigor
+satirised	73	satirized
+savoury	73	savory
+spectre	73	specter
+spoilt	73
+stabilisation	73	stabilization
+stabilising	73	stabilizing
+barrelled	72	barreled
+canonised	72	canonized
+catalysed	72	catalyzed
+colonise	72	colonize
+decentralised	72	decentralized
+enamelled	72	enameled
+encyclopaedia	72	encyclopedia
+faeces	72	feces
+flavouring	72	flavoring
+generalisation	72	generalization
+hybridisation	72	hybridization
+legalisation	72	legalization
+naturalisation	72	naturalization
+palaeontologist	72	paleontologist
+personalised	72	personalized
+popularise	72	popularize
+revitalised	72	revitalized
+summarises	72	summarizes
+synchronisation	72	synchronization
+televise	72
+uni	72
+unrecognised	72	unrecognized
+LeAnn	71
+carcinogenesis	71
+characterises	71	characterizes
+demobilisation	71	demobilization
+demobilised	71	demobilized
+demoralised	71	demoralized
+dialling	71	dialing
+duelling	71	dueling
+enrolments	71
+epicentre	71	epicenter
+equalising	71	equalizing
+grata	71
+harbouring	71	harboring
+hypothesised	71	hypothesized
+labouring	71	laboring
+manoeuvrability	71
+medallists	71
+minimising	71	minimizing
+normalised	71	normalized
+pencilled	71	penciled
+polarisation	71	polarization
+sulphate	71
+synthesisers	71	synthesizers
+tessellation	71
+unfavourably	71	unfavorably
+wye	71
+CeCe	70
+EFF	70
+XE	70
+ZR	70
+anaemia	70	anemia
+draughts	70
+enquire	70
+enrol	70
+epitomised	70	epitomized
+equalise	70	equalize
+fulfils	70
+institutionalised	70	institutionalized
+localisation	70	localization
+minimised	70	minimized
+optimise	70	optimize
+paediatric	70	pediatric
+reorganise	70	reorganize
+revitalise	70	revitalize
+spiralling	70	spiraling
+summarising	70	summarizing
+Gooch	69
+calibres	69	calibers
+commercialisation	69	commercialization
+dar	69
+decentralisation	69	decentralization
+dela	69
+fossilised	69	fossilized
+jewelled	69	jeweled
+jewellers	69	jewelers
+mW	69
+mechanisation	69	mechanization
+moulting	69
+optimisation	69	optimization
+sabres	69	sabers
+viii	69
+wattles	69
+HTS	68
+Ibrox	68
+crisps	68
+defenceless	68	defenseless
+endeavouring	68	endeavoring
+ene	68
+enquired	68
+focusses	68
+galvanised	68	galvanized
+greyhounds	68
+metabolised	68	metabolized
+neighbour's	68	neighbor's
+neutralise	68	neutralize
+panellists	68
+popularising	68	popularizing
+rivalling	68	rivaling
+secularisation	68	secularization
+skilfully	68
+televising	68
+touchline	68
+CED	67
+Gaeltacht	67
+Omagh	67
+ULA	67
+apologising	67	apologizing
+catalyse	67	catalyze
+centreline	67	centerline
+crenellated	67
+deputised	67	deputized
+fertilised	67	fertilized
+greys	67
+harmonisation	67	harmonization
+kora	67
+marshalled	67	marshaled
+maximising	67	maximizing
+mobilising	67	mobilizing
+oxidised	67	oxidized
+palaeontology	67	paleontology
+permanganate	67
+randomised	67	randomized
+rationalised	67	rationalized
+socialise	67	socialize
+standardise	67	standardize
+sulphuric	67
+tet	67
+visualisation	67	visualization
+visualised	67	visualized
+wilful	67
+DAV	66
+amoeba	66	ameba
+catalyses	66	catalyzes
+categorisation	66	categorization
+centring	66
+channelling	66	channeling
+decimalisation	66	decimalization
+democratisation	66	democratization
+digitised	66	digitized
+disfavour	66	disfavor
+exorcise	66	exorcize
+favouritism	66	favoritism
+fey	66
+gratia	66
+greyer	66
+honourably	66	honorably
+lek	66
+manoeuvred	66
+neutralised	66	neutralized
+parlours	66	parlors
+patronising	66	patronizing
+politicised	66	politicized
+quarrelling	66	quarreling
+stabiliser	66	stabilizer
+subsidise	66	subsidize
+traumatised	66	traumatized
+DeLeon	65
+Hoover's	65
+JoJo's	65
+URIs	65
+anaesthetics	65	anesthetics
+anglicisation	65
+categorise	65	categorize
+centralisation	65	centralization
+colonising	65	colonizing
+commercialised	65	commercialized
+decolonisation	65	decolonization
+dependants	65
+encyclopaedic	65	encyclopedic
+fertilisers	65	fertilizers
+haemoglobin	65	hemoglobin
+harmonise	65	harmonize
+harmonised	65	harmonized
+hospitalisation	65	hospitalization
+kenning	65
+misbehaviour	65	misbehavior
+ostracised	65	ostracized
+pia	65
+privatise	65	privatize
+publicising	65	publicizing
+romanticised	65	romanticized
+secularised	65	secularized
+socialising	65	socializing
+sympathised	65	sympathized
+sympathiser	65	sympathizer
+synthesise	65	synthesize
+ARV	64
+EBA	64
+GiB	64
+LINC	64
+bloke	64
+characterising	64	characterizing
+dishonour	64	dishonor
+faecal	64	fecal
+legalise	64	legalize
+legitimise	64	legitimize
+legitimised	64	legitimized
+liberalised	64	liberalized
+manoeuvrable	64
+metalled	64	metaled
+modellers	64	modelers
+multicoloured	64	multicolored
+normalisation	64	normalization
+reorganising	64	reorganizing
+saree	64
+sceptic	64
+sceptics	64
+scrutinised	64	scrutinized
+skerries	64
+summarise	64	summarize
+wilfully	64
+yea	64
+JoAnn	63
+Llangollen	63
+SP's	63
+WO	63
+bollocks	63
+canonisation	63	canonization
+conceptualised	63	conceptualized
+crystallised	63	crystallized
+deputising	63	deputizing
+destabilise	63	destabilize
+dialled	63	dialed
+diasporas	63
+finalise	63	finalize
+flypast	63
+humours	63	humors
+mineralisation	63	mineralization
+plagiarised	63	plagiarized
+popularisation	63	popularization
+pram	63
+prioritised	63	prioritized
+prologues	63	prologs
+pyjamas	63
+rationalise	63	rationalize
+recognisably	63
+refuelled	63	refueled
+rigours	63	rigors
+saleable	63
+saltpetre	63	saltpeter
+sulphides	63
+terrorised	63	terrorized
+trialling	63
+vapours	63	vapors
+visualise	63	visualize
+vocalisations	63	vocalizations
+womaniser	63	womanizer
+xiii	63
+IJsselmeer	62
+LeRoi	62
+ardour	62	ardor
+armours	62	armors
+burgage	62
+clamour	62	clamor
+decriminalisation	62	decriminalization
+enquiring	62
+generalisations	62	generalizations
+hypnotised	62	hypnotized
+immobilised	62	immobilized
+odours	62	odors
+oedema	62	edema
+polymerisation	62	polymerization
+satirising	62	satirizing
+serialisation	62	serialization
+smouldering	62
+snorkelling	62	snorkeling
+sulphates	62
+synchronise	62	synchronize
+tessellations	62
+twee	62
+unsavoury	62	unsavory
+veg	62
+womanising	62	womanizing
+AG's	61
+WISC	61
+amphitheatres	61	amphitheaters
+buggery	61
+clarinettist	61
+collectivisation	61	collectivization
+colonisers	61	colonizers
+crystallisation	61	crystallization
+fe	61
+flavourings	61	flavorings
+foetus	61	fetus
+formalise	61	formalize
+immunisation	61	immunization
+jeopardise	61	jeopardize
+neighbourhood's	61	neighborhood's
+oxidising	61	oxidizing
+paedophilia	61	pedophilia
+palaeontologists	61	paleontologists
+prithee	61
+revitalisation	61	revitalization
+romanised	61	romanized
+satirises	61	satirizes
+sepoy	61
+specialisations	61	specializations
+sterilisation	61	sterilization
+tunnelled	61	tunneled
+unrecognisable	61
+Nieves	60
+Ruddock	60
+aetiology	60	etiology
+amoebae	60	amebae
+anaesthetist	60	anesthetist
+aurea	60
+characterisations	60	characterizations
+dishevelled	60	disheveled
+dishonourable	60	dishonorable
+energised	60	energized
+equalisation	60	equalization
+exorcised	60	exorcized
+glasshouse	60
+glasshouses	60
+hydrolyse	60	hydrolyze
+legalising	60	legalizing
+memorised	60	memorized
+minimises	60	minimizes
+monopolised	60	monopolized
+nanometres	60	nanometers
+neurone	60
+orthopaedics	60	orthopedics
+paediatrics	60	pediatrics
+radicalised	60	radicalized
+rateable	60
+reorganisations	60	reorganizations
+topsy	60
+traveller's	60	traveler's
+uta	60
+AFR	59
+Ashman	59
+BR's	59
+DeWayne	59
+Kemp's	59
+NaN	59
+PETA's	59
+WK	59
+analyser	59	analyzer
+canalised	59	canalized
+cypresses	59
+dBm	59
+daft	59
+decriminalised	59	decriminalized
+educationists	59
+finalising	59	finalizing
+funnelled	59	funneled
+humoured	59	humored
+hybridise	59	hybridize
+hydrolysed	59	hydrolyzed
+internationalisation	59	internationalization
+maximised	59	maximized
+misspelt	59
+modeller	59	modeler
+moults	59
+nationalise	59	nationalize
+novelised	59	novelized
+optimising	59	optimizing
+palaeontological	59	paleontological
+paralysing	59	paralyzing
+piastre	59	piaster
+ploughman	59
+pretences	59	pretenses
+reconnoitre	59	reconnoiter
+savour	59	savor
+socialised	59	socialized
+AFSOC	58
+APA's	58
+Abel's	58
+Abruzzi	58
+Acheron	58
+Alamogordo	58
+Alessandra	58
+Alighieri	58
+Amway	58
+Angara	58
+Anglicised	58	Anglicized
+Appia	58
+Arawak	58
+Ashlee	58
+Atari's	58
+Athelstan	58
+BMG's	58
+Balaton	58
+Barenboim	58
+Barrie's	58
+Bartel	58
+Bartlett's	58
+Bavarians	58
+Beardmore	58
+Belial	58
+Benue	58
+Berger's	58
+Berio	58
+Bernays	58
+Betelgeuse	58
+Bexhill	58
+Bishkek	58
+Bjorn	58
+Blackburn's	58
+Blane	58
+Bloom's	58
+Bonnier	58
+Boothe	58
+Bradbury's	58
+Bresson	58
+Briand	58
+Brien	58
+Brigg	58
+Brownell	58
+Bruckner's	58
+Buhl	58
+Bundesrat	58
+Burberry	58
+Burnett's	58
+Burnside's	58
+CDC's	58
+CLO	58
+CSNY	58
+CTT	58
+Cal's	58
+Caldwell's	58
+Cannae	58
+Capet	58
+Carpentaria	58
+Celina	58
+Cheney's	58
+Chester's	58
+Chippendale	58
+Cisalpine	58
+Clichy	58
+Clifford's	58
+Cody's	58
+Colchis	58
+Coleridge's	58
+Collins's	58
+Columbus's	58
+Conakry	58
+Cookstown	58
+Corday	58
+Crouse	58
+Cuxhaven	58
+DBC	58
+DSPs	58
+DVM	58
+DWG	58
+Darcy's	58
+Dayton's	58
+Delbert	58
+Delphic	58
+Dilbert	58
+Dodd's	58
+Donau	58
+Donnell	58
+Dostoevsky	58
+DragonForce	58
+Drummond's	58
+Dryden's	58
+Duero	58
+Duffy's	58
+Dugald	58
+Dungy	58
+Duntroon	58
+Dutchmen	58
+EFT	58
+EOF	58
+EPF	58
+ERL	58
+ETA's	58
+Eagan	58
+Early's	58
+Eckstein	58
+Eden's	58
+Edgar's	58
+Entebbe	58
+Eratosthenes	58
+Esbjerg	58
+Esme	58
+Evans's	58
+Exocet	58
+FDDI	58
+Faraday's	58
+Fassbinder	58
+Faulkner's	58
+Ferber	58
+Feuerbach	58
+Fielding's	58
+Findley	58
+Flodden	58
+Flynn's	58
+Foucault's	58
+Franklyn	58
+Freddy's	58
+GEP	58
+GPM	58
+Gabonese	58
+Gaithersburg	58
+Galatia	58
+Gallagher's	58
+Gambian	58
+GameSpy's	58
+Gauss's	58
+Geoffrey's	58
+Glazunov	58
+Glenmore	58
+Goleta	58
+Goncourt	58
+Gosse	58
+Grosseto	58
+Guatemala's	58
+Gudrun	58
+Gunderson	58
+HDTV	58
+Haiphong	58
+Hale's	58
+Hanson's	58
+Hasselt	58
+Heifetz	58
+Hellespont	58
+Hennessey	58
+Henze	58
+Hepburn's	58
+Heraclea	58
+Heraclitus	58
+Hermosillo	58
+Hershey's	58
+Hezbollah's	58
+Higginbotham	58
+Hinman	58
+Hippocratic	58
+Huang's	58
+Hutchinson's	58
+IARU	58
+IBU	58
+IRQ	58
+Iberians	58
+Idaho's	58
+Indochinese	58
+Ines	58
+Interlochen	58
+Irwin's	58
+Isidor	58
+JDF	58
+JFK's	58
+Jayson	58
+Jensen's	58
+Jesse's	58
+Jo's	58
+Johnsonville	58
+Jon's	58
+Justinian's	58
+Katerina	58
+Katherine's	58
+Katie's	58
+Kelley's	58
+Kendricks	58
+Kennewick	58
+Klemperer	58
+Klinger	58
+Kortrijk	58
+Kostroma	58
+Kresge	58
+Kuopio	58
+Kuwait's	58
+LACMTA	58
+LNS	58
+Lamarck	58
+Lancashire's	58
+Laplace's	58
+Larisa	58
+Lester's	58
+Leticia	58
+Lewistown	58
+Lexi	58
+Libreville	58
+Liebknecht	58
+Liliuokalani	58
+Loews	58
+Lucretius	58
+Lully	58
+Lvov	58
+MCTV	58
+MG's	58
+MLD	58
+MRE	58
+Macworld	58
+Magneto's	58
+Maoism	58
+Marceau	58
+Margolis	58
+Marlowe's	58
+Massenet	58
+Matilde	58
+Maurice's	58
+McCann's	58
+McCaskey	58
+McCawley	58
+McInally	58
+McNabb's	58
+McNair's	58
+McNeill's	58
+Meistersinger	58
+Messines	58
+Middleburg	58
+Mirabel	58
+Mireille	58
+Mlle	58
+Moroccans	58
+Munich's	58
+Murasaki	58
+Murrell	58
+NIRA	58
+NLR	58
+Nabokov's	58
+Nasser's	58
+Navarino	58
+Neman	58
+Neville's	58
+Newsweek's	58
+Nicholas's	58
+Nicias	58
+Nijinsky	58
+Noreen	58
+Northrup	58
+Nowell	58
+NuBus	58
+Numidian	58
+O'Briens	58
+O'Bryan	58
+O'Daniel	58
+O'Donnells	58
+O'Grady's	58
+Odoacer	58
+Okamoto	58
+Olivetti	58
+Onega	58
+Orin	58
+Orland	58
+Osbourne's	58	Osborne's
+Oscar's	58
+Oxus	58
+PAYE	58
+PGC	58
+PSUs	58
+Packard's	58
+Panama's	58
+Paraguay's	58
+Paterson's	58
+Pepi	58
+Pinehurst	58
+Pusey	58
+Pushkin's	58
+Queensbury	58
+Radiohead's	58
+Rapunzel	58
+Redbirds	58
+Reuven	58
+Reval	58
+Richie's	58
+Riefenstahl	58
+Ritchie's	58
+Rittenhouse	58
+Rodney's	58
+Rodriguez's	58
+Romy	58
+Ron's	58
+Rosemary's	58
+Rutherford's	58
+SKU	58
+SNCB	58
+SPAC	58
+STK	58
+SWP's	58
+Salk	58
+Scopus	58
+SeaMonkey	58
+Sedgemoor	58
+Senna's	58
+Sennacherib	58
+Seth's	58
+Shanghai's	58
+Sheri	58
+Showtime's	58
+Shultz	58
+Sicilia	58
+Siddons	58
+Sienkiewicz	58
+Sikes	58
+Skippy	58
+Slashdot	58
+Sogdian	58
+Spithead	58
+Sproul	58
+Steinbeck's	58
+Steinmetz	58
+Stereophonics	58
+Suncorp	58
+Surinamese	58
+Swissair	58
+Sybase	58
+TTF	58
+Taber	58
+Takamatsu	58
+Teena	58
+Teodor	58
+Tesla's	58
+Thornton's	58
+Tilsit	58
+Toby's	58
+Tocantins	58
+Toland	58
+Tolima	58
+Tommie	58
+Toyoda	58
+Trevino	58
+Troy's	58
+Turgenev	58
+Tuy	58
+Twitty	58
+Tynemouth	58
+UNC's	58
+USENIX	58
+USFL's	58
+Uhuru	58
+VMAs	58
+Vic's	58
+Vinland	58
+VistaVision	58
+Voltaire's	58
+WOC	58
+Walcheren	58
+Walhalla	58
+Whitehead's	58
+Yazd	58
+Ynez	58
+Yoder	58
+Zweig	58
+aeons	58	eons
+agonising	58	agonizing
+antagonised	58	antagonized
+anthologised	58	anthologized
+bothy	58
+centralise	58	centralize
+centralising	58	centralizing
+chiselled	58	chiseled
+colourings	58	colorings
+customise	58	customize
+destabilised	58	destabilized
+destabilising	58	destabilizing
+dione	58
+dori	58
+eisteddfod	58
+encyclopaedias	58	encyclopedias
+familiarise	58	familiarize
+goitre	58	goiter
+gynaecologist	58	gynecologist
+idolised	58	idolized
+instil	58
+marginalisation	58	marginalization
+paediatrician	58	pediatrician
+pedalling	58	pedaling
+prioritise	58	prioritize
+revitalising	58	revitalizing
+romanisation	58	romanization
+sympathise	58	sympathize
+teetotaller	58	teetotaler
+terrorising	58	terrorizing
+torr	58
+transputer	58
+vWF	58
+ACDA	57
+Abby's	57
+Abelard	57
+Achebe	57
+AdWords	57
+Adamawa	57
+Adrian's	57
+Aesop's	57
+Aetna	57
+Agostini	57
+Agrigento	57
+Ahmad's	57
+Ailey	57
+Alcuin	57
+Alexandra's	57
+Alfonso's	57
+Allan's	57
+Almagest	57
+Altaic	57
+Amazon's	57
+Andie	57
+Andreev	57
+Angola's	57
+Ansell	57
+Anshan	57
+Antibes	57
+Antipas	57
+Antonina	57
+Apocalypse's	57
+Aquarian	57
+Arafat's	57
+Arcadian	57
+Arethusa	57
+Ariana	57
+Artaud	57
+Ashkenazim	57
+Ashmolean	57
+Atty	57
+Audi's	57
+Audie	57
+Aventine	57
+Bahrain's	57
+Banbridge	57
+Banting	57
+Bartok	57
+Beaune	57
+Bechuanaland	57
+Beckmann	57
+Beerbohm	57
+Belgravia	57
+Bellini's	57
+Berchtesgaden	57
+Bergh	57
+Berkshires	57
+Berlioz's	57
+Berton	57
+Bhavnagar	57
+Billiton	57
+Blackfeet	57
+Blackwell's	57
+Blalock	57
+Blatter	57
+Bonhoeffer	57
+Borodin	57
+Borodino	57
+Bowditch	57
+Bradman's	57
+Brahms's	57
+Braun's	57
+Broca's	57
+Brunswick's	57
+Brynner	57
+Burk	57
+Byelorussian	57
+CHUM's	57
+CLF	57
+CSH	57
+Cameroon's	57
+Canberra's	57
+Cardin	57
+Carmen's	57
+Carolinian	57
+Caryl	57
+Cassie's	57
+Castries	57
+Cawley	57
+Chambord	57
+Chardin	57
+Chomsky's	57
+Clara's	57
+Clementina	57
+Clytemnestra	57
+Cobbett	57
+Coddington	57
+Colan	57
+Comenius	57
+Coretta	57
+Cormack	57
+Corrine	57
+Craigavon	57
+Cretans	57
+Cruickshank	57
+Culbertson	57
+Curtis's	57
+DLI	57
+DRV	57
+DWDM	57
+Dacca	57
+Dalton's	57
+Debi	57
+Democritus	57
+Depardieu	57
+Desmond's	57
+Diem's	57
+Dillon's	57
+Diocletian's	57
+DirecTV's	57
+Disneyland's	57
+Dolittle	57
+Doug's	57
+Durazzo	57
+Durkin	57
+Dwight's	57
+Eadie	57
+Ebola	57
+Elagabalus	57
+Elaine's	57
+Ellis's	57
+Elroy	57
+Epstein's	57
+Essequibo	57
+Eudora	57
+Eurocup	57
+FAQs	57
+FML	57
+Fabien	57
+Faenza	57
+Farkas	57
+Farrell's	57
+Fauquier	57
+Fernandina	57
+Flaubert	57
+Fledermaus	57
+Fleisher	57
+Fortier	57
+Francie	57
+Frito	57
+GFLOPS	57
+Gaea	57
+Gdansk	57
+Gehrig's	57
+Geisel	57
+Gertrud	57
+Giannini	57
+Glidden	57
+Glinka	57
+Gluck's	57
+Goddard's	57
+Gomorrah	57
+Goody's	57
+Gounod	57
+Gounod's	57
+Greenblatt	57
+Guevara's	57
+HDS	57
+Hadji	57
+Hamamatsu	57
+Hammurabi	57
+Hawthorne's	57
+Haywards	57
+Hedy	57
+Heerlen	57
+Helgoland	57
+Hendersonville	57
+Hetty	57
+Heyerdahl	57
+Hickson	57
+Hilfiger	57
+Hilton's	57
+Hinkle	57
+Hobson's	57
+Hoggard	57
+Holzman	57
+Horne's	57
+Horton's	57
+ICOM	57
+ICRM	57
+IDD	57
+IMSAI	57
+Ignazio	57
+Inger	57
+Iqaluit	57
+Ironbridge	57
+Jada	57
+Janos	57
+Jaycees	57
+Jevons	57
+Jill's	57
+Joanie	57
+Joffre	57
+Joplin's	57
+Josephs	57
+Jowett	57
+KBJR	57
+KBL	57
+KTU	57
+KTV	57
+Kaitlin	57
+Karakorum	57
+Kaufman's	57
+Keaton's	57
+Keefe	57
+Kekkonen	57
+Keller's	57
+Kenyans	57
+Kerguelen	57
+Kermanshah	57
+Khayyam	57
+Kherson	57
+Killebrew	57
+Kingston's	57
+Koch's	57
+Korchnoi	57
+Krohn	57
+Kutaisi	57
+Kyra	57
+LGAs	57
+Ladbroke	57
+Lancastrians	57
+Landsat	57
+Laney	57
+Lange's	57
+Lanna	57
+LaserWriter	57
+Laski	57
+Latakia	57
+Laure	57
+Leacock	57
+Lear's	57
+Lebrun	57
+Leon's	57
+Leonie	57
+Lidia	57
+Lilah	57
+Lipschitz	57
+Lister's	57
+Little's	57
+Lodovico	57
+Lou's	57
+Luciana	57
+Lumbee	57
+Lundberg	57
+MCC's	57
+Mackerras	57
+Magoo	57
+Maisie	57
+Malawian	57
+Malinowski	57
+Malthusian	57
+Mansfield's	57
+Manville	57
+Marcuse	57
+Margareta	57
+Margarete	57
+Marita	57
+Marjory	57
+Marrakesh	57
+Masbate	57
+Massinger	57
+Matabele	57
+Maximilien	57
+Mazzini	57
+McCone	57
+McDermott's	57
+McIlvaine	57
+McKees	57
+McKew	57
+McMillan's	57
+McNairy	57
+McNally's	57
+Medellin	57
+Menotti	57
+Menshevik	57
+Methuselah	57
+Meyerbeer	57
+MicroStrategy	57
+Millburn	57
+Millwood	57
+Miranda's	57
+Miskito	57
+Miyoshi	57
+Moffitt	57
+Moldovans	57
+Monaco's	57
+Mongolic	57
+Moran's	57
+Morgans	57
+Munoz	57
+Mussorgsky's	57
+NAACP's	57
+NAAFI	57
+NCIC	57
+NICs	57
+NIMS	57
+Navajos	57
+Neron	57
+Neumann's	57
+Nicaraguans	57
+Nielson	57
+Nikkor	57
+Noelle	57
+Noland	57
+O'Neil's	57
+OSGi	57
+OSU's	57
+Offenbach's	57
+Ogun	57
+Oldfield's	57
+Omar's	57
+Oort	57
+Orem	57
+Orizaba	57
+Orlando's	57
+Ostrander	57
+Ouagadougou	57
+PKZIP	57
+PNAC	57
+Paine's	57
+Paramaribo	57
+Peloponnesus	57
+Pennsylvanians	57
+Perrine	57
+Petropavlovsk	57
+Petty's	57
+Pfister	57
+Pinatubo	57
+Pinochet's	57
+Pleven	57
+Pollux	57
+Pozsony	57
+Princeton's	57
+QTS	57
+Qaeda's	57
+Quincey	57
+Quintilian	57
+Quintin	57
+ROCS	57
+RYA	57
+Raeburn	57
+Ramsay's	57
+Ramsey's	57
+Randell	57
+Reese's	57
+Renate	57
+Ricki	57
+Rickie	57
+Ricky's	57
+Ritter's	57
+Rochambeau	57
+Rockefeller's	57
+Rohmer	57
+Romanovs	57
+Roseau	57
+Rosenblum	57
+Rowling's	57
+Roxana	57
+Rurik	57
+Rustin	57
+Rutger	57
+Ruthie	57
+SCCS	57
+SGD	57
+SGI's	57
+SSgt	57
+Sadducees	57
+Sakharov	57
+Salvador's	57
+Samsun	57
+Sana'a	57
+Sandakan	57
+Sandor	57
+Sandy's	57
+Sarthe	57
+Sartre's	57
+Scaliger	57
+Schering	57
+Schwartz's	57
+Schweppes	57
+Schwinn	57
+Searcy	57
+Selena's	57
+Semite	57
+Shauna	57
+Shechem	57
+Sid's	57
+Siegmund	57
+Simferopol	57
+Slovakia's	57
+Smirnoff	57
+SmithKline	57
+Stavropol	57
+Steinem	57
+Stradivari	57
+Stratotanker	57
+Strong's	57
+Stroudsburg	57
+Sundsvall	57
+Swazi	57
+Sweeney's	57
+Swizz	57
+Synge	57
+TBWA	57
+TPL	57
+Tagore's	57
+Talos	57
+Tambov	57
+Tannenberg	57
+Tarentum	57
+Tayside	57
+Teledyne	57
+Tetley	57
+Tiepolo	57
+Tillie	57
+Titicaca	57
+Tolbert	57
+Tomaso	57
+Torry	57
+Touraine	57
+Townshend's	57
+Tremaine	57
+Tunguska	57
+Tyree	57
+UAM	57
+UCI's	57
+UCO	57
+VAIO	57
+ValuJet	57
+Vance's	57
+Vergil	57
+Vilma	57
+Visby	57
+WSJ	57
+Wainwright's	57
+Waldheim	57
+Waller's	57
+Walpole's	57
+Warley	57
+WebMD	57
+Welch's	57
+Wells's	57
+Wensleydale	57
+Wertheimer	57
+Whatley	57
+Wheatstone	57
+Wilhelm's	57
+Willie's	57
+Willow's	57
+Winnetka	57
+Wotan	57
+Wyoming's	57
+Xuzhou	57
+Yeltsin's	57
+YouTube's	57
+Zabrze	57
+Zapatista	57
+Zita	57
+amoebic	57	amebic
+authorises	57	authorizes
+broads	57
+capitalising	57	capitalizing
+criminalise	57	criminalize
+criminalised	57	criminalized
+darin	57
+draughtsmanship	57
+enquires	57
+eulogised	57	eulogized
+generalise	57	generalize
+gynaecological	57	gynecological
+ha's	57
+harmonising	57	harmonizing
+libellous	57
+louvres	57
+minimisation	57	minimization
+neighboured	57	neighbored
+neutralising	57	neutralizing
+oxidiser	57	oxidizer
+pencilling	57	penciling
+realisations	57	realizations
+ritualised	57	ritualized
+scandalised	57	scandalized
+scrutinise	57	scrutinize
+spiralled	57	spiraled
+succour	57	succor
+sulphurous	57
+victimisation	57	victimization
+victimised	57	victimized
+ABMs	56
+AFDC	56
+AFO	56
+APAC	56
+APDS	56
+ASLEF	56
+Airedale	56
+Alanna	56
+Aldus	56
+Alejandra	56
+Algeria's	56
+Allende's	56
+Altamira	56
+Altdorf	56
+Amoco	56
+Andrej	56
+Apeldoorn	56
+Apollinaire	56
+Ards	56
+Arvin	56
+Atkinson's	56
+Atlantic's	56
+BPMN	56
+Babbage	56
+Bamberger	56
+Barnard's	56
+Barron's	56
+Battelle	56
+Bayly	56
+Beachwood	56
+Belfast's	56
+Belgorod	56
+Bender's	56
+Berke	56
+Berti	56
+Bettie	56
+Betz	56
+Bloch's	56
+Blunkett	56
+Bogarde	56
+Bornu	56
+Brianna	56
+Brits	56
+Bunin	56
+Bytom	56
+CA's	56
+CDROM	56
+CP's	56
+CSRT	56
+CXC	56
+Cancun	56
+Canterbury's	56
+Canty	56
+Caravaggio's	56
+Caribs	56
+Carmella	56
+Carolinians	56
+Cather	56
+Cawnpore	56
+Cecelia	56
+Charley's	56
+Christabel	56
+Christoffel	56
+Clackmannanshire	56
+Clayton's	56
+Cleopatra's	56
+Cletus	56
+Clyde's	56
+Coligny	56
+Colin's	56
+CompUSA	56
+Conan's	56
+Conny	56
+Cushing's	56
+DTDs	56
+Delhi's	56
+Deng's	56
+Derrida's	56
+Diebold	56
+Dionysian	56
+Dodge's	56
+Dodgson	56
+ESCAP	56
+ESRO	56
+Edwin's	56
+Eleusis	56
+Elwyn	56
+Epaminondas	56
+Erlang	56
+Eulalia	56
+EuroCity	56
+Eurostat	56
+Eva's	56
+Everett's	56
+FBOs	56
+FDTD	56
+FSL	56
+Farleigh	56
+Fellini's	56
+Fenrir	56
+Fergana	56
+Flatt	56
+Floridian	56
+Fordyce	56
+Forster's	56
+Fortin	56
+Frederiksberg	56
+Fri	56
+Froude	56
+Frunze	56
+GFAP	56
+GHA	56
+GMI	56
+GOP's	56
+GPAs	56
+Garibaldi's	56
+Garner's	56
+Geelong's	56
+Genova	56
+Gephardt	56
+German's	56
+Gertie	56
+Gethsemane	56
+Ghibelline	56
+Gilberts	56
+Godzilla's	56
+Grasmere	56
+Greco's	56
+Greenberg's	56
+Gregg's	56
+Guanabara	56
+HDDs	56
+HFA	56
+HRI	56
+Hahnemann	56
+Harar	56
+Hartley's	56
+Henkel	56
+Hermite	56
+Herrington	56
+Hesse's	56
+Hessians	56
+Hildebrandt	56
+Himeji	56
+Holloway's	56
+Hopper's	56
+Horace's	56
+Hormel	56
+Humperdinck	56
+IOU	56
+IPU	56
+Iapetus	56
+Ione	56
+Iquique	56
+Ironton	56
+Irvine's	56
+Isar	56
+Jacksonville's	56
+Jakes	56
+Jambi	56
+Jameson's	56
+Janey	56
+Jeri	56
+Johanson	56
+Johnsen	56
+Jordanians	56
+Jose's	56
+Junie	56
+KBP	56
+KOB	56
+Kadett	56
+Karamazov	56
+Karl's	56
+Katayama	56
+Keating's	56
+Kendall's	56
+Kerouac's	56
+Kerwin	56
+Kewell	56
+Khalkha	56
+Khomeini's	56
+Khufu	56
+Kierkegaard's	56
+Kimbrough	56
+Kisangani	56
+Kitchener's	56
+Klimt	56
+Krista	56
+Kudo	56
+LGS	56
+Laibach	56
+Langtry	56
+Larkin's	56
+Lawndale	56
+Lazaro	56
+Lett	56
+Levine's	56
+Liberia's	56
+Lilly's	56
+Lindbergh's	56
+Lindstrom	56
+Liz's	56
+Loew's	56	Lew's
+Logitech	56
+Lorenzo's	56
+Louisburg	56
+Ludwig's	56
+Lumberton	56
+Lysenko	56
+MLA's	56
+MMOGs	56
+MMPs	56
+Mabuse	56
+MacIver	56
+Machiavellian	56
+Macready	56
+Magritte	56
+Mahfouz	56
+Malang	56
+Mali's	56
+Malory	56
+Manama	56
+Manhasset	56
+Manila's	56
+Marcelle	56
+Marika	56
+Marisol	56
+Marlboros	56
+Marquand	56
+Marseillaise	56
+Martz	56
+Maslow	56
+Matilda's	56
+Maxim's	56
+Maya's	56
+Mayenne	56
+Mazda's	56
+McBroom	56
+McGuinn's	56
+McIlwraith	56
+McIntosh's	56
+McLeay	56
+McLuhan's	56
+Medlock	56
+Meg's	56
+Menton	56
+Michelle's	56
+Micronesian	56
+Millikan	56
+Millward	56
+Milroy	56
+Monteith	56
+Morse's	56
+Mumbai's	56
+Mycroft	56
+NPC's	56
+Namibia's	56
+Nehru's	56
+Nels	56
+Newbold	56
+Newfoundland's	56
+Niamey	56
+Nicolette	56
+Nidal	56
+Norberto	56
+O'Boyle	56
+Oldham's	56
+Omdurman	56
+Orion's	56
+Ormandy	56
+Orontes	56
+Othman	56
+Padgett	56
+Palin's	56
+Palmolive	56
+Parnell's	56
+Patchogue	56
+Peele	56
+Peirce's	56
+PeopleSoft	56
+Peron	56
+Phaedra	56
+Pierre's	56
+Pissarro	56
+Pixar's	56
+Pliny's	56
+Pollard's	56
+Porsche's	56
+Pottstown	56
+PowerBooks	56
+Prut	56
+Purina	56
+Quetzalcoatl	56
+Quiberon	56
+RNs	56
+Rae's	56
+Raimondo	56
+Raimundo	56
+Randy's	56
+Rarotonga	56
+RealAudio	56
+Reichert	56
+Rembrandt's	56
+Richter's	56
+Rickover	56
+Rob's	56
+Romeo's	56
+Royce's	56
+SLBMs	56
+SLN	56
+SPD's	56
+Santorini	56
+Saragossa	56
+Saturday's	56
+Savonarola	56
+Scotian	56
+Searles	56
+Semites	56
+Senghor	56
+Senussi	56
+Serbians	56
+Sharona	56
+Sharpsburg	56
+Shavuot	56
+Silva's	56
+Sisyphus	56
+Slim's	56
+Sloot	56
+Slovenia's	56
+Smithtown	56
+Solingen	56
+Sondra	56
+Stereolab	56
+Stratojet	56
+Sumba	56
+Sutton's	56
+Suzette	56
+Swabians	56
+Swisher	56
+Sylvester's	56
+Sylvia's	56
+TOEIC	56
+Tami	56
+Tampa's	56
+Teheran	56
+Telefunken	56
+Telkom	56
+Thessalonians	56
+Thorpe's	56
+Thracian	56
+Timberlake's	56
+Tindal	56
+Transcona	56
+Transkei	56
+Trini	56
+UA's	56
+UFO's	56
+UNCG	56
+USAREUR	56
+USCA	56
+Umbrian	56
+VDSL	56
+Varangians	56
+Vazquez	56
+Villon	56
+Virchow	56
+VisiCalc	56
+Vladikavkaz	56
+WBRE	56
+WSJS	56
+Wickliffe	56
+Wigtown	56
+Wilfrid's	56
+Wilmette	56
+WinFax	56
+Windsor's	56
+Wismar	56
+Woolworth's	56
+Woonsocket	56
+Wordsworth's	56
+Yakutsk	56
+Yuri's	56
+Zedong's	56
+Zeller	56
+Zhivago	56
+baulk	56
+candour	56	candor
+colourfully	56	colorfully
+customisable	56
+customisation	56	customization
+dishonoured	56	dishonored
+enrols	56
+iChat	56
+iPhoto	56
+jeopardised	56	jeopardized
+liberalise	56	liberalize
+lodgement	56
+memorise	56	memorize
+militarised	56	militarized
+palaeography	56	paleography
+paralyse	56	paralyze
+pharmacopoeia	56	pharmacopeia
+politicisation	56	politicization
+pyrrhic	56
+regularised	56	regularized
+resignalling	56
+socialisation	56	socialization
+stabilisers	56	stabilizers
+standardising	56	standardizing
+subsidising	56	subsidizing
+summariser	56	summarizer
+swivelling	56	swiveling
+unionised	56	unionized
+unrealised	56	unrealized
+ACAS	55
+AU's	55
+Abe's	55
+Acela	55
+Actium	55
+Addy	55
+Aetolia	55
+Afghani	55
+Aidan's	55
+Aksum	55
+Alleghenies	55
+Almaden	55
+Almelo	55
+Alwyn	55
+Andalusians	55
+Anderssen	55
+Angie's	55
+Antares	55
+Antonino	55
+Ariel's	55
+Astarte	55
+Astor's	55
+Asuncion	55
+Averill	55
+Aztecan	55
+Babb	55
+Badoglio	55
+Bailly	55
+Baluchi	55
+Bangui	55
+Barbirolli	55
+Bardeen	55
+Barletta	55
+Barnett's	55
+Barr's	55
+Bastien	55
+Bathsheba	55
+Bechet	55
+Behring	55
+Belize's	55
+Benes	55
+Benjy	55
+Berliners	55
+Bernoulli's	55
+Betsey	55
+Biggin	55
+Bimini	55
+Blackheart	55
+Blackwood's	55
+Blodgett	55
+Bluebeard	55
+Boileau	55
+Bose's	55
+Bothnia	55
+Braddock's	55
+Branden	55
+Brendan's	55
+Brewster's	55
+Bridewell	55
+Brighton's	55
+Brunelleschi	55
+Bucharest's	55
+Buenavista	55
+Burgoyne's	55
+Burns's	55
+Burr's	55
+Byram	55
+CAMI	55
+CBBC's	55
+CDV	55
+COMT	55
+CSIC	55
+CSMA	55
+CVCC	55
+Calkins	55
+Canoga	55
+Capone's	55
+Caputo	55
+Carrie's	55
+Cassatt	55
+Cavell	55
+Ceylonese	55
+Charlton's	55
+Christine's	55
+Cimmerian	55
+Clausewitz	55
+Cliburn	55
+Compton's	55
+Corinna	55
+Corot	55
+Cosme	55
+Couperin	55
+Cruyff	55
+Czechoslovakia's	55
+DACs	55
+DRL	55
+Dahmer	55
+Davina	55
+Deena	55
+Derek's	55
+Desiree	55
+Detmold	55
+DiMaggio's	55
+Diane's	55
+Dobbin	55
+Donaldson's	55
+Doonesbury	55
+Douay	55
+Doubs	55
+Drinkwater	55
+Dubai's	55
+Dumpty	55
+Duran's	55
+EAL	55
+EPDM	55
+ESN	55
+ESOP	55
+Eastwick	55
+Edgard	55
+Edgehill	55
+Eiger	55
+Electrolux	55
+Elisabeth's	55
+Elissa	55
+Elmo's	55
+Englishwoman	55
+Enron's	55
+Epson	55
+Estevan	55
+Ethan's	55
+FETs	55
+FLOC	55
+Fairleigh	55
+Farragut's	55
+Felix's	55
+Flair's	55
+Florina	55
+Fouquet	55
+Francis's	55
+Frankie's	55
+Franky	55
+Friesian	55
+Fulton's	55
+GGP	55
+Galicians	55
+Gambetta	55
+Gardiner's	55
+Garwood	55
+Gavan	55
+Gide	55
+Glasser	55
+Glendon	55
+Godard's	55
+Godwin's	55
+Goethals	55
+Golgotha	55
+Goodwin's	55
+Goucher	55
+Greenwood's	55
+Greg's	55
+Grosset	55
+Guarneri	55
+Gussie	55
+HGS	55
+HGV	55
+HIC	55
+HSTs	55
+Hamburg's	55
+Hanna's	55
+Haven's	55
+Hayden's	55
+Heinze	55
+Henle	55
+Herzog's	55
+HiFi	55
+Hoagland	55
+Hogarth's	55
+Hooke's	55
+Horsens	55
+Hubble's	55
+Husserl's	55
+Hyde's	55
+IBRA	55
+INA's	55
+Ichabod	55
+Ilsa	55
+Imagineering	55
+Ionesco	55
+Irondequoit	55
+Irtysh	55
+Isabel's	55
+Ishihara	55
+Ivanovna	55
+Jabez	55
+Janette	55
+Jarmusch	55
+Jarrett's	55
+Jarry	55
+Jasmin	55
+Jayasuriya	55
+Jenn	55
+Jenni	55
+Jeremy's	55
+Jerrold	55
+Jewess	55
+Jewishness	55
+Jiang's	55
+Josefina	55
+Joshua's	55
+Jude's	55
+Karenina	55
+Keach	55
+Keane's	55
+Keats's	55
+Keefer	55
+Keewatin	55
+Keillor	55
+Keisha	55
+Kennelly	55
+Kirchhoff	55
+Kirkcudbright	55
+Kodachrome	55
+Koussevitzky	55
+Kuhn's	55
+Kunlun	55
+Kurosawa's	55
+LAPD's	55
+LCVP	55
+LCVPs	55
+LFOs	55
+LaToya	55
+Laffite	55
+Landover	55
+Lanfranc	55
+Larsen's	55
+Larson's	55
+Laue	55
+Lermontov	55
+Lesseps	55
+Letty	55
+Levesque	55
+Lippmann	55
+Lissa	55
+Livingstone's	55
+Lodz	55
+Loki's	55
+Lome	55
+Longfellow's	55
+Lowes	55
+Lucifer's	55
+Lycurgus	55
+MNCs	55
+MPRS	55
+MRIs	55
+MTG	55
+MUX	55
+MacMillan's	55
+MacPaint	55
+Magellan's	55
+Mahalia	55
+Mahanadi	55
+Malone's	55
+Malraux	55
+Manisa	55
+Marci	55
+Mariette	55
+Marion's	55
+Mariya	55
+Massachusetts's	55
+Massenet's	55
+Mathilda	55
+McCaffrey's	55
+McCorquodale	55
+McCreadie	55
+McCurtain	55
+McMasters	55
+McMurtry's	55
+Mechanicsburg	55
+Mechanicsville	55
+Meghan	55
+Meier's	55
+Mencius	55
+Mendeleev	55
+Merrill's	55
+Merrimac	55
+Merwin	55
+Messenia	55
+Milken	55
+Millsaps	55
+Milstein	55
+Mitsubishi's	55
+Mitty	55
+Mohicans	55
+Mongolians	55
+Monteverdi's	55
+Movietone	55
+Mulroney's	55
+Murrieta	55
+NATA	55
+NDE	55
+NVR	55
+Nanterre	55
+Naphtali	55
+Napier's	55
+Nernst	55
+Nerva	55
+Newmark	55
+Nguni	55
+Nippur	55
+Niven's	55
+Nokia's	55
+Norseman	55
+Nostrand	55
+Novgorodian	55
+Noyce	55
+Nubians	55
+OMACs	55
+OTB	55
+Ockham	55
+Oldcastle	55
+Olivia's	55
+Olson's	55
+Olwen	55
+Ono's	55
+Orr's	55
+Oxenstierna	55
+PDQ	55
+PSAC	55
+PVB	55
+Paderewski	55
+Palladio's	55
+Pam's	55
+Patricia's	55
+Pauline's	55
+Pedro's	55
+Peggy's	55
+Pemba	55
+PepsiCo's	55
+Pettibone	55
+Philadelphians	55
+Philco	55
+Piceno	55
+Pinner	55
+Pinsk	55
+Piura	55
+Plataea	55
+Polk's	55
+Pollock's	55
+Pombal	55
+Popper's	55
+Portsmouth's	55
+Pratchett's	55
+QuickBooks	55
+RDRAM	55
+RNG	55
+Radnorshire	55
+Rafa	55
+Rafaela	55
+Raleigh's	55
+Ramage	55
+Randolph's	55
+Ratisbon	55
+Razer	55
+Reilly's	55
+Renaldo	55
+Reuther	55
+Rhinebeck	55
+Rhoades	55
+Roberts's	55
+Rodd	55
+Romberg	55
+Roncesvalles	55
+Rooney's	55
+Rosenberg's	55
+Rosenzweig	55
+Rowland's	55
+Rudolph's	55
+Rundstedt	55
+Ruskin's	55
+SDP's	55
+SDRs	55
+SXML	55
+Salisbury's	55
+Sambre	55
+Samson's	55
+Santana's	55
+Sarkis	55
+Scheherazade	55
+Schick	55
+Schlitz	55
+SciTech	55
+Seabiscuit	55
+Seaborg	55
+Seringapatam	55
+Servetus	55
+Sesotho	55
+Sevan	55
+Shadrach	55
+Shelford	55
+Sheppard's	55
+Shiites	55
+Siegel's	55
+Siloam	55
+Simenon	55
+Simplon	55
+Sloan's	55
+Sophia's	55
+Spaatz	55
+Sparta's	55
+Spence's	55
+Stauffer	55
+Stephanie's	55
+Stilicho	55
+Streisand's	55
+Sulla's	55
+Surfside	55
+Surrey's	55
+Sutter's	55
+Suwannee	55
+TOCs	55
+TWA's	55
+Tagus	55
+Talbert	55
+Talbot's	55
+Talmudist	55
+Tammuz	55
+Tartuffe	55
+Terni	55
+Textron	55
+Themistocles	55
+Theodore's	55
+Theodosia	55
+Thorsten	55
+Tong's	55
+Tortola	55
+Tuscarawas	55
+UC's	55
+UNECE	55
+USNO	55
+Ulbricht	55
+Ullswater	55
+Ulrike	55
+UnitedHealth	55
+Urmston	55
+Ussher	55
+VDS	55
+Vaduz	55
+Valera's	55
+Valkyries	55
+Vanderbilt's	55
+Vega's	55
+Veneti	55
+Venezuelans	55
+Venice's	55
+Vernon's	55
+Viagra	55
+Viareggio	55
+Violette	55
+Vishnu's	55
+Visigoth	55
+Vreeland	55
+WAAC	55
+WACs	55
+WYO	55
+Wagram	55
+Walt's	55
+Waterston	55
+Wechsler	55
+Wednesday's	55
+Wharton's	55
+Whitsun	55
+Whyalla	55
+WinZip	55
+Woodhull	55
+Wroclaw	55
+Yamamoto's	55
+Yehudah	55
+Yemen's	55
+Yokoyama	55
+Zambia's	55
+Zeeman	55
+Zend	55
+Zion's	55
+Zola's	55
+Zorn's	55
+aesthetical	55
+aetiological	55	etiological
+analysers	55	analyzers
+aubergine	55
+baptise	55	baptize
+bawn	55
+bilberry	55
+commercialise	55	commercialize
+criminalisation	55	criminalization
+criminalising	55	criminalizing
+demilitarised	55	demilitarized
+dramatisations	55	dramatizations
+eBay's	55
+fae	55
+foetal	55	fetal
+formalisation	55	formalization
+formalising	55	formalizing
+gaols	55
+generalises	55	generalizes
+grammes	55	grams
+harbour's	55	harbor's
+hydrolyses	55	hydrolyzes
+iBooks	55
+iLife	55
+iPads	55
+iShares	55
+iWork	55
+kerbs	55
+luz	55
+marja	55
+marvelled	55	marveled
+materialises	55	materializes
+memorialised	55	memorialized
+mercer	55
+moralising	55	moralizing
+normalise	55	normalize
+ola	55
+petalled	55	petaled
+pietra	55
+prams	55
+satirise	55	satirize
+stigmatised	55	stigmatized
+tRNAs	55
+telly	55
+terrorise	55	terrorize
+threepence	55
+AFMC	54
+AFSPC	54
+Abadan	54
+Abramoff's	54
+AdLib	54
+Adina	54
+Aldine	54
+Alexandr	54
+Alexia	54
+Alpheus	54
+Amerigo	54
+Angeline	54
+Angelou's	54
+Annemarie	54
+Antonioni	54
+Ariosto	54
+Aveyron	54
+Aznavour	54
+Bacardi	54
+Balbo	54
+Balzac's	54
+Banjul	54
+Banstead	54
+Barbarella	54
+Barringer	54
+Baryshnikov	54
+Bashkir	54
+Basotho	54
+Batista's	54
+Berk	54
+Berthe	54
+Bertolucci	54
+Beth's	54
+Betti	54
+Bierce	54
+Bioko	54
+Blackmore's	54
+Blevins	54
+Bogart's	54
+Boltzmann's	54
+Boole	54
+Bosnians	54
+Brandon's	54
+Brenda's	54
+Brendel	54
+Bridget's	54
+Brigid's	54
+Brueghel	54
+Buchwald	54
+Buckie	54
+Buckingham's	54
+Bulfinch	54
+Buryat	54
+Buttermere	54
+CBA's	54
+CTN	54
+Canossa	54
+Capra's	54
+Carla's	54
+Carlson's	54
+Carnap	54
+Castaneda	54
+Catharine's	54
+Cathleen	54
+Celt	54
+Chaffey	54
+Chaldeans	54
+Chevrolet's	54
+Chirico	54
+Claude's	54
+Cline's	54
+Cochran's	54
+Cohoes	54
+Colman's	54
+Consett	54
+Cordelia's	54
+Costa's	54
+Coventry's	54
+Cranach	54
+Crichton's	54
+Ctrl	54
+Cully	54
+Cwmbran	54
+DARPA's	54
+Davies's	54
+DeMott	54
+Decalogue	54
+Dent's	54
+Derbyshire's	54
+Doherty's	54
+Dzerzhinsky	54
+EFTS	54
+EPBC	54
+ESMA	54
+Eartha	54
+Ebba	54
+Ebert's	54
+Edens	54
+Edith's	54
+Edwards's	54
+Eisenstadt	54
+Elayne	54
+Eldredge	54
+Erik's	54
+Erlanger	54
+Erma	54
+Eurasians	54
+Ewing's	54
+FMLA	54
+Falkner	54
+Fanny's	54
+Ferlinghetti	54
+Fezzan	54
+Flinn	54
+Florentines	54
+Florey	54
+Folketing	54
+Fontenoy	54
+Formica	54
+Franchitti	54
+Friedan	54
+Friulian	54
+GATS	54
+GGT	54
+Gambon	54
+Gambrinus	54
+GamesMaster	54
+Georgetown's	54
+Gideon's	54
+Gillespie's	54
+Glaswegian	54
+Gleason's	54
+Glennie	54
+Gliwice	54
+Gogol's	54
+Gomel	54
+Graciela	54
+Gretzky's	54
+Gromyko	54
+Grosz	54
+Guizot	54
+Gurney's	54
+HMSO	54
+HVA	54
+Hadleigh	54
+Haig's	54
+Halifax's	54
+Halmstad	54
+Halsey's	54
+Hasbrouck	54
+Hawksmoor	54
+Hecht's	54
+Hedvig	54
+Hellenism	54
+Heller's	54
+Hesperia	54
+Hibbard	54
+Hobart's	54
+Hoberman	54
+Honecker	54
+Honiara	54
+Honshu	54
+Hornell	54
+IBSF	54
+Ibrahim's	54
+Imogene	54
+Inmarsat	54
+Inouye	54
+Ipanema	54
+Ireton	54
+Ivanovo	54
+Jagger's	54
+Jan's	54
+Janet's	54
+Japheth	54
+Jaynes	54
+Jenifer	54
+Jetsons	54
+Joppa	54
+Jove	54
+Judah's	54
+Judaism's	54
+Juliane	54
+Julianna	54
+KBOs	54
+Kalashnikov	54
+Kaplan's	54
+Karsh	54
+Kathiawar	54
+Kattegat	54
+Kentuckians	54
+Khiva	54
+Khotan	54
+Kier	54
+Kiev's	54
+Kingsley's	54
+Kishinev	54
+Kitakyushu	54
+Kliment	54
+Koestler	54
+Kovno	54
+Krakatoa	54
+Krogh	54
+LaVern	54
+Lafayette's	54
+Lamartine	54
+Laurie's	54
+Leach's	54
+Levin's	54
+Levis	54
+Liam's	54
+Lionel's	54
+Lomb	54
+Londoner	54
+Loria	54
+Luftwaffe's	54
+Luna's	54
+Luzern	54
+Lycos	54
+MCCA	54
+MMOs	54
+MTBs	54
+MacGregor's	54
+Malatya	54
+Malevich	54
+Malina	54
+Manado	54
+Mandela's	54
+Manichaeism	54
+Marcela	54
+Margit	54
+Maritsa	54
+Markos	54
+Massasoit	54
+Matthieu	54
+Mayans	54
+McAllister's	54
+McClennan	54
+McCook's	54
+McDougall's	54
+McGuinty's	54
+McGwire's	54
+McNeil's	54
+McVeigh's	54
+Meccans	54
+Mediacom	54
+Mendel's	54
+Metzler	54
+Middleborough	54
+Milena	54
+Miyazaki's	54
+Mogilev	54
+Mokpo	54
+Monegasque	54
+Monnet	54
+Morley's	54
+Mortimer's	54
+Morty	54
+Mossi	54
+Motorola's	54
+Mugabe's	54
+NAIC	54
+NGK	54
+Nader's	54
+Nakuru	54
+Namib	54
+Naseby	54
+Nazarenes	54
+Ney's	54
+Nikolayev	54
+Noel's	54
+O'Callahan	54
+O'Donoghue's	54
+Odets	54
+Odetta	54
+Odra	54
+OfficeMax	54
+Olsen's	54
+Onitsha	54
+Ontarian	54
+Orazio	54
+Orono	54
+Ossetians	54
+PABA	54
+PCCs	54
+PJs	54
+Padraig	54
+Pearce's	54
+Peckinpah's	54
+Perdy	54
+Pergamum	54
+Pernod	54
+Peshitta	54
+Pettis	54
+Pfaff	54
+Philippe's	54
+Phoebe's	54
+Pindus	54
+Platteville	54
+PlayStation's	54
+Polanski's	54
+Pottawatomie	54
+Prague's	54
+Pynchon's	54
+RAIA	54
+RCH	54
+RDCs	54
+Rapallo	54
+Reinaldo	54
+Repin	54
+Reseda	54
+Reutlingen	54
+Reynaldo	54
+Rio's	54
+RoboCup	54
+Rocky's	54
+Roderic	54
+Rothermere	54
+Rubin's	54
+Russo's	54
+Ryder's	54
+SATCOM	54
+SHF	54
+SLMM	54
+SNRIs	54
+SWAPO's	54
+Sabadell	54
+Sabbath's	54
+Salween	54
+Salzgitter	54
+Sandie	54
+Santiago's	54
+Sargent's	54
+Saroyan	54
+Saul's	54
+Sauveur	54
+Savoyard	54
+Schliemann	54
+Schnitzler	54
+Schwarzenegger's	54
+Sewell's	54
+Shakespearian	54
+Shanna	54
+Shea's	54
+Sheldrake	54
+Sigismund's	54
+Slackware	54
+Smitty	54
+Snapple	54
+Solly	54
+Spader	54
+Sprouse	54
+Stacy's	54
+Stenson	54
+Stoppard's	54
+Stubblefield	54
+Sue's	54
+Sukarno's	54
+Superboy's	54
+Tammi	54
+Tanaka's	54
+Tangshan	54
+Tara's	54
+Telemann	54
+Tennessean	54
+Tessin	54
+Tintoretto	54
+Tisa	54
+Toledo's	54
+Tombigbee	54
+Torquemada	54
+Towanda	54
+Transamerica	54
+Transworld	54
+Trevor's	54
+Tulsa's	54
+Tylenol	54
+UUNET	54
+Ulric	54
+VW's	54
+Valentino's	54
+Vasilyevich	54
+Vespucci	54
+Vijayawada	54
+Volkswagen's	54
+Voroshilov	54
+WARF	54
+Walvis	54
+Warbeck	54
+Watterson	54
+WebEx	54
+Welles's	54
+Wellsville	54
+Whistler's	54
+Whitwell	54
+Wigan's	54
+Woolf's	54
+Wykeham	54
+Wyndham's	54
+Xenomania	54
+Yancy	54
+Yorks	54
+Zamenhof	54
+Zia's	54
+Zoe's	54
+alar	54
+anni	54
+armourer	54	armorer
+armouries	54	armories
+bonny	54
+ceilidh	54
+centreboard	54	centerboard
+clamouring	54	clamoring
+demoralising	54	demoralizing
+digitisation	54	digitization
+discolouration	54	discoloration
+discoloured	54	discolored
+epitomises	54	epitomizes
+gaoler	54
+hectolitres	54	hectoliters
+iCalendar	54
+maximises	54	maximizes
+midwicket	54
+monopolise	54	monopolize
+parcelled	54	parceled
+piastres	54	piasters
+podge	54
+pressurisation	54	pressurization
+pulverised	54	pulverized
+rancour	54	rancor
+ree	54
+theorise	54	theorize
+theorises	54	theorizes
+theorising	54	theorizing
+wattled	54
+AEDs	53
+AGMA	53
+ATM's	53
+Aalst	53
+Aberdeen's	53
+Agulhas	53
+Akhmatova	53
+Akihito	53
+Alaskans	53
+Alfieri	53
+Anabel	53
+Andorran	53
+Angeles's	53
+Angelika	53
+Apollonian	53
+AppleWorks	53
+Argenteuil	53
+Audra	53
+Audrey's	53
+Avon's	53
+BMAC	53
+BSkyB's	53
+Bangkok's	53
+Bayport	53
+Beatlemania	53
+Beaumarchais	53
+Becket's	53
+Beckham's	53
+Belgae	53
+Bellamy's	53
+Bellatrix	53
+Benedikt	53
+Bentham's	53
+Bernardine	53
+Bernini's	53
+Bhutan's	53
+Blaine's	53
+Bolshevist	53
+Borden's	53
+Bosch's	53
+Botts	53
+Brad's	53
+Bramante	53
+Brett's	53
+Bromfield	53
+Bunche	53
+Busch's	53
+Buxtehude	53
+CIAU	53
+CSPI	53
+CTY	53
+Cabanatuan	53
+Candlemas	53
+Capote's	53
+Carin	53
+Carlisle's	53
+Carly's	53
+Carnegie's	53
+Caslon	53
+Cassandra's	53
+Cassiodorus	53
+Castilians	53
+Catt	53
+Chalcis	53
+Chery	53
+Chicagoans	53
+Chigwell	53
+Chloe's	53
+Christina's	53
+Claudel	53
+Clough's	53
+Cochrane's	53
+Colet	53
+ComStar	53
+Comus	53
+Cramer's	53
+Crestview	53
+Crotone	53
+Cruz's	53
+Cyberman	53
+Czerny	53
+DPN	53
+DPWs	53
+Daley's	53
+Dalila	53
+Dana's	53
+Davenport's	53
+Davison's	53
+DeeDee	53
+Denikin	53
+Denney	53
+Dewitt	53
+Dirichlet	53
+Dobell	53
+Dogtown	53
+Donets	53
+Dostoyevsky's	53
+Egan's	53
+El's	53
+Ephrem	53
+Eskilstuna	53
+Eysenck	53
+FYI	53
+Fabiano	53
+Fadden	53
+Fauntleroy	53
+Fender's	53
+Fiesole	53
+Flamsteed	53
+Floridians	53
+Foochow	53
+FoxPro	53
+Franny	53
+GCSE's	53
+Gantt	53
+Gardiners	53
+Gatlinburg	53
+Gerard's	53
+Ghirlandaio	53
+Gilliam's	53
+Glassman	53
+Glenn's	53
+Gloria's	53
+Goldwater's	53
+Grayson's	53
+Grendel's	53
+Hal's	53
+Halmahera	53
+Hammerfest	53
+Harriett	53
+Harrington's	53
+Harriot	53
+Harrod	53
+Hartman's	53
+Hayward's	53
+Healy's	53
+Henie	53
+Henslowe	53
+Hermie	53
+Hersheypark	53
+Hertzog	53
+Hesiod's	53
+Hess's	53
+Hicksville	53
+Hiroshige	53
+Hoagy	53
+Holbrooke	53
+Holyoake	53
+Honegger	53
+Honeycutt	53
+Hong's	53
+Horner's	53
+Hornswoggle	53
+Hurons	53
+Huston's	53
+Huysmans	53
+HyperTalk	53
+ICER	53
+IHOP	53
+IMTS	53
+IPSA	53
+IUDs	53
+Icewind	53
+Ida's	53
+Immingham	53
+Internet's	53
+Iphigenia	53
+Isadore	53
+Issy	53
+Istvan	53
+Jamaal	53
+Jeane	53
+Jeremias	53
+Jiminy	53
+Jordon	53
+Josey	53
+Jutes	53
+KMEL	53
+Katz's	53
+Kawabata	53
+Kennecott	53
+Kevorkian	53
+Kilkenny's	53
+Kokand	53
+Kroc	53
+Kuskokwim	53
+LIFO	53
+LPN	53
+Lamour	53
+Laurence's	53
+Lauritz	53
+Layard	53
+Lely	53
+Lemke	53
+Lemonheads	53
+Leyla	53
+Liana	53
+LifeWay	53
+Lilia	53
+Lilliput	53
+Lindon	53
+Lindquist	53
+Linkletter	53
+Locklear	53
+Lu's	53
+Lucia's	53
+Lycian	53
+MCN	53
+MICAA	53
+MPE	53
+MRV	53
+MacWrite	53
+Macalester	53
+Machiavelli's	53
+Mackay's	53
+Macmillan's	53
+Madoff	53
+Mafeking	53
+Magnavox	53
+Magnitogorsk	53
+Maguire's	53
+Maldive	53
+Malherbe	53
+Mamet's	53
+Mantova	53
+Marco's	53
+Margolin	53
+Marinetti	53
+Marriott's	53
+Marston's	53
+Masan	53
+Mattel's	53
+Mattson	53
+Maugham's	53
+McBryde	53
+McCrery	53
+McFadden's	53
+McGuiness	53
+McInnerny	53
+McTell's	53
+Meade's	53
+Meggie	53
+Messalina	53
+Middlesbrough's	53
+Milazzo	53
+Modula	53
+Moise	53
+Molnar	53
+Mosley's	53
+Mossman	53
+Multics	53
+Munro's	53
+NABBP	53
+NIMBY	53
+Nakhichevan	53
+Nanci	53
+Nekrasov	53
+Neuss	53
+Niemann	53
+Nietzschean	53
+Nikko	53
+Nomi	53
+Nora's	53
+Noricum	53
+Norrie	53
+Nubia	53
+Nurmi	53
+O'Kelley	53
+O'Toole's	53
+OHG	53
+Oakhurst	53
+Oklahoman	53
+Oprah's	53
+Orton's	53
+Oruro	53
+Packwood	53
+Paige's	53
+Paisley's	53
+Paraguayans	53
+Patmos	53
+Paulo's	53
+Peck's	53
+Penza	53
+Peterman	53
+Petersen's	53
+Phidias	53
+Piaget's	53
+Plassey	53
+Poole's	53
+QARC	53
+Qatar's	53
+RMM	53
+Radclyffe	53
+Ragsdale	53
+Rajab	53
+Rameau's	53
+Raymundo	53
+Reaves	53
+Reinhardt's	53
+Reno's	53
+Rhine's	53
+Rhona	53
+Ritalin	53
+Robson's	53
+Ronnie's	53
+Rosanne	53
+Rosella	53
+Rossi's	53
+Rottnest	53
+Roxane	53
+SCSU	53
+SPQR	53
+SUV's	53
+Sacagawea	53
+Samothrace	53
+Sanchez's	53
+Sarno	53
+Schopenhauer's	53
+Schultz's	53
+Schwitters	53
+Scylla	53
+Seabee	53
+Seurat	53
+Shankar's	53
+Shawn's	53
+Shijiazhuang	53
+Shippensburg	53
+Singlish	53
+Skagerrak	53
+Sparkman	53
+Spector's	53
+Spode	53
+Stanton's	53
+Starlin	53
+Steamtown	53
+Stendhal	53
+Stilton	53
+Stowe's	53
+Stroheim	53
+Sturmabteilung	53
+Sweeny	53
+Sybille	53
+Syracuse's	53
+Szell	53
+TIROS	53
+Taliban's	53
+Tarbell	53
+Tarzan's	53
+Teasdale	53
+Tehran's	53
+Tektronix	53
+Telemachus	53
+Terrill	53
+Tessie	53
+Teuton	53
+Thompsons	53
+Tillich	53
+Timoshenko	53
+Tobolsk	53
+Tocharian	53
+Tojo	53
+Torrence	53
+Torricelli	53
+Trachtenberg	53
+Trastevere	53
+Trent's	53
+Trinian's	53
+TripAdvisor	53
+Tugela	53
+Tutuila	53
+Tweeddale	53
+Twista	53
+Underwood's	53
+Unruh	53
+Vanessa's	53
+Vaughn's	53
+Velcro	53
+Veronika	53
+Verrazano	53
+Viki's	53
+Vikki	53
+Vincents	53
+Vlissingen	53
+Vltava	53
+Vonnegut's	53
+WABC's	53
+WFF	53
+Washingtonian	53
+Wernicke's	53
+Winnipesaukee	53
+Wise's	53
+Wodehouse's	53
+Wollstonecraft's	53
+Worcester's	53
+Xenophon's	53
+Yamasaki	53
+Yastrzemski	53
+Yorkists	53
+Zaria	53
+Zeffirelli	53
+Zetland	53
+Zhivkov	53
+Zimbabweans	53
+antagonise	53	antagonize
+armata	53
+blokes	53
+cannibalised	53	cannibalized
+categorising	53	categorizing
+collies	53
+connexions	53
+containerised	53	containerized
+crenellations	53
+crystallise	53	crystallize
+deputise	53	deputize
+destabilisation	53	destabilization
+disorganisation	53	disorganization
+duelled	53	dueled
+evangelise	53	evangelize
+exorcising	53	exorcizing
+fertilise	53	fertilize
+fons	53
+foosball	53
+humourless	53	humorless
+individualised	53	individualized
+institutionalisation	53	institutionalization
+internalised	53	internalized
+italicised	53	italicized
+localise	53	localize
+marvellously	53
+merchandised	53	merchandized
+merchandiser	53	merchandizer
+militarisation	53	militarization
+min's	53
+mineralised	53	mineralized
+paedophiles	53	pedophiles
+palaeolithic	53	paleolithic
+polarising	53	polarizing
+psalters	53
+rationalising	53	rationalizing
+revolutionise	53	revolutionize
+synchronising	53	synchronizing
+tessellated	53
+visualising	53	visualizing
+Ainsley	52
+Albertan	52
+Albertans	52
+Aldabra	52
+Alfonzo	52
+Alisha	52
+Alleyn's	52
+Alma's	52
+Alonso's	52
+Alyosha	52
+Anatol	52
+Anselm's	52
+April's	52
+Aquino's	52
+Araguaia	52
+Archambault	52
+Arkansas's	52
+Ashton's	52
+Ashurbanipal	52
+Aspinwall	52
+Athena's	52
+Atman	52
+Aubry	52
+Ayckbourn	52
+BNP's	52
+Baalbek	52
+Bakelite	52
+Balaklava	52
+Balenciaga	52
+Banneker	52
+Barclay's	52
+Barnum's	52
+Barre's	52
+Barrymore's	52
+Basseterre	52
+Beatrice's	52
+Bedford's	52
+Belmondo	52
+Benoni	52
+Berlitz	52
+Blackstone's	52
+Blaydon	52
+Boadicea	52
+Bodensee	52
+Bolivians	52
+Bonaventura	52
+Boniface's	52
+Bradshaw's	52
+Brando's	52
+Brandt's	52
+Brigadoon	52
+Britta	52
+Broxbourne	52
+Buick's	52
+Bunyan's	52
+Burt's	52
+CDRs	52
+CDTV	52
+CIG	52
+CMAs	52
+CSPs	52
+Caleb's	52
+Calley	52
+Cammie	52
+Carmelita	52
+Chablis	52
+Chaliapin	52
+Charleston's	52
+Chicana	52
+Chilterns	52
+Chippewas	52
+Choctaws	52
+Cincinnatus	52
+Cinderella's	52
+Clash's	52
+Colossians	52
+Comcast's	52
+Coolgardie	52
+Copland's	52
+Corbett's	52
+Cressy	52
+Cyril's	52
+DNase	52
+DRMC	52
+Dania	52
+Darby's	52
+Darrel	52
+Dempsey's	52
+Dennis's	52
+DiCaprio's	52
+Dietrich's	52
+Dijkstra	52
+Dobson's	52
+Doctorow	52
+Dooly	52
+Dorian's	52
+Dorsey's	52
+Dotson	52
+Dreiser	52
+Dukie	52
+Dunbar's	52
+Dunedin's	52
+ECCM	52
+EET	52
+Eisenstein's	52
+Eisner's	52
+Elena's	52
+Eliza's	52
+Emmen	52
+Ensor	52
+Esther's	52
+Ethelbert	52
+Euronymous	52
+Everhart	52
+Ewell's	52
+Fafnir	52
+Falk's	52
+Fe's	52
+Feliks	52
+Fiona's	52
+Frankfurt's	52
+Frenchman's	52
+Froissart	52
+GDA	52
+Gabrielle's	52
+Gally	52
+Gath	52
+Gisele	52
+Goonies	52
+Goya's	52
+Granados	52
+Grindelwald	52
+Grossman's	52
+Guadalquivir	52
+Guyana's	52
+Hadhramaut	52
+Hahn's	52
+Hakluyt	52
+Hapgood	52
+Hardenberg	52
+Hardin's	52
+Hartford's	52
+Hawkshaw	52
+Heisenberg's	52
+Helladic	52
+Hellblazer	52
+Hesperus	52
+Hillery	52
+Hogg's	52
+Hokusai	52
+Hollands	52
+Holofernes	52
+Holst's	52
+Hottentot	52
+Housman	52
+Howell's	52
+ITEC	52
+IceCube	52
+Imbrium	52
+Informix	52
+Inniskilling	52
+Irene's	52
+Jacinta	52
+Jaclyn	52
+Jacobson's	52
+Jamey	52
+Java's	52
+Jeanine	52
+Jericho's	52
+Jocelin	52
+Jolene	52
+Joliot	52
+Judy's	52
+Juliet's	52
+Jungfrau	52
+KGS	52
+Karafuto	52
+Karelians	52
+Kathy's	52
+Kidron	52
+Kinsley	52
+Kirchhoff's	52
+Klemens	52
+Kolding	52
+Kreisler	52
+LSPs	52
+Lagrange's	52
+Lamport	52
+Lassiter's	52
+Lederberg	52
+Leno's	52
+Leopardi	52
+Lima's	52
+Lindholm	52
+Linville	52
+Lombardi's	52
+Luigi's	52
+MCCs	52
+MODIS	52
+MREs	52
+Maguires	52
+Mallory's	52
+Malory's	52
+MapInfo	52
+Margaretta	52
+Maribel	52
+Marino's	52
+MarketWatch	52
+Marshallese	52
+Masai	52
+Mascagni	52
+Masefield	52
+Masuria	52
+Matawan	52
+Maurits	52
+Maximilian's	52
+Mayon	52
+McCarty's	52
+McClintock's	52
+McDaniel's	52
+McEwen's	52
+McKnight's	52
+McLanahan	52
+Meara	52
+Mejia	52
+Melita	52
+Merrick's	52
+Mervyn's	52
+Metuchen	52
+Midian	52
+Mikkel	52
+Millay	52
+Milligan's	52
+Milne's	52
+Minton's	52
+Miran	52
+Mohammed's	52
+Moorcock's	52
+Moreno's	52
+Morrie	52
+Moslems	52
+Mozambique's	52
+Myrdal	52
+NYNEX	52
+Nasmyth	52
+Neal's	52
+NetBank	52
+NetZero	52
+Newark's	52
+Newsworld	52
+Nibelungenlied	52
+Nicole's	52
+Nikki's	52
+Nikon's	52
+Nilsson's	52
+Niort	52
+Nipigon	52
+Noether's	52
+Northumbrians	52
+Nottingham's	52
+Novalis	52
+O'Donovans	52
+O'Hare's	52
+O'Ryan	52
+OAA	52
+ORV	52
+Oreo	52
+Orphic	52
+Oscan	52
+PageMaker	52
+Paget's	52
+Pamirs	52
+Pascale	52
+Patel's	52
+Patinkin	52
+Paula's	52
+Paule	52
+Pechora	52
+Pennzoil	52
+Perri	52
+Perugino	52
+Philadelphian	52
+Pirandello	52
+Pont's	52
+Porto's	52
+PowerBuilder	52
+Proserpine	52
+Prunella	52
+Prynne	52
+Purdue's	52
+Pythagoreans	52
+ROFs	52
+Rameses	52
+Raphaelites	52
+Rasht	52
+Reynosa	52
+Rhinelander	52
+Rockwell's	52
+Rolph	52
+Ronsard	52
+Rosaceae	52
+Rosemarie	52
+Rosie's	52
+Rothschild's	52
+Rowe's	52
+Ryedale	52
+SBDs	52
+SCOP	52
+SNRI	52
+SWD	52
+Sabrina's	52
+Salazar's	52
+Sallust	52
+Samantha's	52
+Sampson's	52
+Santayana	52
+Saxby	52
+Schleiermacher	52
+Schwarzwald	52
+Scutari	52
+Sedgefield	52
+Sharif's	52
+Shelby's	52
+Sheldon's	52
+Sherwood's	52
+Shorewood	52
+Sicyon	52
+Sidonia	52
+Silberman	52
+Siqueiros	52
+Skelmersdale	52
+Sofia's	52
+Southdown	52
+Soyinka	52
+Spenser's	52
+StarForce	52
+Starbuck's	52
+Stavro	52
+Steffens	52
+Stella's	52
+Storyville	52
+Sumbawa	52
+Sumner's	52
+Sununu	52
+Suzanna	52
+TPN	52
+TUP	52
+Tanguy	52
+Tannenbaum	52
+Tarbes	52
+Tenafly	52
+Theodorakis	52
+Thorstein	52
+Thursday's	52
+Tibet's	52
+Timothy's	52
+Togliatti	52
+Toler	52
+Tonio	52
+Torrie	52
+Trinidad's	52
+Troutman	52
+Tucows	52
+Tungusic	52
+Turing's	52
+Twp	52
+USF's	52
+Ulva	52
+Ulyanovsk	52
+Urban's	52
+Ushant	52
+Uzbekistan's	52
+WAWS	52
+Wajda	52
+Wakefield's	52
+Walloons	52
+Wally's	52
+Warhols	52
+Weill's	52
+Weissman	52
+Weissmuller	52
+Welty	52
+Wendi	52
+Wentworth's	52
+Wesker	52
+Willis's	52
+Wundt	52
+Wyandanch	52
+Xcel	52
+Yamaha's	52
+Yukawa	52
+Zhdanov	52
+Zukerman	52
+agonisingly	52	agonizingly
+baptising	52	baptizing
+bevelled	52	beveled
+bonnie	52
+clamoured	52	clamored
+conceptualisation	52	conceptualization
+containerisation	52	containerization
+crystallises	52	crystallizes
+decimalised	52	decimalized
+despatching	52
+fledgeling	52
+greying	52
+hydrolysing	52	hydrolyzing
+iCal	52
+iSight	52
+immobilise	52	immobilize
+inflexion	52
+jetway	52
+kilogrammes	52	kilograms
+liberalising	52	liberalizing
+louvred	52
+mab	52
+merchandisers	52	merchandizers
+mesmerising	52	mesmerizing
+metabolise	52	metabolize
+miniaturised	52	miniaturized
+mislabelled	52	mislabeled
+motorcoach	52
+nappies	52
+outmanoeuvred	52
+oxidise	52	oxidize
+patronise	52	patronize
+pei	52
+penalise	52	penalize
+proselytising	52	proselytizing
+ros	52
+saviours	52	saviors
+shari'a	52
+sympathising	52	sympathizing
+tantalising	52	tantalizing
+televises	52
+unlabelled	52	unlabeled
+vandalising	52	vandalizing
+victualling	52	victualing
+Aconcagua	51
+Ahmed's	51
+Albee's	51
+Allier	51
+Altmann	51
+Alvan	51
+Amelia's	51
+Anacreon	51
+Ananias	51
+Anita's	51
+Antin	51
+Arcadians	51
+Armorica	51
+Arnoldo	51
+Asher's	51
+Ashgabat	51
+Aussies	51
+Babette	51
+Bally's	51
+Ballymoney	51
+Barbee	51
+Basutoland	51
+Beaumont's	51
+Bebel	51
+Begawan	51
+Bernie's	51
+Bertie's	51
+Berzelius	51
+Biro	51
+Birobidzhan	51
+Blakeley	51
+Blanche's	51
+Blankenship	51
+Blondell	51
+Bophuthatswana	51
+Bostonian	51
+Bourne's	51
+Brainard	51
+Brezhnev's	51
+Bricker	51
+Brita	51
+Burnham's	51
+CJD	51
+CONI	51
+Cadillac's	51
+Cairo's	51
+Callahan's	51
+Calvert's	51
+Cardiganshire	51
+Carleton's	51
+Carlo's	51
+Carlyle's	51
+Casaubon	51
+Cassels	51
+Cathie	51
+Cecilia's	51
+Chao's	51
+Cherenkov	51
+Christianity's	51
+Christmastime	51
+Claudia's	51
+Cloris	51
+Cockcroft	51
+Collen	51
+Compuware	51
+Conoco	51
+Copenhagen's	51
+Correggio	51
+Crissy	51
+Crockett's	51
+Cullen's	51
+Cumberland's	51
+DWF	51
+Damon's	51
+Daniella	51
+Daren	51
+Dartmouth's	51
+Delibes	51
+Derbent	51
+Dessalines	51
+Domitian's	51
+Dorris	51
+Douglases	51
+Dowland	51
+Dowson	51
+Drancy	51
+Dundee's	51
+Dunne's	51
+Ekaterinburg	51
+Elton's	51
+Empson	51
+English's	51
+Erickson's	51
+Ernest's	51
+Euroseries	51
+Faial	51
+Farrand	51
+Fonteyn	51
+Frasers	51
+Frederico	51
+Frenchwoman	51
+Frescobaldi	51
+Freytag	51
+GRES	51
+Gaitskell	51
+Galen's	51
+Garfunkel's	51
+Gerald's	51
+Gertrudis	51
+Gianna	51
+Gibraltar's	51
+Ginsberg's	51
+Gioconda	51
+Giorgione	51
+Giovanni's	51
+Glynis	51
+Gnarls	51
+Gorky's	51
+Granada's	51
+Grieg's	51
+Grover's	51
+Guadiana	51
+Guerrero's	51
+HSAs	51
+Hamiltons	51
+Hanratty	51
+Harald's	51
+Harley's	51
+Harriet's	51
+Hathaway's	51
+Herriot	51
+Heusen	51
+Holmdel	51
+Hubie	51
+Huxtable	51
+Hyades	51
+Icahn	51
+Ingemar	51
+Inkster	51
+Interlake	51
+Itoh	51
+Jeannine	51
+Jessy	51
+Jorgenson	51
+June's	51
+Katrina's	51
+Kaye's	51
+Kazakhstani	51
+Kemerovo	51
+Kentwood	51
+Kerstin	51
+Khalid's	51
+Kidd's	51
+Klinghoffer	51
+Knoxville's	51
+Kosciusko	51
+Kosice	51
+Krystyna	51
+Kurland	51
+Kyd	51
+Landry's	51
+Lara's	51
+Lawrenceburg	51
+Leary's	51
+Leesville	51
+Lindsey's	51
+Lisette	51	Lizette
+Liverpudlian	51
+Loja	51
+Lola's	51
+Lorrie	51
+Losey	51
+Lulu's	51
+Lydia's	51
+MFLOPS	51
+MIMD	51
+Macalister	51
+Macedonia's	51
+Mackintosh's	51
+Madagascar's	51
+Maeterlinck	51
+Maigret	51
+Makhachkala	51
+Malmaison	51
+Mannie	51
+Manresa	51
+Manzoni	51
+Mara's	51
+Marc's	51
+Marconi's	51
+Margaux	51
+Marj	51
+Marlborough's	51
+Maupassant	51
+Mayfield's	51
+McCracken's	51
+McFly's	51
+McMurphy	51
+Melanie's	51
+Melissa's	51
+MicroStation	51
+Minch	51
+Mirabella	51
+Mitch's	51
+MoPac	51
+Mohammedan	51
+Moises	51
+Moldavians	51
+Moldova's	51
+Monteux	51
+Mountie	51
+Muir's	51
+NDBs	51
+Nabataean	51
+Nate's	51
+Neapolitans	51
+Nestorianism	51
+Niger's	51
+Nilson	51
+Norwich's	51
+Novgorodians	51
+O'Shea's	51
+OS's	51
+Oita	51
+Okavango	51
+Oland	51
+Olga's	51
+Ollie's	51
+Olympias	51
+Ontonagon	51
+Orbison's	51
+Ordzhonikidze	51
+Orval	51
+Ostwald	51
+Palaeozoic	51	Paleozoic
+Panza	51
+Pell's	51
+Peruzzi	51
+Petrozavodsk	51
+Philomena	51
+Piccard	51
+Pontiacs	51
+Pringles	51
+Promethean	51
+QST	51
+Quemoy	51
+Raimund	51
+Recklinghausen	51
+Redmond's	51
+Ricardo's	51
+Ronstadt's	51
+Rossiya	51
+Rudd's	51
+Rushdie's	51
+SLCs	51
+SSRs	51
+Samoa's	51
+Sardou	51
+Sargasso	51
+Sarto	51
+Saunderson	51
+Savannah's	51
+Schapiro	51
+Scheele	51
+Schulz's	51
+Scotties	51
+Sedgwick's	51
+Senegal's	51
+Sertorius	51
+Shawnees	51
+Sheila's	51
+Shelton's	51
+Shockwave's	51
+Simeon's	51
+Skeets	51
+Skylar	51
+Slash's	51
+Smiley's	51
+Smollett	51
+Sneed	51
+Somalian	51
+Soto's	51
+Sox's	51
+Speer's	51
+Spinoza's	51
+Stafford's	51
+Stockholm's	51
+Sulzberger	51
+Sunbow	51
+Superfortresses	51
+Surfliner	51
+TEF	51
+TEFL	51
+Tanzania's	51
+Tarkington	51
+Tarnopol	51
+Tecumseh's	51
+Teresina	51
+Terkel	51
+Thomism	51
+Timur's	51
+Tongans	51
+Tottenham's	51
+Tourneur	51
+Triplett	51
+Trujillo's	51
+Tuamotu	51
+Turgot	51
+Tylor	51
+Ulster's	51
+Urey	51
+Ursula's	51
+Uruguayans	51
+Ussuri	51
+Vader's	51
+Valium	51
+Vansittart	51
+Vasiliev	51
+Vera's	51
+Vidal's	51
+Villahermosa	51
+Villeneuve's	51
+Vivaldi's	51
+Vulcan's	51
+Vyatka	51
+WAFS	51
+WNO	51
+Watford's	51
+Watteau	51
+Waveland	51
+Welshmen	51
+Weyden	51
+Whitaker's	51
+Whitsunday	51
+Willard's	51
+Winooski	51
+Winston's	51
+Wolff's	51
+Worcestershire's	51
+XEmacs	51
+Xuan's	51
+basho	51
+categorises	51	categorizes
+coloureds	51	coloreds
+epitomise	51	epitomize
+factorisation	51	factorization
+fibred	51
+judgemental	51
+kerb	51
+kerbside	51
+medalled	51	medaled
+mesmerised	51	mesmerized
+moulted	51
+nationalising	51	nationalizing
+neighbourly	51	neighborly
+ouija	51
+pedestrianisation	51	pedestrianization
+plexiglas	51
+popsicle	51
+privatising	51	privatizing
+pyjama	51
+sella	51
+stabilises	51	stabilizes
+stencilled	51	stenciled
+sterilised	51	sterilized
+vaporiser	51	vaporizer
+vocalised	51	vocalized
+AMA's	50
+APAs	50
+Abeokuta	50
+Ackley	50
+Adrianne	50
+Agrippina	50
+Aladdin's	50
+Alexandretta	50
+Alison's	50
+Ambrose's	50
+Amphitrite	50
+Andromache	50
+Angolans	50
+Antiguan	50
+Antoine's	50
+AppleLink	50
+Argentinians	50
+Arrhenius	50
+Ashby's	50
+Ashleigh	50
+Atlee	50
+Attenborough's	50
+Atwood's	50
+Auden's	50
+Augustus's	50
+Avogadro	50
+Balanchine's	50
+Barnes's	50
+Barth's	50
+Batchelder	50
+Bavaria's	50
+Baylor's	50
+Beebe's	50
+Beelzebub	50
+Benedicto	50
+Bengal's	50
+Benita	50
+Benton's	50
+Berglund	50
+Bermejo	50
+Bingham's	50
+Birgitta	50
+Bligh's	50
+Boccaccio's	50
+Bohr's	50
+Borglum	50
+Borland's	50
+Bors	50
+Bostonians	50
+Bracken's	50
+Branchville	50
+Brande	50
+Bree's	50
+Bremen's	50
+Britishers	50
+Brookdale	50
+Bruegel	50
+Bucaramanga	50
+Buchan's	50
+Buford's	50
+Burlington's	50
+Calhoun's	50
+Canaletto	50
+Capulet	50
+Caribbeans	50
+Castellani	50
+Catherwood	50
+Cato's	50
+Cauchy's	50
+Champollion	50
+Charisse	50
+Chernenko	50
+Cherubini	50
+Chevrolets	50
+Chicanos	50
+Chindwin	50
+Chipewyan	50
+Chirac's	50
+Citicorp	50
+Cockayne	50
+Coleen	50
+Congo's	50
+Conner's	50
+Conway's	50
+Cortot	50
+Cosby's	50
+Creuse	50
+Cronk	50
+Crumb's	50
+Cumae	50
+Cyrus's	50
+DNAs	50
+DRLs	50
+Damocles	50
+Darren's	50
+Davin	50
+Debbie's	50
+Desmoulins	50
+Dibley	50
+Disraeli's	50
+Djerba	50
+Dunant	50
+Dupleix	50
+Earle's	50
+Eastman's	50
+Ecevit	50
+Edna's	50
+Efrem	50
+Elmer's	50
+Epidaurus	50
+Eraserheads	50
+Erica's	50
+Erin's	50
+Ernie's	50
+Etonians	50
+Eurydice	50
+Eveline	50
+FIDS	50
+FISC	50
+FPO	50
+Fairfax's	50
+Farley's	50
+Feldman's	50
+Feynman's	50
+Fiat's	50
+Flaxman	50
+Flossie	50
+Fonzie	50
+FrameMaker	50
+Franchot	50
+Frauenfeld	50
+Fremantle's	50
+Frey's	50
+Fugger	50
+Fulham's	50
+Fushun	50
+GPV	50
+Gabo	50
+Gale's	50
+Garvey's	50
+Gavin's	50
+Gee's	50
+Gertrude's	50
+Giacometti	50
+Gigi's	50
+Gilmore's	50
+Gina's	50
+Girard's	50
+Gloucester's	50
+Goering	50
+Gower's	50
+Gracie's	50
+Grampians	50
+Griffen	50
+Grolier	50
+Guam's	50
+Gummer	50
+HMMWVs	50
+Habakkuk	50
+Halverson	50
+Hammad	50
+Hankow	50
+Harlem's	50
+Harriette	50
+Harveys	50
+Hasbro's	50
+Hassel	50
+Hebe	50
+Hegelians	50
+Helvetia	50
+Henrietta's	50
+Hershel	50
+Heywood's	50
+Hillard	50
+Holbeck	50
+Hollerith	50
+Hopalong	50
+Horowitz's	50
+Hulda	50
+Hungnam	50
+Hurley's	50
+ICFAI	50
+Igor's	50
+Ilene	50
+Illinois's	50
+Imhoff	50
+Ingram's	50
+Inuvik	50
+Iquitos	50
+Isaacson	50
+Isenberg	50
+Issachar	50
+Izard	50
+Jerald	50
+Jere	50
+Jermain	50
+Jessi	50
+Jessie's	50
+Jinnah's	50
+Judd's	50
+KNP	50
+KaBlam	50
+Kasprowicz	50
+Kediri	50
+Kern's	50
+Khachaturian	50
+Killington	50
+Kinsky	50
+Kipp	50
+Kodak's	50
+Kolomna	50
+Kraemer	50
+Krems	50
+Kurile	50
+Kutztown	50
+Ladytron	50
+Lakeport	50
+Langerhans	50
+Latham's	50
+Lehman's	50
+Leland's	50
+Leonia	50
+Lethe	50
+Liberians	50
+Liebermann	50
+Lightfoot's	50
+Limbaugh's	50
+Lisbon's	50
+Livingston's	50
+Lockheed's	50
+Loeb's	50
+Lorette	50
+Lorie	50
+Lowry's	50
+Lucky's	50
+Ludlum	50
+Ludmilla	50
+Lundquist	50
+Lundy's	50
+Maccabean	50
+Maintenon	50
+Malabo	50
+Malawi's	50
+Mandaeans	50
+Mansart	50
+Markham's	50
+Massey's	50
+Maybelle	50
+McClain's	50
+McFarland's	50
+Mecham	50
+Medfield	50
+Megalosaurus	50
+Megan's	50
+Menomonee	50
+Merl	50
+Merritt's	50
+Merton's	50
+Meyerbeer's	50
+Michaelson	50	Michelson
+Michel's	50
+Micra	50
+Midway's	50
+Millcreek	50
+Milo's	50
+Mina's	50
+Minh's	50
+Minnie's	50
+Mitterrand's	50
+Mogador	50
+Mondavi	50
+Montfort's	50
+Mudcats	50
+Muggs	50
+Mullens	50
+Muller's	50
+Mundt	50
+Nalchik	50
+Nelly's	50
+Newfoundlanders	50
+Newport's	50
+Niemen	50
+Norris's	50
+Nottoway	50
+Novak's	50
+Novell's	50
+O'Connors	50
+O'Tooles	50
+OAP	50
+Ocracoke	50
+Oddfellows	50
+Oistrakh	50
+Okefenokee	50
+Olduvai	50
+Palma's	50
+Panamanians	50
+Parr's	50
+Pelee	50
+Pestalozzi	50
+Petersburg's	50
+Peyton's	50
+Philippians	50
+Phillips's	50
+Pizarro's	50
+Poconos	50
+Polly's	50
+Pomeranians	50
+Prescott's	50
+Proust's	50
+Pryor's	50
+Pullman's	50
+Putumayo	50
+Pyle's	50
+Pythian	50
+QRP	50
+Queenslander	50
+RTLS	50
+Rabin's	50
+Rachelle	50
+Rackers	50
+Radetzky	50
+Rasputin's	50
+Redbeard	50
+Regina's	50
+Reichsrat	50
+Renville	50
+Reynolds's	50
+Rhodesians	50
+Riccio	50
+Richmondshire	50
+Rienzi	50
+Ringo's	50
+Robbie's	50
+Roeselare	50
+Rollei	50
+Roma's	50
+Romanoff	50
+Rosalyn	50
+Rosen's	50
+Rosenthal's	50
+Ruppert	50
+Sabatier	50
+Sacramento's	50
+Salinger's	50
+Salvadorans	50
+Sammy's	50
+Sandler's	50
+Sanford's	50
+Saskatoon's	50
+Scarlett's	50
+Schiedam	50
+Seebeck	50
+Segar	50
+Seoul's	50
+Serena's	50
+Shamus	50
+Shawshank	50
+Sherpas	50
+Sherrington	50
+Shu's	50
+Sickert	50
+Simona	50
+Sisley	50
+Smurfit	50
+Snell's	50
+Snoopy's	50
+SoftQuad	50
+Sosnowiec	50
+Soult's	50
+Spidey	50
+Srinagar	50
+Stacie	50
+Stefansson	50
+Steinberg's	50
+Stillman's	50
+Stouffer	50
+Strabo's	50
+Strickland's	50
+Strindberg's	50
+Studebaker's	50
+Sumy	50
+Sunkist	50
+Swadesh	50
+Szymanowski	50
+TADS	50
+TAWS	50
+TWX	50
+Talca	50
+Telarc	50
+Thatcherism	50
+Thayer's	50
+Thoreau's	50
+Thorvald	50
+Togoland	50
+Tommi	50
+Travelodge	50
+Triton's	50
+Tsiolkovsky	50
+Tudor's	50
+Tupperware	50
+Turk's	50
+Turkistan	50
+Udmurt	50
+Uighurs	50
+Ulrich's	50
+Uniondale	50
+Upsala	50
+VA's	50
+VDU	50
+VRI	50
+Vanbrugh's	50
+Vanderburgh	50
+Vermes	50
+Vernor	50
+Viacom's	50
+Vick's	50
+Vicky's	50
+Vietminh	50
+Vignola	50
+Villach	50
+Visconti's	50
+Vito's	50
+Vlad's	50
+Volcker	50
+Vorster	50
+WA's	50
+Warlpiri	50
+Weller's	50
+Wellesley's	50
+Welsh's	50
+Widukind	50
+Wilburn	50
+Winchester's	50
+Winckelmann	50
+Winfrey's	50
+Winograd	50
+Wynn's	50
+Yakama	50
+Yakut	50
+Yemenis	50
+ZOA	50
+Zack's	50
+Zapf	50
+Zelig	50
+Zinzendorf	50
+acclimatisation	50	acclimatization
+acclimatise	50	acclimatize
+amenorrhoea	50	amenorrhea
+anorak	50
+armourers	50
+canalisation	50	canalization
+d'Arezzo	50
+dB's	50
+dramatising	50	dramatizing
+draughtsmen	50
+gilli	50
+hybridises	50	hybridizes
+iPAQ	50
+initialised	50	initialized
+jeweller's	50	jeweler's
+laddie	50
+legitimising	50	legitimizing
+lothario	50
+millilitre	50	milliliter
+millilitres	50	milliliters
+mitred	50
+moulder	50
+nanometre	50	nanometer
+neutralisation	50	neutralization
+odourless	50	odorless
+pasteurised	50	pasteurized
+prebendal	50
+prioritising	50	prioritizing
+reconnoitred	50
+reflexion	50
+shrivelled	50	shriveled
+smarmy	50
+splendours	50	splendors
+sung's	50
+systematised	50	systematized
+uncivilised	50	uncivilized
+westernised	50	westernized
+Aalesund	49
+Aarons	49
+Abramowitz	49
+Africanism	49
+Alberich	49
+Allenby's	49
+Alzheimer	49
+Amboise	49
+Amdahl	49
+Amundsen's	49
+Andrea's	49
+Ansley	49
+Anson's	49
+Anton's	49
+Apuleius	49
+Apure	49
+Arroyo's	49
+Asa's	49
+Astaire's	49
+Aubrey's	49
+Audubon's	49
+Aviv's	49
+Badalona	49
+Barabbas	49
+Barbour's	49
+Barkley's	49
+Barquisimeto	49
+Bayamon	49
+Bella's	49
+Bernards	49
+Bernina	49
+Blanchard's	49
+Bobbitt	49
+Boeotia	49
+Bonham's	49
+Bonnard	49
+Boswell's	49
+Boulter	49
+Bovary	49
+Brahui	49
+Brant's	49
+Brittan	49
+CACM	49
+CERN's	49
+Cabot's	49
+Cagliostro	49
+Caine's	49
+Calder's	49
+Camden's	49
+Campobello	49
+Carfax	49
+Carlos's	49
+Carmichael's	49
+Carney's	49
+Cathy's	49
+Caucasoid	49
+Char's	49
+Charlotta	49
+Chico's	49
+Christof	49
+Christoffer	49
+Chu's	49
+Ciba	49
+Cindy's	49
+Cleisthenes	49
+Clint's	49
+Clive's	49
+Como's	49
+Cory's	49
+Courtney's	49
+Cozens	49
+Cunard's	49
+Cyprian's	49
+DR's	49
+Dane's	49
+Danzig's	49
+Daphne's	49
+Decembrists	49
+Delawares	49
+Delius's	49
+Deloris	49
+Delorme	49
+Deucalion	49
+Diaghilev's	49
+Dinny	49
+Dionysia	49
+Dionysios	49
+Dodie	49
+Domenici	49
+Dreamwave's	49
+Dresden's	49
+Drottningholm	49
+ECoG	49
+Eeyore	49
+Elgon	49
+Eli's	49
+Ellyn	49
+Epictetus	49
+Escoffier	49
+Estrada's	49
+Evros	49
+Exeter's	49
+Fargo's	49
+Fatman	49
+Fenton's	49
+Fine's	49
+Flanagan's	49
+Fonda's	49
+Freddie's	49
+Galvatron's	49
+Garrick's	49
+Gerona	49
+Goldstein's	49
+Gowon	49
+Greenland's	49
+Greentree	49
+Guiyang	49
+Haeckel's	49
+Hanoverians	49
+Harlin	49
+Harlow's	49
+Havana's	49
+Henri's	49
+Hildy	49
+Hillyer	49
+Hirsch's	49
+Hondurans	49
+Honoria	49
+IBBY	49
+Ike's	49
+Indian's	49
+Inupiat	49
+Izvestia	49
+JPN	49
+Jansenism	49
+Joanna's	49
+Jocko	49
+Jowell	49
+Judith's	49
+Jupiters	49
+Keegan's	49
+Keynes's	49
+Kislev	49
+Kristianstad	49
+Kwangtung	49
+Ladbrokes	49
+Laguerre	49
+Lamarckian	49
+Langley's	49
+Latinate	49
+Laurette	49
+Layton's	49
+Lexmark	49
+Libbey	49
+Liegnitz	49
+Lilongwe	49
+Linnell	49
+Lolland	49
+Lonny	49
+Lovering	49
+Lusitanians	49
+Lyda	49
+Lydians	49
+MCI's	49
+MHG	49
+MIRVs	49
+MNTV	49
+Macbeth's	49
+Mandingo	49
+Mapplethorpe	49
+Marples	49
+Matteson	49
+Mellon's	49
+Mengelberg	49
+Metford	49
+Metrobuses	49
+Mia's	49
+Micheline	49
+Mick's	49
+Midnight's	49
+Miyazawa	49
+Mobutu's	49
+Monday's	49
+Moneypenny	49
+Moses's	49
+Muhammadan	49
+Muldoon's	49
+Musil	49
+Naipaul	49
+Nanning	49
+Neill's	49
+Nelsen	49
+Neptune's	49
+News's	49
+Nigel's	49
+Nike's	49
+Nouakchott	49
+Ockeghem	49
+Ontarians	49
+Orlan	49
+Orwellian	49
+Oujda	49
+Oxfordian	49
+Oz's	49
+PABX	49
+PDSA	49
+PSIA	49
+Pantagruel	49
+Parkhouse	49
+Parzival	49
+Pelion	49
+Persepolis	49
+Plath's	49
+Prudhomme	49
+Quacker	49
+Quentin's	49
+RCDs	49
+Radcliffe's	49
+Rankin's	49
+Rattigan	49
+Reuchlin	49
+Rhodes's	49
+Rhodesia's	49
+Ribbentrop's	49
+RoboCop's	49
+Rubinstein's	49
+Rudy's	49
+Rwanda's	49
+SPCC	49
+Salle's	49
+Sarajevo's	49
+Sartor	49
+Scargill	49
+Schofield's	49
+Scotty's	49
+Searle's	49
+Seeger's	49
+Senecas	49
+Seward's	49
+Shannan	49
+Skybus	49
+Slytherin	49
+Snuffy	49
+Soham	49
+Spaak	49
+Stoke's	49
+Sturbridge	49
+Sunland	49
+Sunnybrook	49
+Suwanee	49
+Swindon's	49
+TENEX	49
+Takahashi's	49
+Tao's	49
+Telford's	49
+Tettenhall	49
+Theda	49
+Tillman's	49
+Timmy's	49
+Titian's	49
+Tobin's	49
+Togo's	49
+Tracie	49
+Tremayne	49
+Tunisia's	49
+Tweedsmuir	49
+Twinkie	49
+Twyla	49
+Tyrone's	49
+UCL's	49
+Univision's	49
+Volvo's	49
+WRNS	49
+Wanamaker's	49
+Weidman	49
+Wolsey's	49
+Woodruff's	49
+Wooler	49
+Xplosion	49
+Younkers	49
+Zach's	49
+Zante	49
+bitty	49
+caber	49
+candi	49
+cataloguer	49
+catalysing	49	catalyzing
+computerisation	49	computerization
+depolarisation	49	depolarization
+dramatises	49	dramatizes
+enamelling	49	enameling
+familiarisation	49	familiarization
+galvanise	49	galvanize
+hypnotise	49	hypnotize
+idealisation	49	idealization
+immobilising	49	immobilizing
+imperilled	49	imperiled
+lollies	49
+mitres	49	miters
+modernisations	49	modernizations
+neurones	49
+prioritisation	49	prioritization
+pris	49
+privatisations	49	privatizations
+revolutionising	49	revolutionizing
+sceptres	49	scepters
+scrutinising	49	scrutinizing
+sympathises	49	sympathizes
+tish	49
+turnabout	49
+vaporised	49	vaporized
+vocalisation	49	vocalization
+vocalise	49	vocalize
+woollens	49
+Aaronson	48
+Abelson	48
+Agatha's	48
+Agrippa's	48
+Aguinaldo's	48
+Ajax's	48
+Akkerman	48
+Alcmene	48
+Aleuts	48
+Alf's	48
+Alvin's	48
+Andre's	48
+Anibal	48
+Annalise	48
+Antoinette's	48
+Arden's	48
+Attila's	48
+BK's	48
+Barclaycard	48
+Bartholdi	48
+Bayern's	48
+Beirut's	48
+Bellay	48
+Bellwood	48
+Beltsville	48
+Benedick	48
+Beninese	48
+Bergen's	48
+Betsy's	48
+Bialystok	48
+Bini	48
+Blondie's	48
+Bonnie's	48
+Booker's	48
+Boredoms	48
+Bowden's	48
+Boyds	48
+Bozen	48
+Brent's	48
+Bridgette	48
+Brigit	48
+Briony	48
+Brockie	48
+Brunhilda	48
+Buicks	48
+Burnley's	48
+CSXT	48
+CU's	48
+Canning's	48
+Carlene	48
+Carlin's	48
+Carolan	48
+Cassirer	48
+Chatterley's	48
+Chowchilla	48
+Christianised	48	Christianized
+Christies	48
+Cisco's	48
+Ciskei	48
+Clackmannan	48
+Clarinda	48
+Cocteau's	48
+Computron	48
+Connie's	48
+Corbie	48
+Coulomb's	48
+Coulter's	48
+Creasy	48
+Creed's	48
+Currey	48
+Cybertron's	48
+DSTO	48
+Daguerre	48
+Dallas's	48
+Damien's	48
+Daredevil's	48
+Daumier	48
+Davey's	48
+Decca's	48
+Defoe's	48
+Denikin's	48
+Derain	48
+Dettingen	48
+Devon's	48
+Dickson's	48
+Dixie's	48
+Dodona	48
+Dollywood	48
+Domenic	48
+DoubleSpace	48
+Downey's	48
+Dragonball	48
+Duchamp's	48
+Duluth's	48
+Dunham's	48
+Eanes	48
+Ekberg	48
+Elbrus	48
+Elijah's	48
+Ella's	48
+Elwin	48
+Elyse	48
+Engadine	48
+Englander	48
+Erzgebirge	48
+Essie	48
+Eteocles	48
+Eulalie	48
+Evan's	48
+Evelyn's	48
+FIDE's	48
+Fallon's	48
+Falster	48
+Fantasticks	48
+Faust's	48
+Fitch's	48
+Flagstad	48
+Fleischman	48
+Fontaine's	48
+Foote's	48
+Foxe's	48
+Franck's	48
+Frannie	48
+Frazier's	48
+Fredi	48
+Friedrich's	48
+Frye's	48
+Galsworthy	48
+Galvani	48
+Gama's	48
+Garamond	48
+Garnett's	48
+Gauguin's	48
+Geronimo's	48
+Ghanaians	48
+Gifford's	48
+Gilbertson	48
+Giles's	48
+Gimbel	48
+Goldy	48
+Gonzalez's	48
+Gorgas	48
+Gotham's	48
+Grady's	48
+Grainger's	48
+Guenther	48
+Gutenberg's	48
+Guyenne	48
+Hague's	48
+Hamsun	48
+Harlan's	48
+Harman's	48
+Harmon's	48
+Hayes's	48
+Heine's	48
+Hengelo	48
+Henley's	48
+Higbee	48
+Hildegarde	48
+Hodge's	48
+Hornsby's	48
+Horthy's	48
+Houdini's	48
+Ibibio	48
+Ilorin	48
+Ismailia	48
+Issac	48
+Ivanov's	48
+Jaime's	48
+Japp	48
+Jasmine's	48
+Jayapura	48
+Jeffrey's	48
+Jew's	48
+Kansan	48
+Kaylee	48
+Kazan's	48
+Keenan's	48
+Kelvin's	48
+Kennebunkport	48
+Keuka	48
+Kimball's	48
+Kittie	48
+Knutson	48
+Kokoschka	48
+Komsomolskaya	48
+Koreas	48
+Kristal	48
+Kuribayashi	48
+Ladywood	48
+Lapp	48
+Larousse	48
+Lascaux	48
+Lawton's	48
+LeBlanc's	48
+Lea's	48
+Leavis	48
+Leeuwenhoek	48
+Lenk	48
+Lennox's	48
+Leucippus	48
+Lieberman's	48
+Ligon	48
+Liliane	48
+Linacre	48
+Lindeman	48
+Linksys	48
+Lipetsk	48
+Livy's	48
+Lombardo's	48
+Longyearbyen	48
+Lorentz's	48
+Lovins	48
+Lubumbashi	48
+Luganda	48
+Lyell's	48
+MDOC	48
+Mable	48
+Macaulay's	48
+Mackey's	48
+Magdalenian	48
+Mahmud's	48
+Mancini's	48
+Mandy's	48
+Manilow's	48
+Maracay	48
+Marissa's	48
+Maritza	48
+Masaccio	48
+Maupertuis	48
+McCauley's	48
+Medtronic	48
+Megaforce	48
+Meissner's	48
+Menotti's	48
+Merryweather	48
+Metalist	48
+Micmac	48
+Mildred's	48
+Minnesotans	48
+Minoans	48
+Minsky's	48
+Mithraism	48
+Moishe	48
+Mooney's	48
+Mordovia	48
+Mossberg	48
+Mousterian	48
+Mubarak's	48
+Mulligan's	48
+Munsey	48
+Murat's	48
+Murrays	48
+Musset	48
+Nanni	48
+Nessie	48
+Newburg	48
+Ninette	48
+Nishinomiya	48
+Nordhoff	48
+Northumberland's	48
+Nunn's	48
+O'Keeffe's	48
+OMNIMAX	48
+Oakmont	48
+Oligocene	48
+Olmecs	48
+Oman's	48
+Oppenheimer's	48
+Orff's	48
+Origen's	48
+Ozawa's	48
+PTAS	48
+Paarl	48
+Paestum	48
+Paganini's	48
+Paley's	48
+Parmentier	48
+Pateros	48
+Pathmark	48
+Pavese	48
+Paxton's	48
+Pei's	48
+Pembroke's	48
+Penutian	48
+Percheron	48
+Philippopolis	48
+Pieria	48
+Pompeian	48
+Porsches	48
+Powerade	48
+Racine's	48
+Rambeau	48
+Rancagua	48
+Rask	48
+Rasmussen's	48
+Reding	48
+Reggie's	48
+Rehoboam	48
+Rennie's	48
+Renoir's	48
+Respighi	48
+Ricca	48
+Richthofen's	48
+Rickards	48
+Ridgeley	48
+Rimmer's	48
+Roddenberry's	48
+Rodge	48
+Rogers's	48
+Roquefort	48
+Rory's	48
+Rosaline	48
+Rowan's	48
+Rowlandson	48
+Rudolf's	48
+Rydal	48
+SNOBOL	48
+Sadat's	48
+Sandman's	48
+Sarine	48
+Sauternes	48
+Schaeffer's	48
+Schaffner	48
+Scipio's	48
+Scoobies	48
+Scotsmen	48
+Sculley	48
+Selassie's	48
+Seyfert	48
+Shaffer's	48
+Shapiro's	48
+Sheree	48
+Shi'ites	48
+Silesians	48
+Silvano	48
+Skelton's	48
+Slovenians	48
+Smetana's	48
+Smyth's	48
+Solon's	48
+Spafford	48
+Spokane's	48
+Sprague's	48
+Stanfield's	48
+Stanwood	48
+Stockton's	48
+Stout's	48
+Subaru's	48
+Sutcliffe's	48
+Swanson's	48
+Swinney	48
+Szombathely	48
+Tabb	48
+Tajikistan's	48
+Tallahatchie	48
+Tarleton's	48
+Teletubbies	48
+Temuco	48
+Terrytoons	48
+Theo's	48
+Thomasina	48
+Thorvaldsen	48
+Thurston's	48
+Timor's	48
+Tiran	48
+Titograd	48
+Tjader	48
+Traven	48
+Truffaut's	48
+Tyndale's	48
+UFA's	48
+Ugandans	48
+UniCredit	48
+Updike's	48
+Urfa	48
+Vaclav	48
+Vassily	48
+Venus's	48
+Vespasian's	48
+ViRGE	48
+Videocon	48
+Vioxx	48
+WARC	48
+WNP	48
+WRAF	48
+Wafd	48
+Warbucks	48
+Waterford's	48
+Weatherall	48
+Webelos	48
+Wehrmacht's	48
+Weil's	48
+Weinberg's	48
+Werner's	48
+Wernicke	48
+Westminster's	48
+Westmore	48
+Whitlam's	48
+Wikisource	48
+Willemstad	48
+Wimbledon's	48
+Wuhu	48
+Wyman's	48
+Yevtushenko	48
+York	48
+Zaccaria	48
+Zairian	48
+Zebedee	48
+Zeffirelli's	48
+Zeist	48
+Zelda's	48
+Zhu's	48
+Zukor	48
+acclimatised	48	acclimatized
+aggrandisement	48	aggrandizement
+agonised	48	agonized
+amoebas	48	amebas
+arbour	48	arbor
+armouring	48	armoring
+behaviourism	48	behaviorism
+bilberries	48
+buggers	48
+bureaux	48
+chimaera	48	chimera
+civilising	48	civilizing
+dBi	48
+decriminalise	48	decriminalize
+disembowelled	48	disemboweled
+dramatise	48	dramatize
+economise	48	economize
+evangelising	48	evangelizing
+fayre	48
+fertilising	48	fertilizing
+galvanising	48	galvanizing
+gaoled	48
+godown	48
+hatti	48
+industrialise	48	industrialize
+industrialising	48	industrializing
+lolly	48
+magnetised	48	magnetized
+manoeuvrings	48
+maximisation	48	maximization
+memorising	48	memorizing
+merchandises	48
+mouldy	48
+nixie	48
+normalising	48	normalizing
+organismic	48
+personalisation	48	personalization
+plagiarising	48	plagiarizing
+ploughshare	48
+populariser	48	popularizer
+rae	48	re
+rubberised	48	rubberized
+spectres	48	specters
+steadicam	48
+synchronises	48	synchronizes
+unpressurised	48	unpressurized
+wold	48
+ASDS	47
+Adair's	47
+Agamemnon's	47
+Alanson	47
+Alexandria's	47
+Alwin	47
+Anglicisation	47	Anglicization
+Apelles	47
+Applebee's	47
+Argolis	47
+Ari's	47
+Asama	47
+Austins	47
+Balbriggan	47
+Bancroft's	47
+Banville	47
+Barnardo's	47
+Bassett's	47
+Bateman's	47
+Beecher's	47
+Belmopan	47
+Belshazzar	47
+Beltane	47
+Benet's	47
+Benoit's	47
+Beresford's	47
+Berman's	47
+Bermudians	47
+Bern's	47
+Bert's	47
+Bing's	47
+Blavatsky's	47
+Bodoni	47
+Borges's	47
+Bosnia's	47
+Boucicault	47
+Bowser's	47
+Br'er	47
+Briana	47
+Brigitta	47
+Burroughs's	47
+Burundian	47
+CNAA	47
+Cabbagetown	47
+Caligula's	47
+Callaghan's	47
+Caltanissetta	47
+Canute's	47
+Caresse	47
+Carissa	47
+Cartwright's	47
+Casanova's	47
+Cavendish's	47
+Chretien	47
+Christensen's	47
+Chung's	47
+Cibber's	47
+Clair's	47
+Cocker's	47
+Cohn's	47
+Comintern's	47
+Cooley's	47
+Copeland's	47
+Corcyra	47
+Currie's	47
+Cuvier's	47
+Cydonia	47
+Cynewulf	47
+Daffy's	47
+Dantes	47
+Delmore	47
+Devlin's	47
+DigiTech	47
+Dijkstra's	47
+Dole's	47
+Dominick's	47
+Doorn	47
+Dow's	47
+Dumont's	47
+Dupre	47
+Durkheim's	47
+Durward	47
+Easthampton	47
+Ehrlich's	47
+Elohist	47
+Elvis's	47
+Emery's	47
+Enewetak	47
+Engadget	47
+Erasure's	47
+Erie's	47
+Eritrea's	47
+Euratom	47
+Eurotunnel	47
+Facebook's	47
+Fassbinder's	47
+Fechner	47
+Finlay's	47
+Fisk's	47
+Foudroyant	47
+Foxhall	47
+Frasier's	47
+Frazer's	47
+Frith's	47
+GMH	47
+Galloway's	47
+Galton's	47
+Garbage's	47
+Gasset	47
+Gaucher	47
+Gawain's	47
+Geber	47
+Ghiberti	47
+Gibsons	47
+Glenora	47
+Golden's	47
+Gondwanaland	47
+Goodwrench	47
+Greensleeves	47
+Grumman's	47
+Gustav's	47
+Hallowe'en	47
+Hammett's	47
+Haslett	47
+Hatcher's	47
+Hatfield's	47
+Hawksley	47
+Hebraic	47
+Hellman's	47
+Hera's	47
+Herrera's	47
+Hester's	47
+Hickman's	47
+Hindenburg's	47
+Hofmannsthal	47
+Holliday's	47
+Homan	47
+HotWired	47
+Hubert's	47
+INRI	47
+Invesco	47
+Iowans	47
+Iselin	47
+Ishmael's	47
+Izhevsk	47
+Jacquie	47
+Janeiro's	47
+Jarlsberg	47
+Jeffry	47
+Jilly	47
+Jonah's	47
+Joneses	47
+Kalgan	47
+Katherina	47
+Katmai	47
+Kelson's	47
+Kissinger's	47
+Kobayashi's	47
+Kops	47
+Kory	47
+Kraft's	47
+Kurt's	47
+Lakefield	47
+Leena	47
+Lem's	47
+Lena's	47
+Lenny's	47
+Lenora	47
+Leopoldville	47
+Lerner's	47
+Lilith's	47
+Lisbeth	47
+Lizzie's	47
+Lothringen	47
+Lott's	47
+Louella	47
+Lucienne	47
+Lyly	47
+MARTA's	47
+MLI	47
+Mai's	47
+Mantinea	47
+Marseille's	47
+Martel's	47
+Martinez's	47
+Martinson	47
+Mascagni's	47
+Maseru	47
+Maslow's	47
+Massinger's	47
+McCallum's	47
+McHugh's	47
+Medusa's	47
+Meek's	47
+Melanesians	47
+Meroe	47	Mere
+Mesabi	47
+Metroliner	47
+Mona's	47
+Monmouth's	47
+Moseley's	47
+Mumm	47
+Munch's	47
+Nana's	47
+Naomi's	47
+Natasha's	47
+Netscape's	47
+Nico's	47
+Niedersachsen	47
+O'Day's	47
+O'Dwyer's	47
+Oakfield	47
+Octavian	47
+Ofelia	47
+Oostende	47
+Osmund	47
+PVCs	47
+Pablo's	47
+Papuans	47
+Parma's	47
+Parsees	47
+Pasargadae	47
+Pavlov's	47
+PayPal's	47
+Payless	47
+Peabody's	47
+Peavy	47
+Perelman's	47
+Pernell	47
+Perot's	47
+Persephone	47
+Perutz	47
+Petco	47
+Petra's	47
+Philharmonic's	47
+Picard's	47
+Pilate's	47
+Pinkerton's	47
+Polemon	47
+Pozzuoli	47
+Prattville	47
+Puppis	47
+Quakertown	47
+Queenslanders	47
+Raj's	47
+Ramona's	47
+Regan's	47
+Reymond	47
+Richelieu's	47
+Rizal's	47
+RoSPA	47
+Roche's	47
+RockHounds	47
+Rodin's	47
+Rouge's	47
+Roxy's	47
+Rubbermaid	47
+Rydberg	47
+Ryswick	47
+Saussure's	47
+Schlesinger's	47
+Scriabin's	47
+Seeland	47
+Seneca's	47
+Serra's	47
+Sfax	47
+Shanta	47
+Sheen's	47
+Sherrie	47
+Shrewsbury's	47
+Sibelius's	47
+Sibley's	47
+Sihanouk's	47
+Smythe's	47
+Sonia's	47
+Sorocaba	47
+Soudan	47
+Soundgarden's	47
+Sousa's	47
+Spillane's	47
+Stacey's	47
+Starhawk	47
+Sternberg's	47
+Styrofoam	47
+Sunny's	47
+Sweelinck	47
+Sylvius	47
+Szechuan	47
+TVGuide	47
+Taine	47
+Talcahuano	47
+Tanya's	47
+Tedd	47
+Thackeray's	47
+Thoth	47
+Tieck	47
+Timoteo	47
+Tippett's	47
+Tishri	47
+Tobago's	47
+Tobler	47
+Tolley	47
+Transcaucasus	47
+Tremain	47
+Trollope's	47
+Tshombe	47
+Tucson's	47
+Tuesday's	47
+Tunisians	47
+Tunkhannock	47
+Tycho's	47
+UTA's	47
+Ucayali	47
+Valencia's	47
+Vaseline	47
+Vegemite	47
+Vermeer's	47
+Verrocchio	47
+Volstead	47
+Waldensian	47
+Warwickshire's	47
+Wednesfield	47
+Westhampton	47
+Wilcox's	47
+Wilhelmina's	47
+Winehouse's	47
+Winthrop's	47
+Witt's	47
+Wolfie	47
+Woodberry	47
+Woolco	47
+Woollcott	47
+Xiao's	47
+Yekaterinoslav	47
+Yorick	47
+Yorkshireman	47
+Yost's	47
+Yuman	47
+Zaandam	47
+Zagreb's	47
+Zedekiah	47
+bailie	47
+baulked	47
+crwth	47
+demilitarisation	47	demilitarization
+demonetised	47	demonetized
+demoralisation	47	demoralization
+fibreboard	47	fiberboard
+finalisation	47	finalization
+gaolers	47
+generalising	47	generalizing
+ha'penny	47
+immobiliser	47	immobilizer
+jeopardising	47	jeopardizing
+marginalise	47	marginalize
+monopolising	47	monopolizing
+ploughmen	47
+ploughshares	47
+pressurise	47	pressurize
+regularise	47	regularize
+rouble	47
+shandy	47
+suburbanisation	47	suburbanization
+theatregoers	47	theatergoers
+Abigail's	46
+Abyssinians	46
+Agnew's	46
+Aitken's	46
+Alistair's	46
+Amherst's	46
+Anastasia's	46
+Anaxagoras	46
+Angelo's	46
+Arley	46
+Arron	46
+Ascham	46
+August's	46
+Averno	46
+Aycliffe	46
+BIOSes	46
+Babur's	46
+Baedeker	46
+Baghdad's	46
+Barnaul	46
+Beale's	46
+Becky's	46
+Beecham's	46
+Beria's	46
+Bessy	46
+Beverly's	46
+Blackadder's	46
+Boito	46
+Brink's	46
+Brittany's	46
+Brodie's	46
+Broxtowe	46
+Bujumbura	46
+Bultmann	46
+Burnet's	46
+BusinessWeek's	46
+Byzantium's	46
+Camembert	46
+Cantrell's	46
+Carducci	46
+Carthage's	46
+Casper's	46
+Chadwick's	46
+Chambers's	46
+Charybdis	46
+Chavez's	46
+Chesterton's	46
+Chimborazo	46
+Christin	46
+Christy's	46
+Churchland	46
+Cirillo	46
+Claver	46
+Clemson's	46
+Cominform	46
+Commerce's	46
+Connery's	46
+Constance's	46
+Coolidge's	46
+Corina	46
+Corsicans	46
+Cranmer's	46
+Cristi	46
+Croft's	46
+Cronin's	46
+Cuomo's	46
+Cynthia's	46
+Damian's	46
+Danielle's	46
+Darlington's	46
+Davy's	46
+Dekker's	46
+Delaney's	46
+Denton's	46
+Dianna	46
+Dinah's	46
+Dollfuss	46
+Donner's	46
+Doolittle's	46
+Dostoevsky's	46
+Dover's	46
+Durkee	46
+Dusty's	46
+Dutchman's	46
+ECX	46
+Ecurie	46
+Edie's	46
+Eire	46
+Eleanora	46
+Ellie's	46
+Emersons	46
+Emmett's	46
+Ericsson's	46
+Ernst's	46
+Esquiline	46
+Essaouira	46
+Eveready	46
+Ezekiel's	46
+Ezra's	46
+Fahey's	46
+Fairchild's	46
+Fang's	46
+Farnham's	46
+Federica	46
+Flaubert's	46
+Fleischer's	46
+Fokine	46
+Forrester's	46
+Fourier's	46
+Fran's	46
+Francesco's	46
+Fremont's	46
+Furnivall	46
+Galax	46
+Gaston's	46
+Gaven	46
+Genet's	46
+Germain's	46
+Gilchrist's	46
+Gillette's	46
+Gingrich's	46
+Giusto	46
+Glamorgan's	46
+Gloriana	46
+Goldoni	46
+Goliath's	46
+Goodwyn	46
+Gordy's	46
+Grantchester	46
+Greenlanders	46
+Grenadian	46
+Grundy's	46
+Hadley's	46
+Hagar's	46
+Haleakala	46
+Hankel	46
+Hanoi's	46
+Hastie	46
+Hawksworth	46
+Hawkwood	46
+Headshrinkers	46
+Herbig	46
+Hicks's	46
+Hilary's	46
+Hillman's	46
+Himyarite	46
+Hofmann's	46
+Hoyle's	46
+Huckaby	46
+Huddersfield's	46
+Humboldt's	46
+Humfrey	46
+ICEL	46
+IPCRESS	46
+ISSI	46
+Ilion	46
+Intergang	46
+Inuvialuit	46
+Ito's	46
+Jael	46
+Janice's	46
+Jared's	46
+Jastrow	46
+Jayme	46
+Jeanne's	46
+Johannesburg's	46
+Johannine	46
+Johnathon	46
+KAMAZ	46
+Kaleb	46
+Kara's	46
+Karachi's	46
+Karaganda	46
+Kasparov's	46
+Kat's	46
+Katey	46
+Kazantzakis	46
+Kessler's	46
+Kieffer	46
+Kilauea	46
+Kinsey's	46
+Kirchner's	46
+Kleenex	46
+Kline's	46
+Knudson	46
+Kristie	46
+Kristofer	46
+Kristopher	46
+Kuybyshev	46
+Kuznets	46
+Kwakiutl	46
+Kwanzaa	46
+Lancelot's	46
+Landon's	46
+Laraine	46
+Lawler's	46
+Leadbelly	46
+Leontyne	46
+Lexington's	46
+Liaoyang	46
+Lindi	46
+Lobachevsky	46
+Louie's	46
+Loyola's	46
+Lyttleton	46
+Lytton's	46
+MacDougall's	46
+MacDraw	46
+Mackellar	46
+Madelyn	46
+Maebashi	46
+Maher's	46
+Manizales	46
+Manny's	46
+Margo's	46
+Marian's	46
+Marienbad	46
+Marists	46
+Maritain	46
+Markova	46
+Marni	46
+Marquesan	46
+Marylanders	46
+Matisse's	46
+Maynard's	46
+Mbps	46
+McCluskey's	46
+McLusky	46
+MegaGames	46
+Mendy	46
+Merovingian	46
+Mervin	46
+Messene	46
+Micki	46
+Mimi's	46
+Moby's	46
+Molina's	46
+Monet's	46
+Mullen's	46
+Munster's	46
+Muslim's	46
+Myanmar's	46
+Nazi's	46
+Ndola	46
+NeSSI	46
+Nickolas	46
+Niobe	46
+Norland	46
+Nottinghamshire's	46
+Nugent's	46
+Numidians	46
+Nuristan	46
+OEM's	46
+Okinawans	46
+Orbitz	46
+Oslo's	46
+Ovaltine	46
+PD's	46
+Palermo's	46
+Palmerston's	46
+Palmira	46
+Penrod	46
+Perrault's	46
+Pershing's	46
+Persia's	46
+Peugeot's	46
+Philae	46
+Pollack's	46
+Praxiteles	46
+Preminger's	46
+Pym's	46
+QN	46
+Queneau	46
+RTUs	46
+Rachmaninov	46
+Radcliff	46
+Rastafarians	46
+Rayner's	46
+Rickert	46
+Riel's	46
+Roanoke's	46
+Rosco	46
+Rossetti's	46
+Rubik	46
+Rybinsk	46
+SBCs	46
+Sade's	46
+Sardinians	46
+Sasha's	46
+Scarborough's	46
+Schaefer's	46
+Selene's	46
+Semipalatinsk	46
+Shaka's	46
+Shannen	46
+Sheehan's	46
+Siegfried's	46
+Sigfrid	46
+Silverman's	46
+Skeat	46
+Skyler	46
+Snicket's	46
+Soloviev	46
+Somoza's	46
+Soubise	46
+Stace	46
+Staunton's	46
+Stefan's	46
+Sudbury's	46
+Suleiman's	46
+Susie's	46
+Swansea's	46
+Sybil's	46
+TUN's	46
+Taegu	46
+Tasmanians	46
+Tassie	46
+Telefonica	46
+Tennant's	46
+Terrell's	46
+Thibaud	46
+Thorn's	46
+Thunder's	46
+Tonga's	46
+Torquay's	46
+Toscanini's	46
+Traminer	46
+Travis's	46
+Trever	46
+Tue	46
+Tunney's	46
+UDD	46
+Ubangi	46
+Ulstermen	46
+Unamuno	46
+Unterwalden	46
+Val's	46
+Vermonters	46
+Villeurbanne	46
+Vlaardingen	46
+Vogel's	46
+Vonage	46
+Waldrop	46
+Wanda's	46
+Waring's	46
+Waupaca	46
+Wesleyan's	46
+Westinghouse's	46
+Willy's	46
+Windstar	46
+Wiseman's	46
+Wolford	46
+Wrigley's	46
+Wrotham	46
+Wyalusing	46
+Wycliffe's	46
+Ximenes	46
+Yorke's	46
+Zelman	46
+annualised	46	annualized
+anodised	46	anodized
+bejewelled	46	bejeweled
+caesium	46	cesium
+callipers	46
+categorisations	46	categorizations
+cortisol	46
+customising	46	customizing
+desensitisation	46	desensitization
+digitise	46	digitize
+eToys	46
+energise	46	energize
+funnelling	46	funneling
+glueing	46
+initialisation	46	initialization
+internalisation	46	internalization
+nerf	46
+organisationally	46	organizationally
+parametrised	46	parametrized
+personalise	46	personalize
+phlebotomy	46
+recoloured	46	recolored
+reconnoitring	46
+regularisation	46	regularization
+scrutineers	46
+sensitised	46	sensitized
+tranquilliser	46	tranquillizer
+twopence	46
+wholemeal	46
+ASCs	45
+Abdul's	45
+Aberconwy	45
+Activision's	45
+Ahwaz	45
+Aiken's	45
+Aksel	45
+Alannah	45
+Albuquerque's	45
+Alekhine's	45
+Algonquins	45
+Alpert's	45
+Alvarez's	45
+Amagasaki	45
+Americanist	45
+Amiga's	45
+Amis's	45
+Anneliese	45
+Antakya	45
+Antonioni's	45
+Aphrodite's	45
+Arielle	45
+Ariz	45
+Arlberg	45
+Ashcroft's	45
+Asquith's	45
+Auerbach's	45
+Avicenna's	45
+BRG	45
+BTUs	45
+Baeyer	45
+Bakst	45
+Balfour's	45
+Bangweulu	45
+Barbie's	45
+Bashan	45
+Basie's	45
+Baudelaire's	45
+Bayer's	45
+Beauregard's	45
+Beezer	45
+Benedetta	45
+Benn's	45
+Berezina	45
+Bertrand's	45
+Billie's	45
+Blackhearts	45
+Blatz	45
+Blofeld's	45
+Blum's	45
+Bogomil	45
+Bonner's	45
+Boyce's	45
+Boyer's	45
+Bradleys	45
+Breton's	45
+Brice's	45
+Brody's	45
+Brummell	45
+Brunei's	45
+Brunner's	45
+Buckner's	45
+Bud's	45
+Budd's	45
+Buddhism's	45
+Burbank's	45
+Busby's	45
+Butterfield's	45
+CUSO	45
+Cade's	45
+Caernarvonshire	45
+Cagney's	45
+Caitlin's	45
+Camber's	45
+Caruso's	45
+Caruthers	45
+Cayley's	45
+Celestina	45
+Chagres	45
+Chalk's	45
+Chaney's	45
+Chappaquiddick	45
+Charo	45
+Chatterley	45
+Cheboksary	45
+Chersonese	45
+Chicagoan	45
+Chiclayo	45
+Chindit	45
+Chkalov	45
+Clarabelle	45
+Clarence's	45
+CompuServe's	45
+Computerworld	45
+Confucians	45
+Connelly's	45
+Corcovado	45
+Corelli's	45
+Corrigan's	45
+Corrina	45
+Cosimo's	45
+Cowan's	45
+Creighton's	45
+Creutzfeldt	45
+Crispi	45
+Cullis	45
+Culver's	45
+Cybertronians	45
+D'Annunzio's	45
+Darrell's	45
+DeWitt's	45
+Debbi	45
+Delphian	45
+Dement	45
+Denise's	45
+Dhaulagiri	45
+Dido's	45
+Dimitry	45
+Dodoma	45
+Dolly's	45
+Donne's	45
+Dooley's	45
+Dorset's	45
+Dragonair	45
+Dreamweaver	45
+Dubuffet	45
+Durrell's	45
+Dweezil	45
+Dzungaria	45
+EEO	45
+ELDO	45
+Ecbatana	45
+Eco's	45
+Edam	45
+Edmundsbury	45
+Ehrenburg	45
+Eileen's	45
+Elul	45
+Emanuel's	45
+Enfield's	45
+Engel's	45
+Eraserhead	45
+Erhard's	45
+Erskine's	45
+Ethel's	45
+Etty	45
+Eurochart	45
+Expedia	45
+FUBAR	45
+Faber's	45
+Faustian	45
+Fernando's	45
+Feuchtwanger	45
+Finkelstein's	45
+Firelands	45
+Fitzroy's	45
+Florian's	45
+Florrie	45
+Francoise	45
+Franz's	45
+Fredrickson	45
+Fukien	45
+Gail	45
+Galway's	45
+Geigy	45
+Getty's	45
+Gibby	45
+Gil's	45
+Gillray	45
+Giordano's	45
+Gleiwitz	45
+Golding's	45
+Granger's	45
+Graves's	45
+Greer's	45
+Gregor's	45
+Grimsby's	45
+Gruber's	45
+Grunewald	45
+Guatemalans	45
+Guofeng	45
+Gupta's	45
+Guyer	45
+HDTVs	45
+Haggai	45
+Haifa's	45
+Hamiltonians	45
+Hamm's	45
+Hammondsport	45
+Haskell's	45
+Hawking's	45
+Hayley's	45
+Hazel's	45
+Headbanger's	45
+Heckman	45
+Hekla	45
+Heloise	45
+Helsinki's	45
+Herbalife	45
+Heriot's	45
+Hersch	45
+Herschel's	45
+Herzegovina's	45
+Heydrich's	45
+Hofstadter's	45
+Huber's	45
+Huey's	45
+IKEA	45
+ISA's	45
+Inge's	45
+Inhambane	45
+Inness	45
+Insecticons	45
+Ivar's	45
+Ivie	45
+JTV	45
+Jacobi's	45
+Jaen	45	Jen
+Jamal's	45
+Jarman's	45
+Jarret	45
+Jasper's	45
+Jenna's	45
+Jeremiah's	45
+Jerrod	45
+Jetson	45
+Jiggs	45
+Joachim's	45
+Josiah's	45
+Joye	45
+Kearny's	45
+Kenneth's	45
+Kentuckian	45
+Kenyon's	45
+Kewaunee	45
+KitKat	45
+Klan's	45
+Knutsen	45
+Komsomolsk	45
+Kruger's	45
+Kuwaitis	45
+LPNs	45
+LaForge	45
+Ladywell	45
+Lana's	45
+Laputa	45
+Laurier's	45
+Leanna	45
+LeeAnn	45
+Lehmann's	45
+Leibnitz	45
+Leicestershire's	45
+Lessing's	45
+Lhotse	45
+Lincolnton	45
+LoJack	45
+Lombroso	45
+Lorca's	45
+Lotti	45
+Louden	45
+Lovell's	45
+Lubbock's	45
+Lurline	45
+LyX	45
+Lydgate	45
+Lyra's	45
+Macintoshes	45
+Madden's	45
+Maddox's	45
+Mahdi's	45
+Malamud	45
+Maldivians	45
+Marcus's	45
+Marko's	45
+Marleen	45
+Marlo's	45
+Martaban	45
+Marva	45
+Mather's	45
+Maude's	45
+Mazatlan	45
+McElroy's	45
+Meagan	45
+Medici's	45
+Medina's	45
+Melisande	45
+Mercurys	45
+Miltiades	45
+Minard	45
+Mirrlees	45
+Monacan	45
+Montale	45
+Monty's	45
+Mopar	45
+Moreau's	45
+Morrow's	45
+Mott's	45
+Mungo's	45
+Murdock's	45
+Nair's	45
+Namaqualand	45
+Nannie	45
+Nauru's	45
+Naylor's	45
+Nessler	45
+Neubrandenburg	45
+Nichols's	45
+Nile's	45
+Nobel's	45
+Nukualofa	45
+Nyasa	45
+Nydia	45
+O'Callaghan's	45
+O'Farrell's	45
+O'Laughlin	45
+O'Sullivans	45
+Oakley's	45
+Ogden's	45
+Ohioans	45
+Olav's	45
+Omega's	45
+Orczy	45
+Ortiz's	45
+PEDs	45
+Palauan	45
+Pallas's	45
+Patmore	45
+Peake's	45
+Peale's	45
+Pearman	45
+Peary's	45
+Penelope's	45
+Pennie	45
+Phillipa	45
+Philo's	45
+Piranesi	45
+Podolsk	45
+PolyGram's	45
+Pomorze	45
+Poulenc's	45
+Quincy's	45
+Quinnell	45
+Quinns	45
+Quixtar	45
+Rangamati	45
+Rei's	45
+Reichmann	45
+Remington's	45
+Renaults	45
+Reuben's	45
+Revere's	45
+Rheinhessen	45
+Robbia	45
+Robeson's	45
+Rockettes	45
+Roget	45
+Rosario's	45
+Rosetown	45
+Rostand	45
+Rothko's	45
+Rowley's	45
+Rumpelstiltskin	45
+Rwandans	45
+Sadie's	45
+Salomon's	45
+Salvadorian	45
+Sancho's	45
+Sanderson's	45
+Sandra's	45
+Santo's	45
+Sbarro	45
+Schmitt's	45
+Scot's	45
+Selznick's	45
+Semtex	45
+Sharron	45
+Shawna	45
+Shearson	45
+Sheene	45
+Shelia	45
+Sib	45
+Sicily's	45
+Signorelli	45
+Sikkimese	45
+Silkwood	45
+Sisco	45
+Sloane's	45
+Slocum's	45
+Songhua	45
+Sophy	45
+Spier's	45
+Stallone's	45
+Sterne's	45
+Stieglitz's	45
+Stilwell's	45
+Stockwood	45
+Stuttgart's	45
+Stygian	45
+Sudetes	45
+Suede's	45
+Sussex's	45
+Swedenborg's	45
+Symmetrix	45
+TBD	45
+Tacoma's	45
+Technorati	45
+Tennesseans	45
+Tereshkova	45
+Terpsichore	45
+Terra's	45
+Thibaut	45
+Thornburg	45
+Tilly's	45
+Tobol	45
+Toltecs	45
+Tomlinson's	45
+Toro's	45
+Totteridge	45
+Trebbia	45
+Trinidadians	45
+Trobriand	45
+Trudi	45
+Trumbull's	45
+Turkmenistan's	45
+Unabomber	45
+Upton's	45
+Uranus's	45
+Valdemar's	45
+Vermonter	45
+Veronique	45
+Vivian's	45
+Vonda	45
+WLP	45
+Wappinger	45
+Weldon's	45
+Wesleyans	45
+Wharncliffe	45
+Whippany	45
+Whitfield's	45
+Wiktionary	45
+Wiley's	45
+Winchendon	45
+Wundagore	45
+Wycherley	45
+Yahoo's	45
+Yeats's	45
+Yin's	45
+Youngstown's	45
+Zeus's	45
+Zuzana	45
+accoutrement	45	accouterment
+actualisation	45	actualization
+aestivation	45	estivation
+aime	45
+bedevilled	45	bedeviled
+behaviourist	45	behaviorist
+birdseye	45
+brutalised	45	brutalized
+colourised	45
+damps	45
+dehumanising	45	dehumanizing
+demoralise	45	demoralize
+eisteddfodau	45
+empathise	45	empathize
+endoplasmic	45
+faery	45
+familiarised	45	familiarized
+fido	45
+gonorrhoea	45	gonorrhea
+immobilisation	45	immobilization
+initialled	45	initialed
+labourer's	45	laborer's
+libelled	45	libeled
+magnetisation	45	magnetization
+materialising	45	materializing
+melatonin	45
+memorisation	45	memorization
+moderniser	45	modernizer
+ochres	45
+oxidises	45	oxidizes
+relabelled	45	relabeled
+sanitised	45	sanitized
+shovelling	45	shoveling
+signalised	45	signalized
+snowbelt	45
+subsidises	45	subsidizes
+taverna	45
+unpasteurised	45	unpasteurized
+vacua	45
+woodie	45
+zed	45
+Adenauer's	44
+Adrianna	44
+Aegyptus	44
+Agnes's	44
+Aldan	44
+Aldon	44
+Alec's	44
+Alena	44
+Alicia's	44
+Alissa	44
+Allhallows	44
+Almeda	44
+Amerind	44
+Andorra's	44
+Angelica's	44
+Angelino	44
+Anouilh	44
+Antone	44
+Antonella	44
+Anya's	44
+Araby	44
+Argyll's	44
+Arlette	44
+Armco	44
+Armonk	44
+Artus	44
+Assad's	44
+Asyut	44
+Atbara	44
+Attlee's	44
+Augusta's	44
+Avogadro's	44
+Aziz's	44
+BKS	44
+Babbage's	44
+Balakirev's	44
+Balkhash	44
+Barnet's	44
+Barnsley's	44
+Barretts	44
+Barrington's	44
+Battier	44
+Beeton	44
+Behan's	44
+Benfleet	44
+Benjie	44
+Benz's	44
+Bergland	44
+Bergson's	44
+Berlichingen	44
+Berlinguer	44
+Bertolucci's	44
+Bloomfield's	44
+Blyth's	44
+Bokhara	44
+Boswells	44
+Botha's	44
+Botswana's	44
+Brahma's	44
+Bray's	44
+Breconshire	44
+Brenden	44
+Bret's	44
+Brinkley's	44
+Britishness	44
+Bronson's	44
+Brucie	44
+Brynn	44
+Buchner	44
+Budapest's	44
+Buitenzorg	44
+Bundy's	44
+Caddoan	44
+Camille's	44
+Capernaum	44
+Carew's	44
+Carmel's	44
+Caro's	44
+Cartier's	44
+Cary's	44
+Castillo's	44
+Cathryn	44
+Celanese	44
+Chadic	44
+Chandra's	44
+ChapStick	44
+Chayefsky	44
+Christenson	44
+Christianson	44
+Circassia	44
+Clairol	44
+Clifton's	44
+Cockburn's	44
+Colby's	44
+Cologne's	44
+Columbians	44
+Comoro	44
+Conley's	44
+Conn's	44
+Constantinople's	44
+Corby's	44
+Creon	44
+Crewe's	44
+Cristina's	44
+Croucher	44
+Czechoslovaks	44
+D'Arcy's	44
+DETR	44
+Dacey	44
+Danila	44
+Dearing	44
+Dickey's	44
+Dora's	44
+Dou's	44
+Duane's	44
+Dubliner	44
+Dunbarton	44
+Duracell	44
+Durant's	44
+EADA	44
+Earhart's	44
+Earp's	44
+Econoline	44
+Eddi	44
+Edythe	44
+Egbert's	44
+Elea	44
+Elgin's	44
+Elmyra	44
+Ely's	44
+Elyot	44
+Elysia	44
+Emmanuel's	44
+Emory's	44
+Englishman's	44
+Erbil	44
+Eriksson's	44
+Europol	44
+Evenki	44
+Eydie	44
+Faisal's	44
+Farnsworth's	44
+Fatah's	44
+Faye's	44
+Fitzpatrick's	44
+Floria	44
+Forbes's	44
+Fosse's	44
+Fragonard	44
+Gabon's	44
+Gael's	44
+Gananoque	44
+Gasconade	44
+Gayle's	44
+Gaynor's	44
+Geary's	44
+Gehenna	44
+Georgine	44
+Germiston	44
+Gerome	44
+Gibb's	44
+Gibbs's	44
+Gierek	44
+Gino's	44
+Gissing	44
+Glenfinnan	44
+Globalstar	44
+Goldie's	44
+Gomez's	44
+Gorham's	44
+Greek's	44
+Grimms	44
+Gubbins	44
+Guido's	44
+Guineans	44
+Gus's	44
+Hambletonian	44
+Hammerschmidt	44
+Hanover's	44
+Harbert	44
+Hartlepool's	44
+Hawkstone	44
+Hawley's	44
+Hedwig's	44
+Henrys	44
+Hercegovina	44
+Herzl's	44
+Hewitt's	44
+Hidalgo's	44
+Hieronymous	44
+Hindemith's	44
+Holbein's	44
+Holman's	44
+Hondas	44
+Hopkins's	44
+Houghton's	44
+Howie's	44
+Howl's	44
+Hussain's	44
+Hyman's	44
+Hyundai's	44
+IOUs	44
+Iestyn	44
+Intl	44
+Investcorp	44
+Isabelle's	44
+Jacki	44
+Jakarta's	44
+Jassy	44
+Jehoshaphat	44
+Jekyll's	44
+Jenkins's	44
+Jespersen	44
+Josephine's	44
+KDE's	44
+Kaitlyn	44
+Kananga	44
+Kano's	44
+Kansas's	44
+Karin's	44
+Karlsbad	44
+Kassandra	44
+Kayes	44
+Kearney's	44
+Keen's	44
+Keene's	44
+Kempis	44
+Kenney's	44
+Kenton's	44
+Khwarizmi	44
+Kitwe	44
+Klansman	44
+Knapp's	44
+Knuth's	44
+Koenig's	44
+Koestler's	44
+Kolkata's	44
+Kornberg	44
+Krugersdorp	44
+Kurtz's	44
+Kusch	44
+Kyoto's	44
+LaWanda	44
+Labrador's	44
+Lacey's	44
+Ladenburg	44
+Laker's	44
+Lancefield	44
+Landis's	44
+Langer's	44
+Lansing's	44
+Largo's	44
+Laurelton	44
+Laval's	44
+Leah's	44
+Leela's	44
+Lefebvre's	44
+Levinson's	44
+Libau	44
+Lidice	44
+Lillington	44
+Lillis	44
+Lind's	44
+Linnea	44
+Lomax's	44
+Lombard's	44
+Luann	44
+Luca's	44
+Luciano's	44
+Lugosi's	44
+Luis's	44
+Lula's	44
+Lully's	44
+Lurleen	44
+Luton's	44
+Lyman's	44
+Lynne's	44
+Lynnette	44
+MCTs	44
+MIRVed	44
+Mabel's	44
+Macquarie's	44
+Mae's	44
+Makalu	44
+Malaya's	44
+Manet's	44
+Marians	44
+Markoff	44
+Marlee	44
+Mars's	44
+Massine	44
+Maud's	44
+Mauriac	44
+McLain's	44
+Melungeon	44
+Memling	44
+Memorex	44
+Menomonie	44
+Mervyns	44
+Metternich's	44
+Minnesotan	44
+Mississippians	44
+Moltke's	44
+Monkee	44
+Montoursville	44
+Montoya's	44
+Montrose's	44
+Moulmein	44
+Muawiya	44
+Mudd's	44
+Mullis	44
+Murrow's	44
+Muzorewa	44
+NORAD's	44
+Nadia's	44
+Nansen's	44
+Nebraskan	44
+Nell's	44
+Nestor's	44
+Nibelung	44
+Nicko	44
+Noriega's	44
+Numantia	44
+NutraSweet	44
+O'Byrnes	44
+O'Donovan's	44
+Odo's	44
+Oklahomans	44
+Olen	44
+Olmsted's	44
+Onex	44
+Oresund	44
+Osaka's	44
+PARC's	44
+POB	44
+Pace's	44
+Pacini	44
+Packards	44
+Pasolini's	44
+Paulie's	44
+Pavlodar	44
+Payton's	44
+Pepito	44
+Pepperell	44
+Pepsi's	44
+Perez's	44
+Perrin's	44
+Phillie	44
+Phocaea	44
+Pickering's	44
+Pilch	44
+Pilsudski	44
+Pinero	44
+Pipkin	44
+Pittsboro	44
+Pooh's	44
+Popeye's	44
+Poseidon's	44
+Prep's	44
+Pribilof	44
+Priscilla's	44
+Providence's	44
+Ptolemaic	44
+Questar	44
+RPCs	44
+Ramakrishna's	44
+Rathenau	44
+Raynaud's	44
+Reichenberg	44
+Reidar	44
+Rickey's	44
+Riemann's	44
+Rimbaud's	44
+Robinette	44
+Rolleiflex	44
+Romano's	44
+Rone	44
+Ronni	44
+Rosalinda	44
+SMSA	44
+Saab's	44
+Sabbaths	44
+Sadr's	44
+Sammie	44
+Samoyed	44
+Sassoon's	44
+Scandinavia's	44
+Schroeder's	44
+Scotians	44
+Selby's	44
+Selma's	44
+Senegambia	44
+Shaftesbury's	44
+Shepstone	44
+Sheremetyevo	44
+Sherilyn	44
+Siberians	44
+Sigurd's	44
+Sithole	44
+Skandia	44
+Slyke	44
+Snoop's	44
+Soliman	44
+Soutine	44
+Spacewar	44
+Spalding's	44
+Spengler's	44
+Speyside	44
+Staffa	44
+Staley's	44
+Stratotankers	44
+Superbowl	44
+Swatow	44
+Synopsys	44
+Taipei's	44
+Tamar's	44
+Tamika	44
+Tatum's	44
+Tedi	44
+Templar's	44
+Teniers	44
+Teresa's	44
+Thom's	44
+Tierney's	44
+Tiffani	44
+Tinkler	44
+Titanic's	44
+Tobyhanna	44
+Torre's	44
+Tourcoing	44
+Transdanubia	44
+Transylvania's	44
+Trappists	44
+Trek's	44
+Trinitron	44
+Trude	44
+Trudie	44
+Tryon's	44
+Tull's	44
+Turanian	44
+Turnbull's	44
+Uniroyal	44
+Urquhart's	44
+Uzbekistani	44
+Valene	44
+Vanuatu's	44
+Vasilievich	44
+Vicks	44
+Vnukovo	44
+Waters's	44
+Wattenscheid	44
+Wertham	44
+Westwood's	44
+Westworld	44
+Wheatley's	44
+Whelan's	44
+Whipple's	44
+Willoughby's	44
+Wilsonian	44
+Wilton's	44
+Windermere's	44
+Wingate's	44
+Witherspoon's	44
+Woolner	44
+Woolrich	44
+Xenix	44
+Yinchuan	44
+Yokuts	44
+Yuki's	44
+Yukie	44
+Zane's	44
+Zapata's	44
+Zarqawi's	44
+Zhukov's	44
+Zibo	44
+Zimmerman's	44
+Zoroaster's	44
+Zworykin	44
+adda	44
+anaemic	44	anemic
+annexion	44
+antagonising	44	antagonizing
+archaeopteryx	44
+babka	44
+behaviourally	44	behaviorally
+biota	44
+bowdlerised	44	bowdlerized
+civilise	44	civilize
+collectivised	44	collectivized
+decentralise	44	decentralize
+democratise	44	democratize
+dimorphic	44
+disfavoured	44	disfavored
+evangelised	44	evangelized
+frisbees	44
+gormless	44
+greyed	44
+hoover	44
+humanised	44	humanized
+iPod's	44
+idolises	44	idolizes
+immunised	44	immunized
+internalise	44	internalize
+internationalised	44	internationalized
+itemised	44	itemized
+legitimisation	44	legitimization
+milliard	44
+misjudgement	44
+modesta	44
+naff	44
+palatalised	44	palatalized
+penalising	44	penalizing
+polarise	44	polarize
+recolonised	44	recolonized
+routeing	44
+savoured	44	savored
+savouring	44	savoring
+sheetrock	44
+shovelled	44	shoveled
+suki	44
+swivelled	44	swiveled
+underutilised	44	underutilized
+utopians	44
+vaporising	44	vaporizing
+vite	44
+wonky	44
+AB's	43
+AHQ	43
+Ada's	43
+Alberti's	43
+Albright's	43
+Anabelle	43
+Angelle	43
+Animatrix	43
+Annaba	43
+Appleton's	43
+Arawakan	43
+Archibald's	43
+Aretino	43
+Australian's	43
+BITNET	43
+Bangalore's	43
+Bannerman's	43
+Barbarossa's	43
+Belitung	43
+Belorussia	43
+Bergmann's	43
+Bernardo's	43
+Bilbo's	43
+Blackbeard's	43
+Bliss's	43
+Boleyn's	43
+Botticelli's	43
+Boyles	43
+Breuer's	43
+Brunelleschi's	43
+Buchanans	43
+Buren's	43
+COSPAR	43
+Cabral's	43
+Cahill's	43
+Carnot's	43
+Caz	43
+Centrex	43
+Chatham's	43
+Clumber	43
+Coblenz	43
+Cong's	43
+Conrail's	43
+Conroy's	43
+Cora's	43
+Cotopaxi	43
+Crispin's	43
+Curran's	43
+Cyberforce	43
+Dacron	43
+Daimler's	43
+Dannie	43
+Darin's	43
+Darius's	43
+Darryl's	43
+Deane's	43
+Decapolis	43
+Diaz's	43
+Dickensian	43
+Diddley's	43
+Dillinger's	43
+Dino's	43
+Donahue's	43
+Donnelly's	43
+Drexel's	43
+Dulcinea	43
+Dunsany's	43
+ECU's	43
+Ebersole	43
+Ellsworth's	43
+Elvira's	43
+Erikson's	43
+Esau's	43
+Euroclear	43
+Europa's	43
+Eustace's	43
+Exofleet	43
+Fabians	43
+Fairless	43
+Feininger	43
+Ferrara's	43
+Ferrell's	43
+Fiasco's	43
+Filmation's	43
+Finnegan's	43
+Finney's	43
+Flagler's	43
+Fodor's	43
+Frigidaire	43
+Fritz's	43
+Fujiyama	43
+Galatian	43
+Gannon's	43
+Gaza's	43
+Geiger's	43
+Gerber's	43
+Gerry's	43
+Gielgud's	43
+Glinka's	43
+Godesberg	43
+Greenaway's	43
+Gunther's	43
+Haldane's	43
+Haller's	43
+Hauptmann's	43
+Heathkit	43
+Heinrich's	43
+Helldiver	43
+Helvetian	43
+Hermia	43
+Heston's	43
+Hezekiah's	43
+Hick's	43
+Hinton's	43
+Hollanders	43
+Hooterville	43
+Horlicks	43
+Hymettus	43
+Jamel	43
+Janek	43
+Jansen's	43
+Jarmusch's	43
+Jocelyne	43
+Jovanovich	43
+Judie	43
+Jughead's	43
+Karrinyup	43
+Kashmir's	43
+Kean's	43
+Kerkrade	43
+Keynesians	43
+Kiewit	43
+Kimbell	43
+Kimmy	43
+Kingsgate	43
+Koopmans	43
+Kranj	43
+Kremlin's	43
+Krueger's	43
+Kuomintang's	43
+Kyrgyzstan's	43
+Ladd's	43
+Lamont's	43
+Langdon's	43
+Laughlin's	43
+Lauretta	43
+Leiber's	43
+Leoncavallo	43
+Lila's	43
+Linnaeus's	43
+Liston's	43
+Livia's	43
+Lockhart's	43
+Lovejoy's	43
+Ludlow's	43
+Lynette's	43
+Macpherson's	43
+Madagascan	43
+Magdalene's	43
+Maharishi's	43
+Manley's	43
+Marguerite's	43
+Marjorie's	43
+Maryann	43
+Masonite	43
+Mauritania's	43
+Mauritians	43
+Merano	43
+Mercouri	43
+Merriam's	43
+Michener's	43
+Mikey's	43
+Missourian	43
+Monte's	43
+Mora's	43
+Moro's	43
+Mountbatten's	43
+Munson's	43
+Muriel's	43
+Nakamura's	43
+Narda	43
+Nassau's	43
+Natalia's	43
+Nathaniel's	43
+Nicola's	43
+Nicolle	43
+Ningpo	43
+Nirenberg	43
+Novokuznetsk	43
+O'Dell's	43
+O'Doherty's	43
+O'Donnel	43
+O'Kelly's	43
+OCA's	43
+Oakhill	43
+Oberammergau	43
+Oldsmobile's	43
+Olufsen	43
+Olympia's	43
+Omnitrix	43
+Oregonians	43
+Ortega's	43
+Ottawas	43
+Pamela's	43
+Parrish's	43
+Paso's	43
+Patsy's	43
+Pauling's	43
+Paxon	43
+Pele's	43
+Pendleton's	43
+Penney's	43
+Pepperrell	43
+Pergolesi	43
+Pfizer's	43
+Pickford's	43
+Pickman	43
+Pindar's	43
+Pirandello's	43
+Playtex	43
+Powhatan's	43
+Pufnstuf	43
+Pulitzer's	43
+Qa'ida	43
+Quesnay	43
+Rafferty's	43
+Ragland	43
+Rainey's	43
+Ramon's	43
+Redford's	43
+Remscheid	43
+Richards's	43
+Rijswijk	43
+Robespierre's	43
+Rolfe's	43
+Roseboro	43
+Rusty's	43
+Samsung's	43
+Sanger's	43
+Sarawak's	43
+Saxony's	43
+Scarlet's	43
+Schelling's	43
+Schrader's	43
+Segal's	43
+Sergei's	43
+Shamrock's	43
+Shetlands	43
+Shoshoni	43
+Shredder's	43
+Simbirsk	43
+Simplot	43
+Skyros	43
+Slesinger	43
+Spindler	43
+Staci	43
+Stanislavsky	43
+Suffolk's	43
+Sybaris	43
+Tad's	43
+Tahitians	43
+Talmudists	43
+Tepic	43
+Thurman's	43
+Titus's	43
+Toyotas	43
+Transcarpathia	43
+Triwizard	43
+Tsaritsyn	43
+Tulane's	43
+Turkism	43
+Tutankhamen	43
+Twiztid	43
+UNA's	43
+Umbriel	43
+Vassili	43
+Velsen	43
+Vinton's	43
+Volta's	43
+Wackenhut	43
+Walden's	43
+Walgreen	43
+Washingtonians	43
+Watusi	43
+Weaverville	43
+Weiss's	43
+Wilbur's	43
+Winfried	43
+Wolfram's	43
+Worthington's	43
+Wyeth's	43
+Xena's	43
+Xiaoping's	43
+Zwingli's	43
+aestivate	43	estivate
+archy	43
+aubergines	43
+authorisations	43	authorizations
+chequer	43
+chiselling	43	chiseling
+compartmentalised	43	compartmentalized
+contextualised	43	contextualized
+diarrhoeal	43	diarrheal
+duellist	43
+economising	43	economizing
+ectopic	43
+energising	43	energizing
+flavourful	43	flavorful
+flo	43
+greylag	43
+hyaena	43	hyena
+inflexions	43
+materialisation	43	materialization
+mobilises	43	mobilizes
+multicolour	43	multicolor
+mythologised	43	mythologized
+naturalise	43	naturalize
+paediatricians	43	pediatricians
+paralyses	43	paralyzes
+pasteurisation	43	pasteurization
+polysaccharides	43
+popsicles	43
+pummelled	43	pummeled
+recolonisation	43	recolonization
+sceptically	43
+synthesises	43	synthesizes
+tessellate	43
+visualisations	43	visualizations
+Abbas's	42
+Ackerman's	42
+Adamson's	42
+Adolf's	42
+Alarcon	42
+Alcott's	42
+Alexandrians	42
+Alighieri's	42
+Amoretti	42
+Andrews's	42
+Anticosti	42
+Araxes	42
+Argall	42
+Arkwright's	42
+Arlington's	42
+Aston's	42
+Ava's	42
+Avalon's	42
+Azania	42
+Bagehot	42
+Bahamians	42
+Bax's	42
+Belcher's	42
+Belmont's	42
+Belshazzar's	42
+Berenices	42
+Beringer	42
+Bernadotte's	42
+Bernhard's	42
+Bertha's	42
+Bigelow's	42
+Blakey's	42
+Bluebeard's	42
+Bottrop	42
+Brahmanism	42
+Brasov	42
+Brattain	42
+Brin's	42
+Byelorussia	42
+Byronic	42
+COCOM	42
+Callas's	42
+Cannings	42
+Castalia	42
+Celia's	42
+Cheryl's	42
+Chesterfield's	42
+Chisholm's	42
+Christmases	42
+Chryslers	42
+Cornelia's	42
+Cornwallis's	42
+Coronado's	42
+Courbet's	42	Corbet's
+Cray's	42
+Croydon's	42
+Curzon's	42
+Darell	42
+Decker's	42
+Desdemona's	42
+Diderot's	42
+Dillons	42
+Dominica's	42
+Donatist	42
+Driscoll's	42
+Drury's	42
+Dunlop's	42
+Dutch's	42
+Dwain	42
+Ecuadorean	42
+Eichmann's	42
+Elsa's	42
+Erasmus's	42
+Erevan	42
+Escher's	42
+Escobar's	42
+Eyre's	42
+FNMA	42
+FSLIC	42
+FedEx's	42
+Feisal	42
+Felicia's	42
+Ferber's	42
+Ferrer's	42
+Firbank	42
+Flannigan	42
+Fontana's	42
+Foodtown	42
+Frisch's	42
+Froehlich	42
+Gabe's	42
+Gagarin's	42
+Gamez	42
+Garth's	42
+Gaylor	42
+Gemma's	42
+Ghislaine	42
+Gibeon	42
+Glenfiddich	42
+Glenlivet	42
+Glenmont	42
+Glenrowan	42
+Gloucestershire's	42
+Gomberg	42
+Goodbody	42
+Graf's	42
+Greenfield's	42
+Grenville's	42
+Gunilla	42
+Gunter's	42
+Hakim's	42
+Hamitic	42
+Hawkeye's	42
+Hawkins's	42
+Haywood's	42
+Hazlitt's	42
+Heartfield	42
+Hefner's	42
+Heidi's	42
+Heilbron	42
+Heiser	42
+Hellzapoppin	42
+Henslowe's	42
+Henze's	42
+Hephzibah	42
+Hereford's	42
+Hernandez's	42
+Hickey's	42
+Hickock	42
+Hobbes's	42
+Holinshed's	42
+Honolulu's	42
+Horlick	42
+Hoxha's	42
+Hoyt's	42
+Huntingdon's	42
+Hurst's	42
+Icelander	42
+Ikeja	42
+Inoue's	42
+Iowan	42
+Isidore's	42
+Iverson's	42
+Iznik	42
+Jaimie	42
+Jaycee	42
+Jeepster	42
+Jonnie	42
+Jordache	42
+Jorge's	42
+Josie's	42
+Juliana's	42
+Katharine's	42
+Katzenjammer	42
+Kawasaki's	42
+Keillor's	42
+Kerrie	42
+Kesselring's	42
+Killian's	42
+Kirkland's	42
+Kirsten's	42
+Kleist's	42
+Kollwitz	42
+Korzybski	42
+Krissy	42
+Krupp's	42
+Kublai's	42
+Kununurra	42
+LBJ's	42
+LaDonna	42
+Lacy's	42
+Laing's	42
+Langeland	42
+Larsson's	42
+Le's	42
+Leola	42
+Leoncavallo's	42
+Lettie	42
+Liechtenstein's	42
+Linn's	42
+Listerine	42
+Lockwood's	42
+Lockyer's	42
+Louisa's	42
+Lowey	42
+Lucan's	42
+Lucian's	42
+Luddite	42
+Lumpur's	42
+Lund's	42
+Lyly's	42
+MacMahon's	42
+Mackinder	42
+Madge's	42
+Maeterlinck's	42
+Maia's	42
+Maitland's	42
+Mandel's	42
+Manfred's	42
+Maudie	42
+Maureen's	42
+Maurine	42
+Maybelline	42
+McEnroe's	42
+McKeon's	42
+Medawar	42
+Menander's	42
+Mille's	42
+Millie's	42
+Miriam's	42
+Mojo's	42
+Mommsen's	42
+Monsanto's	42
+Montague's	42
+Moriarty's	42
+Mort's	42
+Mozilla's	42
+Mueller's	42
+Muhammadans	42
+Mulliken	42
+Nathanial	42
+Newsline	42
+NightRider	42
+Nordics	42
+Northampton's	42
+Olivers	42
+Oliviero	42
+Osman's	42
+Ossetic	42
+PEPs	42
+Pacino's	42
+Palestine's	42
+Pandarus	42
+Pasteur's	42
+Paynes	42
+Peipus	42
+Penrose's	42
+Pepin's	42
+Percival's	42
+Peterborough's	42
+Peyer	42
+Pierson's	42
+Pilcomayo	42
+Pinocchio's	42
+Piquet's	42
+Ponting's	42
+Poyang	42
+Pringle's	42
+Pritchard's	42
+Punakha	42
+Quiznos	42
+RNases	42
+Ralston's	42
+Rattigan's	42
+Reedville	42
+Reiner's	42
+Reynold's	42
+Rheine	42
+Rhys's	42
+Roderigo	42
+Roseberry	42
+Rouault	42
+Ruiz's	42
+Rumanian	42
+SFBC	42
+Saarinen's	42
+Sacco's	42
+Sagan's	42
+Saltley	42
+Salvatore's	42
+Saransk	42
+Saud's	42
+Savoy's	42
+Schuyler's	42
+Sealab	42
+Serge's	42
+Seton's	42
+Seuss's	42
+Shelly's	42
+Shevardnadze's	42
+Skywalker's	42
+Slipknot's	42
+Souter's	42
+Spindleshanks	42
+Sprint's	42
+Squanto	42
+Stanleyville	42
+Stapleton's	42
+Starlog	42
+Stefano's	42
+Steiners	42
+Strachan's	42
+Stroud's	42
+Strummer's	42
+Sturt's	42
+Supertones	42
+Suzanne's	42
+Swarthout	42
+Swinburne's	42
+Tait's	42
+Tamburlaine	42
+Tammy's	42
+Templeton's	42
+Tenneco	42
+Tereus	42
+Terri's	42
+Thaxter	42
+Tombaugh	42
+Torah's	42
+Tracee	42
+Trimble's	42
+Tristan's	42
+Trumpeldor	42
+Tuck's	42
+Tucuman	42
+Ulpian	42
+Ulrichs	42
+Ultrix	42
+VDT	42
+Ventura's	42
+Verizon's	42
+Viviana	42
+Volkswagens	42
+Volt's	42
+Vuillard	42
+Walcott's	42
+Walford's	42
+Wallenstein's	42
+Wehr	42
+Weinstein's	42
+Westfield's	42
+Wilmington's	42
+Winchell's	42
+Wolfgang's	42
+Wurttemberg	42
+Yahweh's	42
+Yates's	42
+Ybarra	42
+Ziegler's	42
+Zuma's	42
+amie	42
+baulks	42
+centrefold	42	centerfold
+centrepieces	42	centerpieces
+channelised	42	channelized
+chequebook	42
+chequers	42
+coloniser	42	colonizer
+conceptualise	42	conceptualize
+criminalises	42	criminalizes
+dioptres	42	diopters
+dishonouring	42	dishonoring
+disorganised	42	disorganized
+draughty	42
+epitomising	42	epitomizing
+exorcises	42
+fara	42
+federalisation	42	federalization
+homogenised	42	homogenized
+hybridising	42	hybridizing
+hypothesise	42	hypothesize
+kilogramme	42	kilogram
+leveller	42	leveler
+marginalising	42	marginalizing
+milch	42
+minuit	42
+modernisers	42	modernizers
+motorcoaches	42
+nasalised	42	nasalized
+opaline	42
+pedalled	42	pedaled
+pharmacopoeias	42	pharmacopeias
+plateaux	42
+pressurising	42	pressurizing
+professionalised	42	professionalized
+snowplough	42
+stigmatisation	42	stigmatization
+systematisation	42	systematization
+tzar	42
+vaporise	42	vaporize
+Abram's	41
+Abzug	41
+Agee's	41
+Agnese	41
+Akron's	41
+Alba's	41
+Alcaeus	41
+Aldrich's	41
+Anaheim's	41
+Anglia's	41
+Anouilh's	41
+Ansermet	41
+Antarctica's	41
+Antwerp's	41
+Anvers	41
+Aparri	41
+Archean	41
+Ariosto's	41
+Aruba's	41
+Assam's	41
+Atreus	41
+Aubervilliers	41
+Ayckbourn's	41
+BALPA	41
+Babeuf	41
+Babinski	41
+Baez's	41
+Baku's	41
+Bakunin's	41
+Baldwins	41
+Bantus	41
+Barnardo	41
+Belushi's	41
+Bentleys	41
+Berle's	41
+Bernadette's	41
+Bernadine	41
+Bertram's	41
+Bevan's	41
+Blackman's	41
+Blagoveshchensk	41
+Bleeker	41
+Blida	41
+Boccioni	41
+Bock's	41
+Boesky	41
+Bombay's	41
+Bongo's	41
+Boon's	41
+Boones	41
+Borodin's	41
+Bowens	41
+Brentano's	41
+Bryce's	41
+Bulganin	41
+Busoni's	41
+CB's	41
+CONELRAD	41
+Candie	41
+Capulets	41
+Carneys	41
+Catholic's	41
+Cedric's	41
+Che's	41
+Chechnya's	41
+Cherubini's	41
+Chilton's	41
+Chinatown's	41
+Christchurch's	41
+Claremont's	41
+Claudius's	41
+Cobham's	41
+Colombo's	41
+ComputerLand	41
+Conker's	41
+Corcoran's	41
+Corneille's	41
+Cosmo's	41
+Cowper's	41
+Craver	41
+Crawley's	41
+Cusack's	41
+Cythera	41
+Dammers	41
+Darrow's	41
+Dash's	41
+Deanne	41
+Deborah's	41
+Dennings	41
+Deurne	41
+Dictaphone	41
+Dix's	41
+Doubletree	41
+Dowling's	41
+Drapier	41
+Dufy	41
+Dunlap's	41
+Duroc	41
+Elle's	41
+Elsey	41
+Equifax	41
+Erika's	41
+Etonian	41
+Evreux	41
+Flagg's	41
+Fleetwood's	41
+Fleury's	41
+Fromm's	41
+GA's	41
+Garrard's	41
+Geneva's	41
+Genoa's	41
+Gerrard's	41
+Gerrie	41
+Gert's	41
+Gezira	41
+Ghirardelli	41
+Giotto's	41
+Glendower	41
+Goring's	41
+Gorton's	41
+Granville's	41
+Greeley's	41
+Grierson's	41
+Groucho's	41
+Harriman's	41
+Hauser's	41
+Havilland's	41
+Helga's	41
+Herbart	41
+Hermaphroditus	41
+Hettie	41
+Holdens	41
+Holli	41
+Hornblower's	41
+Huff's	41
+Humperdinck's	41
+Hymie	41
+Ingleborough	41
+Ionesco's	41
+Ipswich's	41
+Isaiah's	41
+Ives's	41
+Jacobs's	41
+Jacobsen's	41
+Jacquelyn	41
+Janine's	41
+Jeffersonians	41
+Jenner's	41
+Jewell's	41
+Jolson's	41
+Juno's	41
+Kansu	41
+Kathleen's	41
+Katmandu	41
+Kendell	41
+Kitano's	41
+Kurils	41
+Kylie's	41
+LaCie	41
+Lahore's	41
+Laotians	41
+Lasker's	41
+Latimer's	41
+Lawry's	41
+Lazio's	41
+Lecky	41
+Lenka	41
+Liddell's	41
+Lincolnville	41
+Lobo's	41
+Lorne's	41
+Lounsbury	41
+Luce's	41
+Luella	41
+Luisa's	41
+Lumley's	41
+Lycra	41
+Lyle's	41
+MIGs	41
+MacNeice's	41
+Macke	41
+Macon's	41
+Magruder's	41
+Mahoney's	41
+Marcel's	41
+Margalit	41
+Marilyn's	41
+Marivaux	41
+Martino's	41
+Matildas	41
+Maurie	41
+Mayra	41
+McGuffey's	41
+McNaughton's	41
+Medline	41
+Melitta	41
+Mencken's	41
+Metrobank	41
+Michale	41
+Micromaster	41
+Mirage's	41
+Mistassini	41
+Montesquieu's	41
+Mordvin	41
+Mozambicans	41
+MySpace's	41
+Namibians	41
+Navarro's	41
+Nellie's	41
+Netcong	41
+Niall's	41
+Nichole	41
+Nicky's	41
+Nkrumah's	41
+Northrop's	41
+November's	41
+O'Banion's	41
+O'Flaherty's	41
+O'Learys	41
+O'Riordan's	41
+Oberon's	41
+Odysseus's	41
+Oka's	41
+Okinawa's	41
+Oneidas	41
+Opel's	41
+Ophelia's	41
+Osgood's	41
+Ossietzky	41
+Palau's	41
+Parader	41
+Penderecki's	41
+Pepe's	41
+Peri's	41
+Petrie's	41
+Pfeiffer's	41
+Piaf's	41
+Piedmont's	41
+Pinto's	41
+Poly's	41
+Polyphemus	41
+Ponce's	41
+Presanctified	41
+Presser's	41
+Primerica	41
+Protagoras	41
+Proudhon's	41
+Proxmire	41
+Pryce's	41
+Pugh's	41
+Quirinal	41
+Qum	41
+Rackham's	41
+Reaganomics	41
+Reagans	41
+Rhee's	41
+Ridgway's	41
+Riefenstahl's	41
+Robb's	41
+Robyn's	41
+Rodman's	41
+Rodrigo's	41
+Roethke	41
+Ronald's	41
+SASE	41
+SAT's	41
+Sabah's	41
+Salford's	41
+Salter's	41
+Samsonite	41
+Samuelson's	41
+Scarry	41
+Schaerbeek	41
+Schuster's	41
+Seagram's	41
+Seinfeld's	41
+Selina's	41
+Serrano's	41
+Seville's	41
+Shiism	41
+Shintoism	41
+Sholapur	41
+Siam's	41
+Sikorski's	41
+Smallwood's	41
+Spelling's	41
+Spooner's	41
+Stokowski's	41
+Syntex	41
+Tass	41
+Taverners	41
+Techsystems	41
+Telstra's	41
+Testament's	41
+Thomasine	41
+Thurber's	41
+Tinkerbell	41
+Torontonians	41
+Tory's	41
+Toto's	41
+Tracey's	41
+Turpin's	41
+Turtledove's	41
+Tweedledee	41
+Upsetters	41
+Vasquez's	41
+Vivekananda's	41
+Vodafone's	41
+Volkmann	41
+WYES	41
+Wallis's	41
+Wattenberg	41
+Weberian	41
+Weiner's	41
+Wenonah	41
+Wheaton's	41
+Whittaker's	41
+Wiener's	41
+Winfred	41
+Winslow's	41
+Wobegon	41
+Wylie's	41
+Yaquis	41
+Zenger	41
+Zorro's	41
+alli	41
+brae	41	bre
+calli	41
+cati	41
+chuffed	41
+colourants	41	colorants
+commercialising	41	commercializing
+dasha	41
+demobilise	41	demobilize
+dishonourably	41	dishonorably
+economiser	41	economizer
+fiori	41
+foetuses	41	fetuses
+haver	41
+hies	41
+hypnotises	41	hypnotizes
+iatrogenic	41
+metallised	41	metallized
+mobilisations	41	mobilizations
+optimisations	41	optimizations
+palaeographer	41	paleographer
+parametrisation	41	parametrization
+pipestone	41
+polymerise	41	polymerize
+proselytise	41	proselytize
+publicises	41	publicizes
+quantisation	41	quantization
+quantised	41	quantized
+recapitalisation	41	recapitalization
+roubles	41
+shir	41
+sixpences	41
+tantalisingly	41	tantalizingly
+tricolours	41	tricolors
+trivialising	41	trivializing
+vaporisation	41	vaporization
+visualises	41	visualizes
+vocalising	41	vocalizing
+xanthus	41
+yobs	41
+Adele's	40
+Alfredo's	40
+Allentown's	40
+Amerasian	40
+Andree	40
+Andreevich	40
+Annabel's	40
+Applesoft	40
+Aragon's	40
+Argyle's	40
+Ariminum	40
+Arleta	40
+Arlie	40
+Armand's	40
+Artemas	40
+Artie's	40
+Ashe's	40
+Assyriology	40
+Atahualpa's	40
+Baliol	40
+Bambi's	40
+Barbadians	40
+Barrault	40
+Basel's	40
+Baudoin	40
+Bearwood	40
+Beaufort's	40
+Bellow's	40
+Benyamin	40
+Bergama	40
+Bernet	40
+Bertillon	40
+Beryl's	40
+Biddle's	40
+Blackmer	40
+Blackshirt	40
+Blaire	40
+Blucher	40
+Boccherini	40
+Boole's	40
+Brahe's	40
+Brandenburg's	40
+Brianne	40
+Brierly	40
+Britannica's	40
+Britney's	40
+Brittney	40
+Bucovina	40
+Bumbry	40
+Burney's	40
+Butt's	40
+Butterfinger	40
+Butterworth's	40
+Buzz's	40
+CAW's	40
+CODiE	40
+CYMA	40
+Capetown	40
+Carmela's	40
+Carolyn's	40
+Carolyne	40
+Cassandre	40
+Caxton's	40
+Cebu's	40
+Champlain's	40
+Chance's	40
+Cheyennes	40
+Chisinau	40
+Cimabue	40
+Circe's	40
+Ciro's	40
+Claus's	40
+Colette's	40
+Congreve's	40
+Connaught's	40
+Corban	40
+Corey's	40
+Corrie's	40
+Courbevoie	40
+Courtrai	40
+Cranston's	40
+Criseyde	40
+Croce's	40
+Crockford	40
+Dani's	40
+Daniels's	40
+Datsuns	40
+Deana	40
+Decatur's	40
+December's	40
+Derrek	40
+Deutsch's	40
+Dolan's	40
+Dorotea	40
+Draco's	40
+ESDI	40
+Ebeneezer	40
+Egor	40
+Eleanore	40
+Elsie's	40
+Emmet's	40
+Ephesian	40
+Everette	40
+Eyck's	40
+Fabiana	40
+Falwell's	40
+Farr's	40
+Farrel	40
+Ferdie	40
+Fillmore's	40
+Fitz's	40
+Flack's	40
+Fokker's	40
+Francesca's	40
+Fresno's	40
+Frick's	40
+Froebel	40
+GNU's	40
+Galbraith's	40
+Gameloft	40
+Garbo's	40
+Garry's	40
+Gaskell's	40
+Geller's	40
+Georg's	40
+Georgie's	40
+Gerty	40
+Gillingham's	40
+Glazunov's	40
+Glenroy	40
+Globemedia	40
+Goldstine	40
+Goldwyn's	40
+Golwalkar	40
+Gonzales's	40
+Gosplan	40
+Grahame's	40
+Grammy's	40
+Greenpeace's	40
+Grenada's	40
+Grillparzer	40
+Griswold's	40
+Guarnieri	40
+Gujarat's	40
+Handy's	40
+Hanley's	40
+Happy's	40
+Harcourt's	40
+Harv	40
+Healey's	40
+Hebbel	40
+Heda	40
+Hershberger	40
+Heth's	40
+Hewitts	40
+Heyman's	40
+Highflyer	40
+Hillary's	40
+Hinze	40
+Hirohito's	40
+Honduras's	40
+Hulme's	40
+Hutchison's	40
+Ibert	40
+Iliamna	40
+Ilmen	40
+Imageworks	40
+Indra's	40
+Interpol's	40
+Ironbottom	40
+Iroquoians	40
+Italian's	40
+Jacklin	40
+Jaggers	40
+Janka	40
+Jannie	40
+Jess's	40
+Johann's	40
+Jolie's	40
+Jonny's	40
+Josephus's	40
+Jotunheim	40
+Joule's	40
+Judson's	40
+Julio's	40
+July's	40
+Kafkaesque	40
+Kain's	40
+Kanchenjunga	40
+Karnataka's	40
+Kawaguchi's	40
+Keeler's	40
+Kemble's	40
+Kidman's	40
+Kimmel's	40
+Kimmie	40
+Kiowas	40
+Kirkpatrick's	40
+Kirov's	40
+Kiss's	40
+Konrad's	40
+Kostelanetz	40
+Kshatriya	40
+Kuriles	40
+Kuznetsk	40
+LED's	40
+Laban's	40
+Laboriel	40
+Lamar's	40
+Lamarck's	40
+Lamborghini's	40
+Langford's	40
+Lanni	40
+Laocoon	40
+Laughton's	40
+Lavoisier's	40
+Leontine	40
+Leyland's	40
+Lichtenstein's	40
+Limburger	40
+Lina's	40
+Linden's	40
+Lindwall's	40
+Linnhe	40
+Lizbeth	40
+Lochinvar	40
+Lois's	40
+Lorene	40
+Lori's	40
+Lowery's	40
+Lucille's	40
+Luger's	40
+Lyndsay	40
+MIC's	40
+MacLeish's	40
+Malibu's	40
+Maloney's	40
+Marcotte	40
+Marin's	40
+Marius's	40
+Marquette's	40
+Maryanne	40
+MasterCard's	40
+Matadi	40
+Matsumoto's	40
+Maui's	40
+Maury's	40
+McBurney's	40
+Melanchthon's	40
+Melinda's	40
+Micawber	40
+Michelob	40
+Micromasters	40
+Mikhail's	40
+Milliken's	40
+Mintoff	40
+Mirza's	40
+Mohr's	40
+Monaghan's	40
+Morey's	40
+Myer's	40
+Mystique's	40
+NASDAQ's	40
+Nadya	40
+Nagy's	40
+Nairobi's	40
+Nanak's	40
+Natalee	40
+Neale's	40
+Nedda	40
+Neddie	40
+Needham's	40
+Neils	40
+Neruda's	40
+Newmarket's	40
+Nickey	40
+Nightstalkers	40
+Niko's	40
+Noll's	40
+Nortel's	40
+Novgorod's	40
+Nucor	40
+O'Byrne's	40
+O'Reillys	40
+O'Shaughnessy's	40
+Olynthus	40
+Otis's	40
+Panasonic's	40
+Panmunjom	40
+Papandreou's	40
+Parmigianino	40
+Pasadena's	40
+Paterno's	40
+Patrizia	40
+PenPoint	40
+Penberthy	40
+Pennington's	40
+Phyllis's	40
+Pierrette	40
+Pisanello	40
+Posey's	40
+Pottier	40
+Pudge	40
+Quebeckers	40
+Quixote's	40
+RSJ	40
+Radford's	40
+Ransome's	40
+Rawley	40
+Rehnquist's	40
+Rilke's	40
+Rocco's	40
+Rochdale's	40
+Rohmer's	40
+Romberg's	40
+Rostand's	40
+SPARCserver	40
+STOLport	40
+Saigon's	40
+Sakai's	40
+Sardi's	40
+Sardou's	40
+Scala's	40
+Schreiber's	40
+Schwab's	40
+Scofield's	40
+Seatrain	40
+September's	40
+Shamir's	40
+Shawwal	40
+Sholokhov	40
+Shrieve	40
+Sigel's	40
+Sigma's	40
+Simmons's	40
+Siple	40
+Skywarrior	40
+Slesvig	40
+Solzhenitsyn's	40
+Somerville's	40
+Soochow	40
+Sorkin's	40
+Spook's	40
+Starlights	40
+Stead's	40
+Stevie's	40
+Strachey's	40
+Sturmer	40
+Styx's	40
+Supergirl's	40
+Suriname's	40
+Synge's	40
+Szilard	40
+TESL	40
+Taejon	40
+Tajo	40
+Terror's	40
+Tipperary's	40
+Trackmasters	40
+Trudy's	40
+Tully's	40
+Turgenev's	40
+Turin's	40
+Tweedledum	40
+Tyrrell's	40
+Ullman's	40
+Ulsterman	40
+Unicaja	40
+Unilever's	40
+Valli's	40
+Verve's	40
+Vicki's	40
+Vieira's	40
+Vinnie's	40
+WAPS	40
+Waksman	40
+Walachia	40
+Walbridge	40
+Waldo's	40
+Watanabe's	40
+Waterloo's	40
+Webern's	40
+Wellman's	40
+Wendie	40
+Whitefield's	40
+Wien's	40
+Wilberforce's	40
+Willamette's	40
+Williamites	40
+Wilmar	40
+Winchesters	40
+Wunderhorn	40
+Wyner	40
+Xerox's	40
+YMHA	40
+Yamashita's	40
+Zahara	40
+Zamora's	40
+Ziggy's	40
+Zinn's	40
+Zoloft	40
+appal	40
+bacteriophage	40
+batsmen's	40
+behaviourists	40	behaviorists
+buggered	40
+carbonised	40	carbonized
+chur	40
+decriminalising	40	decriminalizing
+diaspora's	40
+digitising	40	digitizing
+discolour	40	discolor
+equalisers	40	equalizers
+feminisation	40	feminization
+fitments	40
+gramme	40	gram
+hench	40
+humanise	40	humanize
+hypnotising	40	hypnotizing
+juvenile's	40
+kai's	40
+kens	40
+levellers	40	levelers
+libelling	40	libeling
+motorisation	40	motorization
+muons	40
+naturalising	40	naturalizing
+neutralises	40	neutralizes
+parmesan	40
+plasticisers	40	plasticizers
+pluralised	40	pluralized
+politicise	40	politicize
+prioritises	40	prioritizes
+professionalise	40	professionalize
+realisable	40
+scriptorium	40
+sensitisation	40	sensitization
+stencilling	40	stenciling
+tetrahedra	40
+unionisation	40	unionization
+unspecialised	40	unspecialized
+wainscotting	40
+westernisation	40	westernization
+wot	40
+Osbourn	39	Osborn
+anaesthetised	39	anaesthetized
+armour's	39	armor's
+bastardisation	39	bastardization
+empanelled	39	empaneled
+eulogising	39	eulogizing
+fantasises	39	fantasizes
+harmonises	39	harmonizes
+immortalise	39	immortalize
+lionised	39	lionized
+nasalisation	39	nasalization
+politicising	39	politicizing
+polymerised	39	polymerized
+radicalising	39	radicalizing
+rationalisations	39	rationalizations
+sterilising	39	sterilizing
+subsidisation	39	subsidization
+uncoloured	39	uncolored
+Demetre	38	Demeter
+Jourdan's	38	Jordan's
+atomised	38	atomized
+cancellers	38	cancelers
+cannibalise	38	cannibalize
+colourized	38	colorized
+crystallising	38	crystallizing
+decimetre	38	decimeter
+dehumanised	38	dehumanized
+dialler	38	dialer
+fertilises	38	fertilizes
+fraternising	38	fraternizing
+humanising	38	humanizing
+institutionalise	38	institutionalize
+labour's	38	labor's
+linearised	38	linearized
+localising	38	localizing
+memorialise	38	memorialize
+metacentre	38	metacenter
+miniaturisation	38	miniaturization
+optimises	38	optimizes
+philosophising	38	philosophizing
+polariser	38	polarizer
+pummelling	38	pummeling
+recolonise	38	recolonize
+romanisations	38	romanizations
+serialise	38	serialize
+snivelling	38	sniveling
+sterilise	38	sterilize
+stigmatise	38	stigmatize
+stylisation	38	stylization
+systematise	38	systematize
+tasselled	38	tasseled
+trivialised	38	trivialized
+unsubsidised	38	unsubsidized
+urbanising	38	urbanizing
+atomiser	37	atomizer
+bourn	37	born
+cannibalising	37	cannibalizing
+colonises	37	colonizes
+conceptualising	37	conceptualizing
+decentralising	37	decentralizing
+ionisation	37	ionization
+marvelling	37	marveling
+mechanise	37	mechanize
+mesmerise	37	mesmerize
+palaeobotany	37	paleobotany
+regularising	37	regularizing
+scrutinises	37	scrutinizes
+unionise	37	unionize
+unpublicised	37	unpublicized
+vandalise	37	vandalize
+Michaelangelo	36	Michelangelo
+Spencerian	36	Spenserian
+anaesthesiologist	36	anesthesiologist
+anaesthetists	36	anesthetists
+colonisations	36	colonizations
+contextualise	36	contextualize
+deputises	36	deputizes
+disembowelling	36	disemboweling
+familiarising	36	familiarizing
+hospitalisations	36	hospitalizations
+initialise	36	initialize
+localisations	36	localizations
+neighbourliness	36	neighborliness
+penalises	36	penalizes
+polarisers	36	polarizers
+randomiser	36	randomizer
+socialises	36	socializes
+suburbanised	36	suburbanized
+teetotallers	36	teetotalers
+vaporises	36	vaporizes
+vulcanised	36	vulcanized
+Americanised	35	Americanized
+Palaeocene	35	Paleocene
+actualised	35	actualized
+alphabetised	35	alphabetized
+anathematised	35	anathematized
+anglicise	35	anglicize
+archaising	35	archaizing
+baptises	35	baptizes
+barrelling	35	barreling
+bureaucratisation	35	bureaucratization
+capitalises	35	capitalizes
+channelisation	35	channelization
+colourant	35	colorant
+dehumanisation	35	dehumanization
+democratising	35	democratizing
+depersonalisation	35	depersonalization
+electrolysed	35	electrolyzed
+enameller	35	enameler
+eulogise	35	eulogize
+extemporised	35	extemporized
+fantasising	35	fantasizing
+fraternise	35	fraternize
+hyaenas	35	hyenas
+idealising	35	idealizing
+idolise	35	idolize
+idolising	35	idolizing
+ionise	35	ionize
+localises	35	localizes
+memorialising	35	memorializing
+metabolising	35	metabolizing
+mythologising	35	mythologizing
+nationalisations	35	nationalizations
+oesophagus	35	esophagus
+ostracise	35	ostracize
+palaeobotanist	35	paleobotanist
+palaeographic	35	paleographic
+plasticised	35	plasticized
+plasticiser	35	plasticizer
+proselytised	35	proselytized
+radicalise	35	radicalize
+recapitalised	35	recapitalized
+relabelling	35	relabeling
+romanticise	35	romanticize
+sensitise	35	sensitize
+traumatising	35	traumatizing
+tunnellers	35	tunnelers
+unappetising	35	unappetizing
+unmodernised	35	unmodernized
+Crusoe's	34	Cruse's
+aggrandising	34	aggrandizing
+arbours	34	arbors
+breathalyser	34	breathalyzer
+bureaucratised	34	bureaucratized
+canonise	34	canonize
+customisations	34	customizations
+denationalised	34	denationalized
+editorialised	34	editorialized
+epicentres	34	epicenters
+fictionalisation	34	fictionalization
+foeticide	34	feticide
+foetid	34	fetid
+formalises	34	formalizes
+internationalise	34	internationalize
+localiser	34	localizer
+macadamised	34	macadamized
+metastasised	34	metastasized
+oestrogens	34	estrogens
+oxidisers	34	oxidizers
+philtre	34	philter
+primaeval	34	primeval
+remobilised	34	remobilized
+romanticising	34	romanticizing
+secularise	34	secularize
+septicaemia	34	septicemia
+serialisations	34	serializations
+shrivelling	34	shriveling
+theatregoer	34	theatergoer
+towelling	34	toweling
+tricoloured	34	tricolored
+trivialise	34	trivialize
+Noell	33	Nell
+centreboards	33	centerboards
+federalised	33	federalized
+flavourless	33	flavorless
+fraternisation	33	fraternization
+immunisations	33	immunizations
+ionised	33	ionized
+legitimises	33	legitimizes
+mediaevalist	33	medievalist
+modularised	33	modularized
+oxidisation	33	oxidization
+pedestrianise	33	pedestrianize
+professionalising	33	professionalizing
+sanitising	33	sanitizing
+savouries	33	savories
+secularising	33	secularizing
+serialising	33	serializing
+tranquillisers	33	tranquillizers
+unsynchronised	33	unsynchronized
+vocalises	33	vocalizes
+aeon's	32	eon's
+amortisation	32	amortization
+anaesthetise	32	anaesthetize
+brutalising	32	brutalizing
+carbonisation	32	carbonization
+colourist	32	colorist
+compartmentalise	32	compartmentalize
+decimetres	32	decimeters
+depolarise	32	depolarize
+digitalisation	32	digitalization
+empathised	32	empathized
+externalisation	32	externalization
+feminised	32	feminized
+fictionalises	32	fictionalizes
+harmonisations	32	harmonizations
+honour's	32	honor's
+hypothesising	32	hypothesizing
+idealise	32	idealize
+ioniser	32	ionizer
+ionising	32	ionizing
+moisturising	32	moisturizing
+pulverise	32	pulverize
+rationalises	32	rationalizes
+systematising	32	systematizing
+vaporisers	32	vaporizers
+vulgarised	32	vulgarized
+antagonises	31	antagonizes
+bastardised	31	bastardized
+contextualising	31	contextualizing
+depolarised	31	depolarized
+discolouring	31	discoloring
+eulogises	31	eulogizes
+finalises	31	finalizes
+fluidised	31	fluidized
+haematology	31	hematology
+humanisation	31	humanization
+hybridised	31	hybridized
+idealises	31	idealizes
+ionisers	31	ionizers
+linearisation	31	linearization
+lobotomised	31	lobotomized
+moisturiser	31	moisturizer
+moralise	31	moralize
+naturalisations	31	naturalizations
+palaeoanthropology	31	paleoanthropology
+patronisingly	31	patronizingly
+propagandising	31	propagandizing
+pulverising	31	pulverizing
+randomising	31	randomizing
+recrystallised	31	recrystallized
+scandalising	31	scandalizing
+sensitising	31	sensitizing
+universalise	31	universalize
+uraemia	31	uremia
+vitalised	31	vitalized
+anapaestic	30	anapestic
+anglicising	30	anglicizing
+atomising	30	atomizing
+breathalysed	30	breathalyzed
+caramelised	30	caramelized
+computerise	30	computerize
+conventionalised	30	conventionalized
+crueller	30	crueler
+demobilising	30	demobilizing
+destabilises	30	destabilizes
+dishonours	30	dishonors
+empathises	30	empathizes
+energiser	30	energizer
+equalises	30	equalizes
+fantasised	30	fantasized
+favourite's	30	favorite's
+fraternised	30	fraternized
+goitres	30	goiters
+homogenising	30	homogenizing
+internalising	30	internalizing
+marshaller	30	marshaler
+memorialises	30	memorializes
+memorises	30	memorizes
+motorise	30	motorize
+optimiser	30	optimizer
+parcelling	30	parceling
+particularised	30	particularized
+patronises	30	patronizes
+photosynthesise	30	photosynthesize
+polymerises	30	polymerizes
+savours	30	savors
+sodomised	30	sodomized
+spiraea	30	spirea
+verbalise	30	verbalize
+victimise	30	victimize
+colourists	29	colorists
+haematite	29	hematite
+synthesising	29	synthesizing
+Americanisation	28	Americanization
+Praesidium	28	Presidium
+acclimatising	28	acclimatizing
+actualising	28	actualizing
+amortised	28	amortized
+anodising	28	anodizing
+appetiser	28	appetizer
+appetising	28	appetizing
+atomisation	28	atomization
+cannibalisation	28	cannibalization
+cauterisation	28	cauterization
+channeller	28	channeler
+circularised	28	circularized
+decilitre	28	deciliter
+dehumanise	28	dehumanize
+demonetisation	28	demonetization
+externalised	28	externalized
+factorise	28	factorize
+fictionalise	28	fictionalize
+homoeopathic	28	homeopathic
+idolisation	28	idolization
+jewelling	28	jeweling
+kennelled	28	kenneled
+lustreless	28	lusterless
+mechanising	28	mechanizing
+metabolises	28	metabolizes
+photosynthesising	28	photosynthesizing
+refueller	28	refueler
+sensationalise	28	sensationalize
+solemnisation	28	solemnization
+succouring	28	succoring
+symbolisation	28	symbolization
+theorisation	28	theorization
+trivialisation	28	trivialization
+troubadour's	28	troubador's
+unflavoured	28	unflavored
+urbanise	28	urbanize
+Loury	27	Lory
+Mourning's	27	Morning's
+actualise	27	actualize
+aggrandise	27	aggrandize
+amphitheatre's	27	amphitheater's
+anaesthesiology	27	anesthesiology
+appetisers	27	appetizers
+brutalise	27	brutalize
+canalising	27	canalizing
+channellers	27	channelers
+commercialises	27	commercializes
+conceptualisations	27	conceptualizations
+decolonised	27	decolonized
+deionised	27	deionized
+externalising	27	externalizing
+factorised	27	factorized
+fictionalising	27	fictionalizing
+flavoursome	27	flavorsome
+galvanisation	27	galvanization
+glamorise	27	glamorize
+haemophiliac	27	hemophiliac
+immobilisers	27	immobilizers
+immobilises	27	immobilizes
+institutionalising	27	institutionalizing
+internalises	27	internalizes
+kilolitres	27	kiloliters
+legalises	27	legalizes
+metallisation	27	metallization
+mislabelling	27	mislabeling
+monetisation	27	monetization
+monopolises	27	monopolizes
+normalises	27	normalizes
+polarisations	27	polarizations
+propagandise	27	propagandize
+randomise	27	randomize
+robotised	27	robotized
+romanising	27	romanizing
+romanticises	27	romanticizes
+sensationalising	27	sensationalizing
+sentimentalised	27	sentimentalized
+standardises	27	standardizes
+succoured	27	succored
+uraemic	27	uremic
+verbalising	27	verbalizing
+apnoea	26	apnea
+hypothesises	26	hypothesizes
+sensationalised	26	sensationalized
+Christianise	25	Christianize
+Europeanisation	25	Europeanization
+Fabre's	25	Faber's
+Hellenisation	25	Hellenization
+Moen's	25	Men's
+Rachael's	25	Rachel's
+agonises	25	agonizes
+alphabetisation	25	alphabetization
+anaesthesiologists	25	anesthesiologists
+apostatise	25	apostatize
+apostatised	25	apostatized
+apparelled	25	appareled
+belaboured	25	belabored
+bowdlerisation	25	bowdlerization
+brutalisation	25	brutalization
+canalise	25	canalize
+carollers	25	carolers
+centilitres	25	centiliters
+centralises	25	centralizes
+colourations	25	colorations
+colourfulness	25	colorfulness
+defencelessness	25	defenselessness
+deodorising	25	deodorizing
+depolarising	25	depolarizing
+diagonalised	25	diagonalized
+economised	25	economized
+economisers	25	economizers
+factorisations	25	factorizations
+fantasise	25	fantasize
+feminise	25	feminize
+ghettoised	25	ghettoized
+glamorised	25	glamorized
+homogenise	25	homogenize
+immortalising	25	immortalizing
+imperilling	25	imperiling
+individualisation	25	individualization
+internationalising	25	internationalizing
+libeller	25	libeler
+liberalisations	25	liberalizations
+lustres	25	lusters
+microfibre	25	microfiber
+mineralising	25	mineralizing
+personalising	25	personalizing
+philosophise	25	philosophize
+plagiarise	25	plagiarize
+pressurises	25	pressurizes
+psychoanalyse	25	psychoanalyze
+recapitalise	25	recapitalize
+reconnoitres	25	reconnoiters
+remobilisation	25	remobilization
+reorganises	25	reorganizes
+reveller	25	reveler
+sodomise	25	sodomize
+solemnise	25	solemnize
+sombrely	25	somberly
+standardisations	25	standardizations
+tokenised	25	tokenized
+uncharacterised	25	uncharacterized
+visualiser	25	visualizer
+vitalising	25	vitalizing
+westernise	25	westernize
+fossilisation	24	fossilization
+solemnised	24	solemnized
+transistorised	24	transistorized
+Praetorius's	23	Pretorius's
+agonise	23	agonize
+anapaests	23	anapests
+anthropomorphising	23	anthropomorphizing
+barycentre	23	barycenter
+circularise	23	circularize
+clamours	23	clamors
+collectivise	23	collectivize
+conceptualises	23	conceptualizes
+customisers	23	customizers
+decolonise	23	decolonize
+demilitarise	23	demilitarize
+depersonalised	23	depersonalized
+digitalise	23	digitalize
+disorganise	23	disorganize
+elasticised	23	elasticized
+euhemerised	23	euhemerized
+fossilise	23	fossilize
+gavelled	23	gaveled
+glamorises	23	glamorizes
+glamorising	23	glamorizing
+impanelled	23	impaneled
+individualise	23	individualize
+initialising	23	initializing
+jeopardises	23	jeopardizes
+magnetising	23	magnetizing
+mesmerises	23	mesmerizes
+militarise	23	militarize
+misbehaviours	23	misbehaviors
+modernises	23	modernizes
+monetised	23	monetized
+novelising	23	novelizing
+optimisers	23	optimizers
+palaeoclimatology	23	paleoclimatology
+palaeographers	23	paleographers
+patronisation	23	patronization
+polymerisations	23	polymerizations
+pulverisers	23	pulverizers
+recogniser	23	recognizer
+sanitisers	23	sanitizers
+sensitiser	23	sensitizer
+sterilises	23	sterilizes
+synchroniser	23	synchronizer
+totaliser	23	totalizer
+trivialises	23	trivializes
+trowelled	23	troweled
+tumour's	23	tumor's
+uninitialised	23	uninitialized
+universalised	23	universalized
+universalising	23	universalizing
+unoxidised	23	unoxidized
+urbanisations	23	urbanizations
+vandalises	23	vandalizes
+victimising	23	victimizing
+dioptre	22	diopter
+spirochaete	22	spirochete
+spirochaetes	22	spirochetes
+stigmatising	22	stigmatizing
+Anglicise	21	Anglicize
+analogised	21	analogized
+atomise	21	atomize
+bevelling	21	beveling
+carbonising	21	carbonizing
+catechise	21	catechize
+cauterised	21	cauterized
+centrelines	21	centerlines
+collectivising	21	collectivizing
+compartmentalising	21	compartmentalizing
+contextualisation	21	contextualization
+contextualises	21	contextualizes
+depoliticise	21	depoliticize
+desensitising	21	desensitizing
+diallers	21	dialers
+dianoetic	21	dianetic
+digitalised	21	digitalized
+discolours	21	discolors
+dueller	21	dueler
+editorialising	21	editorializing
+energises	21	energizes
+glamorisation	21	glamorization
+hectolitre	21	hectoliter
+homogenisation	21	homogenization
+hybridisations	21	hybridizations
+immunise	21	immunize
+immunising	21	immunizing
+initialises	21	initializes
+intellectualise	21	intellectualize
+ionises	21	ionizes
+itemise	21	itemize
+laurelled	21	laureled
+microgrammes	21	micrograms
+modeller's	21	modeler's
+moisturisers	21	moisturizers
+mythologise	21	mythologize
+overemphasise	21	overemphasize
+overspecialised	21	overspecialized
+palaeobotanical	21	paleobotanical
+parenthesised	21	parenthesized
+pedestrianising	21	pedestrianizing
+philtres	21	philters
+popularisations	21	popularizations
+popularisers	21	popularizers
+productised	21	productized
+proletarianisation	21	proletarianization
+propagandised	21	propagandized
+proselytiser	21	proselytizer
+recategorised	21	recategorized
+recolours	21	recolors
+renationalised	21	renationalized
+resynchronise	21	resynchronize
+sodomising	21	sodomizing
+soliloquises	21	soliloquizes
+stylisations	21	stylizations
+stylise	21	stylize
+temporised	21	temporized
+tranquillised	21	tranquillized
+tunneller	21	tunneler
+tyrannised	21	tyrannized
+uncapitalised	21	uncapitalized
+unmotorised	21	unmotorized
+unstandardised	21	unstandardized
+untravelled	21	untraveled
+unvocalised	21	unvocalized
+varicoloured	21	varicolored
+verbalised	21	verbalized
+vitalise	21	vitalize
+democratised	20	democratized
+randomisation	20	randomization
+terrorises	20	terrorizes
+desensitised	19	desensitized
+Claybourne	18	Clayborne
+Europeanised	18	Europeanized
+Michaelson's	18	Michelson's
+anatomised	18	anatomized
+balkanisation	18	balkanization
+behaviour's	18	behavior's
+breathalysers	18	breathalyzers
+caramelising	18	caramelizing
+catechised	18	catechized
+catechising	18	catechizing
+centrefolds	18	centerfolds
+cudgelling	18	cudgeling
+cyclopaedia	18	cyclopedia
+decimalise	18	decimalize
+dehumanises	18	dehumanizes
+demythologising	18	demythologizing
+deodoriser	18	deodorizer
+depolarises	18	depolarizes
+discolourations	18	discolorations
+dolour	18	dolor
+dowelled	18	doweled
+drivelling	18	driveling
+energisation	18	energization
+equalisations	18	equalizations
+extemporisation	18	extemporization
+factorising	18	factorizing
+favourableness	18	favorableness
+fertilisations	18	fertilizations
+gambolling	18	gamboling
+hectometre	18	hectometer
+hospitalising	18	hospitalizing
+humouring	18	humoring
+idealisations	18	idealizations
+individualising	18	individualizing
+institutionalises	18	institutionalizes
+intellectualised	18	intellectualized
+itemising	18	itemizing
+linearise	18	linearize
+liquidised	18	liquidized
+magnetise	18	magnetize
+marginalises	18	marginalizes
+materialisations	18	materializations
+memorisers	18	memorizers
+mercerised	18	mercerized
+moisturise	18	moisturize
+monetise	18	monetize
+mythologises	18	mythologizes
+normalisations	18	normalizations
+novelise	18	novelize
+organiser's	18	organizer's
+overemphasised	18	overemphasized
+overemphasising	18	overemphasizing
+parametrises	18	parametrizes
+personalises	18	personalizes
+philosophised	18	philosophized
+plasticising	18	plasticizing
+pluralisation	18	pluralization
+pluralising	18	pluralizing
+recolonising	18	recolonizing
+rhapsodises	18	rhapsodizes
+sanitisation	18	sanitization
+squirrelled	18	squirreled
+stigmatises	18	stigmatizes
+succours	18	succors
+systematises	18	systematizes
+tantalise	18	tantalize
+temporise	18	temporize
+temporising	18	temporizing
+tenderise	18	tenderize
+traumatise	18	traumatize
+tyrannise	18	tyrannize
+uncategorised	18	uncategorized
+visualisers	18	visualizers
+vulgarisation	18	vulgarization
+iodised	17	iodized
+toxaemia	17	toxemia
+yodeller	17	yodeler
+Christianising	15	Christianizing
+Michaeline	15	Micheline
+aetiologic	15	etiologic
+aggrandised	15	aggrandized
+allegorising	15	allegorizing
+amenorrhoeic	15	amenorrheic
+atomisers	15	atomizers
+baptiser	15	baptizer
+bedevilling	15	bedeviling
+behaviouristic	15	behavioristic
+belabours	15	belabors
+bowdlerise	15	bowdlerize
+bureaucratising	15	bureaucratizing
+canonising	15	canonizing
+clangour	15	clangor
+coloniser's	15	colonizer's
+colour's	15	color's
+crystalliser	15	crystallizer
+cudgelled	15	cudgeled
+customises	15	customizes
+decolonising	15	decolonizing
+demagnetisation	15	demagnetization
+demagnetise	15	demagnetize
+demythologise	15	demythologize
+denationalising	15	denationalizing
+denormalised	15	denormalized
+departmentalisation	15	departmentalization
+departmentalised	15	departmentalized
+depolariser	15	depolarizer
+destabilisers	15	destabilizers
+digitalising	15	digitalizing
+digitiser	15	digitizer
+digitises	15	digitizes
+disfavouring	15	disfavoring
+disfavours	15	disfavors
+dowelling	15	doweling
+empathising	15	empathizing
+enamour	15	enamor
+extemporising	15	extemporizing
+externalise	15	externalize
+familiarises	15	familiarizes
+favourers	15	favorers
+federalise	15	federalize
+fictionalisations	15	fictionalizations
+formalisations	15	formalizations
+fossilising	15	fossilizing
+gambolled	15	gamboled
+harbourage	15	harborage
+harmoniser	15	harmonizer
+immortalises	15	immortalizes
+italicise	15	italicize
+italicising	15	italicizing
+itemises	15	itemizes
+legitimatised	15	legitimatized
+linearises	15	linearizes
+linearising	15	linearizing
+lionise	15	lionize
+lobotomising	15	lobotomizing
+magnetises	15	magnetizes
+mediaevalists	15	medievalists
+metastasise	15	metastasize
+microfibres	15	microfibers
+mineralisations	15	mineralizations
+miniaturise	15	miniaturize
+mobilisers	15	mobilizers
+moisturised	15	moisturized
+monetising	15	monetizing
+moralised	15	moralized
+naturalises	15	naturalizes
+palaeoanthropological	15	paleoanthropological
+palatalise	15	palatalize
+parametrisations	15	parametrizations
+particoloured	15	particolored
+pasteurise	15	pasteurize
+pauperised	15	pauperized
+pedestalled	15	pedestaled
+penalisation	15	penalization
+polymerising	15	polymerizing
+pulverisation	15	pulverization
+quantise	15	quantize
+recapitalising	15	recapitalizing
+recolour	15	recolor
+refuellers	15	refuelers
+remobilise	15	remobilize
+revitalises	15	revitalizes
+rubberising	15	rubberizing
+sandalled	15	sandaled
+sanitise	15	sanitize
+saviour's	15	savior's
+scandalise	15	scandalize
+sectionalised	15	sectionalized
+sensitisers	15	sensitizers
+serialises	15	serializes
+sermonising	15	sermonizing
+shovellers	15	shovelers
+signalisation	15	signalization
+signalising	15	signalizing
+solemnising	15	solemnizing
+sterilisations	15	sterilizations
+tokenise	15	tokenize
+travellings	15	travelings
+trowelling	15	troweling
+tyrannising	15	tyrannizing
+unanalysed	15	unanalyzed
+underutilisation	15	underutilization
+unionising	15	unionizing
+volatilisation	15	volatilization
+vulcanising	15	vulcanizing
+panellings	11	panelings
+Americanise	10	Americanize
+Anglicisations	10	Anglicizations
+Ardour's	10	Ardor's
+Judaea's	10	Judea's
+anaesthetising	10	anaesthetizing
+analogising	10	analogizing
+anathematises	10	anathematizes
+anathematising	10	anathematizing
+antagonisers	10	antagonizers
+anthologising	10	anthologizing
+apostrophised	10	apostrophized
+apostrophises	10	apostrophizes
+armourer's	10	armorer's
+armoury's	10	armory's
+balkanised	10	balkanized
+barbarised	10	barbarized
+bastardising	10	bastardizing
+belabour	10	belabor
+bowdlerisations	10	bowdlerizations
+bowdlerising	10	bowdlerizing
+cannibalises	10	cannibalizes
+canonisations	10	canonizations
+capitalisations	10	capitalizations
+catheterised	10	catheterized
+cauterise	10	cauterize
+cavilled	10	caviled
+channelise	10	channelize
+chisellers	10	chiselers
+civiliser	10	civilizer
+colourlessness	10	colorlessness
+commercialisations	10	commercializations
+communising	10	communizing
+compartmentalises	10	compartmentalizes
+computerising	10	computerizing
+crystallisations	10	crystallizations
+decentralises	10	decentralizes
+demilitarising	10	demilitarizing
+demobilisations	10	demobilizations
+demoralises	10	demoralizes
+depersonalise	10	depersonalize
+depersonalising	10	depersonalizing
+desensitise	10	desensitize
+desensitises	10	desensitizes
+diarrhoeic	10	diarrheic
+disorganising	10	disorganizing
+economisation	10	economization
+economises	10	economizes
+empanelling	10	empaneling
+etherised	10	etherized
+eulogisers	10	eulogizers
+evangelises	10	evangelizes
+extemporise	10	extemporize
+factorises	10	factorizes
+favourer	10	favorer
+feminising	10	feminizing
+fibre's	10	fiber's
+fibreboards	10	fiberboards
+fluidise	10	fluidize
+galvanises	10	galvanizes
+grovelled	10	groveled
+hectometres	10	hectometers
+homogeniser	10	homogenizer
+hospitalise	10	hospitalize
+humanises	10	humanizes
+humour's	10	humor's
+intellectualising	10	intellectualizing
+iodise	10	iodize
+itemisation	10	itemization
+kilometre's	10	kilometer's
+licence's	10	license's
+lionising	10	lionizing
+lobotomise	10	lobotomize
+mediaevalism	10	medievalism
+memoriser	10	memorizer
+militarising	10	militarizing
+mineralise	10	mineralize
+miniaturises	10	miniaturizes
+mobiliser	10	mobilizer
+modellings	10	modelings
+modularising	10	modularizing
+monopolisers	10	monopolizers
+motorising	10	motorizing
+nasalises	10	nasalizes
+overcapitalised	10	overcapitalized
+paralyser	10	paralyzer
+parametrise	10	parametrize
+parametrising	10	parametrizing
+particularise	10	particularize
+pasteurising	10	pasteurizing
+philosophises	10	philosophizes
+polarises	10	polarizes
+pommelled	10	pommeled
+popularises	10	popularizes
+praetorius	10	pretorius
+proletarianised	10	proletarianized
+proselytisers	10	proselytizers
+psychoanalysed	10	psychoanalyzed
+psychoanalysing	10	psychoanalyzing
+pulveriser	10	pulverizer
+randomises	10	randomizes
+realiser	10	realizer
+recapitalisations	10	recapitalizations
+recentralisation	10	recentralization
+recentralising	10	recentralizing
+remobilising	10	remobilizing
+reprogramme	10	reprogram
+resynchronised	10	resynchronized
+revolutionises	10	revolutionizes
+ritualising	10	ritualizing
+romanise	10	romanize
+routinise	10	routinize
+septicaemic	10	septicemic
+shae	10	she
+shoveller	10	shoveler
+slenderised	10	slenderized
+socialiser	10	socializer
+sodomises	10	sodomizes
+soliloquise	10	soliloquize
+sombreness	10	somberness
+stylising	10	stylizing
+synchronisations	10	synchronizations
+synchronisers	10	synchronizers
+tenderiser	10	tenderizer
+terrorisation	10	terrorization
+tinselled	10	tinseled
+unenergised	10	unenergized
+unoptimised	10	unoptimized
+unsterilised	10	unsterilized
+verbalisation	10	verbalization
+victimisers	10	victimizers
+volatilised	10	volatilized
+westernising	10	westernizing
+womanise	10	womanize
+leukaemia's	6	leukemia's
+tularaemia	6	tularemia
+Americanising	1	Americanizing
+Anglicising	1	Anglicizing
+Boeck's	1	Beck's
+Booer	1	Boer
+Chimaera's	1	Chimera's
+Europeanise	1	Europeanize
+Europeanising	1	Europeanizing
+Favour's	1	Favor's
+Gramme's	1	Gram's
+Hoer	1	Her
+Jaen's	1	Jen's
+Juncturae	1	Juncture
+Leveller's	1	Leveler's
+Litre's	1	Liter's
+Michaelangelo's	1	Michelangelo's
+Noell's	1	Nell's
+Osbourn's	1	Osborn's
+Sanskritise	1	Sanskritize
+actualisations	1	actualizations
+actualises	1	actualizes
+aether's	1	ether's
+alkalised	1	alkalized
+alkalising	1	alkalizing
+alphabetising	1	alphabetizing
+amortise	1	amortize
+amortises	1	amortizes
+anaemically	1	anemically
+anaesthesias	1	anesthesias
+anaesthetist's	1	anesthetist's
+analogise	1	analogize
+anatomising	1	anatomizing
+antagoniser	1	antagonizer
+apostatises	1	apostatizes
+appetisingly	1	appetizingly
+atomises	1	atomizes
+attitudinising	1	attitudinizing
+automatised	1	automatized
+axiomatising	1	axiomatizing
+barbarise	1	barbarize
+bastardise	1	bastardize
+behaviourism's	1	behaviorism's
+bejewelling	1	bejeweling
+belabouring	1	belaboring
+bowdlerises	1	bowdlerizes
+brutalises	1	brutalizes
+calibre's	1	caliber's
+canalises	1	canalizes
+capsulised	1	capsulized
+caramelise	1	caramelize
+caramelises	1	caramelizes
+carbonises	1	carbonizes
+cauterises	1	cauterizes
+cauterising	1	cauterizing
+cavillers	1	cavilers
+centilitre	1	centiliter
+centraliser	1	centralizer
+chamaeleons	1	chameleons
+channelising	1	channelizing
+channeller's	1	channeler's
+chimaerical	1	chimerical
+circularises	1	circularizes
+circularising	1	circularizing
+colourization	1	colorization
+colourize	1	colorize
+crystallisers	1	crystallizers
+customiser	1	customizer
+decimalising	1	decimalizing
+decriminalises	1	decriminalizes
+demagnetises	1	demagnetizes
+democratises	1	democratizes
+demonetise	1	demonetize
+demythologisation	1	demythologization
+demythologises	1	demythologizes
+deodorised	1	deodorized
+depersonalises	1	depersonalizes
+depoliticised	1	depoliticized
+destabilisations	1	destabilizations
+detribalised	1	detribalized
+devitalised	1	devitalized
+dichotomises	1	dichotomizes
+dichotomising	1	dichotomizing
+digitisations	1	digitizations
+duellers	1	duelers
+editorialise	1	editorialize
+emphasiser	1	emphasizer
+enamours	1	enamors
+encyclopaedia's	1	encyclopedia's
+energisers	1	energizers
+euhemerising	1	euhemerizing
+extemporisations	1	extemporizations
+externalises	1	externalizes
+federalising	1	federalizing
+flavour's	1	flavor's
+fluidising	1	fluidizing
+fraternises	1	fraternizes
+gavelling	1	gaveling
+gonorrhoeal	1	gonorrheal
+groveller	1	groveler
+gruellingly	1	gruelingly
+gynaecologist's	1	gynecologist's
+harmonisers	1	harmonizers
+homoeostasis	1	homeostasis
+homogenises	1	homogenizes
+honourableness	1	honorableness
+hospitalises	1	hospitalizes
+humourlessness	1	humorlessness
+impanelling	1	impaneling
+individualises	1	individualizes
+industrialisations	1	industrializations
+industrialises	1	industrializes
+initialisations	1	initializations
+initialiser	1	initializer
+ionisations	1	ionizations
+laurelling	1	laureling
+legitimatise	1	legitimatize
+legitimatising	1	legitimatizing
+liberalises	1	liberalizes
+liquidise	1	liquidize
+maximisers	1	maximizers
+mechanises	1	mechanizes
+metastasises	1	metastasizes
+metastasising	1	metastasizing
+minimisations	1	minimizations
+modularise	1	modularize
+moisturises	1	moisturizes
+moraliser	1	moralizer
+moralisers	1	moralizers
+moralises	1	moralizes
+narcotised	1	narcotized
+nasalise	1	nasalize
+nasalising	1	nasalizing
+nationalises	1	nationalizes
+neutraliser	1	neutralizer
+neutralisers	1	neutralizers
+oedemas	1	edemas
+orthogonalise	1	orthogonalize
+ostracises	1	ostracizes
+ostracising	1	ostracizing
+overemphasises	1	overemphasizes
+overgeneralise	1	overgeneralize
+paeony	1	peony
+parenthesise	1	parenthesize
+pasteuriser	1	pasteurizer
+patronisers	1	patronizers
+personalisations	1	personalizations
+philosophiser	1	philosophizer
+photosynthesises	1	photosynthesizes
+plagiarises	1	plagiarizes
+pluralise	1	pluralize
+pluralises	1	pluralizes
+pressuriser	1	pressurizer
+pressurisers	1	pressurizers
+privatises	1	privatizes
+propagandises	1	propagandizes
+pyorrhoea	1	pyorrhea
+quantiser	1	quantizer
+quantisers	1	quantizers
+quantising	1	quantizing
+ravelled	1	raveled
+ravelling	1	raveling
+reacclimatise	1	reacclimatize
+reauthorisation	1	reauthorization
+reauthorised	1	reauthorized
+recategorise	1	recategorize
+recentralise	1	recentralize
+recentre	1	recenter
+recolouring	1	recoloring
+recrystallise	1	recrystallize
+recrystallises	1	recrystallizes
+renormalises	1	renormalizes
+resynchronises	1	resynchronizes
+resynthesised	1	resynthesized
+rhapsodise	1	rhapsodize
+rhapsodised	1	rhapsodized
+rhapsodising	1	rhapsodizing
+ritualise	1	ritualize
+routinised	1	routinized
+routinising	1	routinizing
+rumour's	1	rumor's
+rumouring	1	rumoring
+rumourmongers	1	rumormongers
+sabre's	1	saber's
+sanitiser	1	sanitizer
+scandalises	1	scandalizes
+scrutinisation	1	scrutinization
+sensationalises	1	sensationalizes
+sensitises	1	sensitizes
+sentimentalisation	1	sentimentalization
+sentimentalise	1	sentimentalize
+sermonised	1	sermonized
+signalises	1	signalizes
+sniveller	1	sniveler
+snorkelled	1	snorkeled
+solemnises	1	solemnizes
+soliloquising	1	soliloquizing
+spectre's	1	specter's
+spiraeas	1	spireas
+stabiliser's	1	stabilizer's
+steriliser	1	sterilizer
+subsidisations	1	subsidizations
+suburbanising	1	suburbanizing
+symmetrise	1	symmetrize
+symmetrised	1	symmetrized
+tantalised	1	tantalized
+tantalises	1	tantalizes
+tasselling	1	tasseling
+tenderised	1	tenderized
+tenderising	1	tenderizing
+theorisations	1	theorizations
+trammelled	1	trammeled
+trammelling	1	trammeling
+tranquillise	1	tranquillize
+tranquillises	1	tranquillizes
+tranquillising	1	tranquillizing
+traumatises	1	traumatizes
+tyrannises	1	tyrannizes
+uncolonised	1	uncolonized
+unharmonised	1	unharmonized
+unindustrialised	1	unindustrialized
+unionises	1	unionizes
+universalises	1	universalizes
+unmechanised	1	unmechanized
+utilisations	1	utilizations
+vapour's	1	vapor's
+vectorisation	1	vectorization
+verbaliser	1	verbalizer
+vitalisation	1	vitalization
+vitalises	1	vitalizes
+volatilise	1	volatilize
+volatilising	1	volatilizing
+vulcanisation	1	vulcanization
+vulgarise	1	vulgarize
+weaselled	1	weaseled
+womanised	1	womanized
+yodelled	1	yodeled

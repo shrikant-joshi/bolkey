@@ -28,6 +28,8 @@ import android.widget.TextView
 interface SettingsHost {
     fun open(intent: Intent)
     fun pickFolder(requestCode: Int)
+    /** Pick a folder, starting the picker at [initial] when the phone allows it. */
+    fun pickFolderAt(requestCode: Int, initial: Uri?) = pickFolder(requestCode)
     fun askMic()
     fun restart()
     fun runOnUi(f: () -> Unit)
@@ -44,12 +46,15 @@ interface SettingsHost {
  * the way keyboard apps usually lay settings out.
  */
 class SettingsUi(private val ctx: Context, private val host: SettingsHost) {
-    enum class Screen(val title: String) { MAIN("Bolkey"), MODELS("Voice models"), VOICE("Voice"), TYPING("Typing"), LANGUAGES("Languages"), SHORTCUTS("Snippets"), LOOK("Look and feel"), ABOUT("About"), CALIBRATE("Tap accuracy"), LEARNED("Learned words"), BACKUP("Backup"), NOTES("Quick Note") }
+    enum class Screen(val title: String) { MAIN("Bolkey"), MODELS("Voice models"), VOICE("Voice"), TYPING("Typing"), LANGUAGES("Languages"), SHORTCUTS("Snippets"), LOOK("Look and feel"), ABOUT("About"), CALIBRATE("Tap accuracy"), LEARNED("Learned words"), BACKUP("Backup"), NOTES("Quick Note"), CLEANUP("Clean-up"), CRASHES("Crash log") }
 
     private val pal = Palette(ctx)
     private val prefs = Prefs(ctx)
     private val hub = EngineHub(ctx)
-    private val downloads = Downloads(ctx, hub.appModelsDir) { hub.modelsDir }
+    private val downloads = Downloads(ctx, hub.modelsDir)
+    private val cleaner = Cleaner(ctx)
+    /** Every model the Downloads poll watches: voice and Clean-up. */
+    private fun allSpecs() = hub.specs() + cleaner.specs()
     private val handler = Handler(Looper.getMainLooper())
 
     var screen = Screen.MAIN
@@ -77,8 +82,8 @@ class SettingsUi(private val ctx: Context, private val host: SettingsHost) {
 
     private val poll = object : Runnable {
         override fun run() {
-            if (screen == Screen.MODELS || screen == Screen.MAIN) render()
-            if (hub.specs().any { downloads.isActive(it) }) handler.postDelayed(this, 1000)
+            if (screen == Screen.MODELS || screen == Screen.MAIN || screen == Screen.CLEANUP) render()
+            if (allSpecs().any { downloads.isActive(it) }) handler.postDelayed(this, 1000)
         }
     }
 
@@ -89,8 +94,11 @@ class SettingsUi(private val ctx: Context, private val host: SettingsHost) {
         render()
     }
 
-    fun resume() { handler.removeCallbacks(poll); handler.post(poll) }
-    fun pause() = handler.removeCallbacks(poll)
+    fun resume() {
+        handler.removeCallbacks(poll); handler.post(poll)
+        Cleanup.listeners.remove(speedListener); Cleanup.listeners.add(speedListener)
+    }
+    fun pause() { handler.removeCallbacks(poll); Cleanup.listeners.remove(speedListener) }
 
     /** Go to a sub-screen. */
     fun show(s: Screen) { screen = s; notice = null; render(); scroll.scrollTo(0, 0) }
@@ -98,7 +106,9 @@ class SettingsUi(private val ctx: Context, private val host: SettingsHost) {
     /** System back: sub-screen to main. Returns false on main, so the Activity closes. */
     fun back(): Boolean {
         if (screen == Screen.MAIN) return false
+        if (screen == Screen.LEARNED) { learnedAll = null; learnedSel.clear(); learnedUndo = null; learnedQuery = ""; learnedJunkOnly = false }
         if (screen == Screen.CALIBRATE || screen == Screen.LEARNED) { calib = null; show(Screen.TYPING); return true }
+        if (screen == Screen.CRASHES) { show(Screen.ABOUT); return true }
         show(Screen.MAIN); return true
     }
 
@@ -106,6 +116,7 @@ class SettingsUi(private val ctx: Context, private val host: SettingsHost) {
         val y = scroll.scrollY
         header.removeAllViews(); body.removeAllViews()
         calibKeys?.let { root.removeView(it) }; calibKeys = null
+        learnedBar?.let { root.removeView(it) }; learnedBar = null
         if (screen == Screen.MAIN) {
             header.setPadding(pal.dp(4), pal.dp(24), 0, pal.dp(4))
             header.addView(label("Bolkey", 32f, pal.text, medium = true))
@@ -128,6 +139,8 @@ class SettingsUi(private val ctx: Context, private val host: SettingsHost) {
             Screen.LEARNED -> learnedWords()
             Screen.BACKUP -> backup()
             Screen.NOTES -> notes()
+            Screen.CLEANUP -> cleanup()
+            Screen.CRASHES -> crashes()
         }
         scroll.post { scroll.scrollTo(0, y) }
     }
@@ -148,6 +161,8 @@ class SettingsUi(private val ctx: Context, private val host: SettingsHost) {
                 step(c, 2, "Turn on Bolkey", enabled, "Open") { host.open(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)) }
                 step(c, 3, "Switch to Bolkey", current, "Switch") { imm?.showInputMethodPicker() }
             }
+        } else if (model == null && prefs.modelFolder != null) {
+            body.addView(banner("Your voice models are in a folder Bolkey can no longer read. Open Voice models, then Storage, to copy them in."))
         } else if (model == null) {
             body.addView(banner("Bolkey is on. Download a voice model to start talking."))
         }
@@ -165,6 +180,7 @@ class SettingsUi(private val ctx: Context, private val host: SettingsHost) {
             navRow(c, R.drawable.ic_keyboard, "Typing", typingSummary()) { show(Screen.TYPING) }
             navRow(c, R.drawable.ic_language, "Languages", LangPacks.languages(ctx).joinToString(", ") { it.short }) { show(Screen.LANGUAGES) }
             navRow(c, R.drawable.ic_mic, "Quick Note", "One tap to dictate a note. " + if (prefs.notesFolder == null) "Pick a folder" else "Saved to your folder") { show(Screen.NOTES) }
+            if (Cleaner.supported) navRow(c, R.drawable.ic_auto_fix, "Clean-up", cleanupSummary()) { show(Screen.CLEANUP) }
             navRow(c, R.drawable.ic_text_snippet, "Snippets", prefs.shortcuts.size.let { if (it == 0) "Your address, email and more, one tap away" else "$it saved" }) { show(Screen.SHORTCUTS) }
             navRow(c, R.drawable.ic_palette, "Look and feel", lookSummary()) { show(Screen.LOOK) }
             navRow(c, R.drawable.ic_settings_backup_restore, "Backup", "Save what Bolkey learned to a file") { show(Screen.BACKUP) }
@@ -286,11 +302,11 @@ class SettingsUi(private val ctx: Context, private val host: SettingsHost) {
     }
 
     /** One compact line per model: state mark, name and facts, one trailing action. */
-    private fun modelRow(card: LinearLayout, s: EngineSpec, inUse: Boolean) {
+    private fun modelRow(card: LinearLayout, s: EngineSpec, inUse: Boolean, pick: (EngineSpec) -> Unit = { hub.selectedId = it.id }) {
         val ready = s.missing(hub.modelsDir).isEmpty()
         val p = downloads.progress(s)
         val downloading = p != null && p.active
-        val row = rowFrame(card, onClick = if (ready && !inUse) ({ hub.selectedId = s.id; render() }) else null)
+        val row = rowFrame(card, onClick = if (ready && !inUse) ({ pick(s); render() }) else null)
         if (ready) row.addView(ImageView(ctx).apply {
             setImageResource(if (inUse) R.drawable.ic_check_circle else R.drawable.ic_radio_button_unchecked)
             imageTintList = ColorStateList.valueOf(if (inUse) pal.accent else pal.muted)
@@ -321,26 +337,30 @@ class SettingsUi(private val ctx: Context, private val host: SettingsHost) {
     }
 
     private fun storage() {
-        val folder = prefs.modelFolder
-        val allFiles = EngineHub.hasAllFiles()
+        val old = prefs.modelFolder
         section("Storage") { c ->
             switchRow(c, "Download on Wi-Fi only", null, prefs.wifiOnly) { prefs.wifiOnly = it }
-            if (folder == null) {
-                actionRow(c, "Keep models in my own folder", "They survive an uninstall. Needs All files access.", if (busy) null else "Choose") {
-                    if (!allFiles) askAllFiles() else host.pickFolder(PICK_MODEL_FOLDER)
-                }
-            } else {
-                actionRow(c, "Models folder", folder.removePrefix("/storage/emulated/0/"), if (busy) null else "Change") { host.pickFolder(PICK_MODEL_FOLDER) }
-                if (!allFiles) actionRow(c, "All files access is off", "Bolkey can't read that folder right now.", "Turn on") { askAllFiles() }
-                if (!busy) actionRow(c, "Keep models inside Bolkey instead", null, "Switch") {
-                    prefs.modelFolder = null
-                    notice = "Models now live inside Bolkey. To bring yours back, import $folder."
-                    render()
-                }
-            }
+            if (old != null) oldFolderRows(c, old)
             actionRow(c, "Import model files", "Copy model folders you already have.", if (busy) null else "Import") { host.pickFolder(PICK_IMPORT) }
             storageStatus?.let { info(c, it, accent = true) }
         }
+    }
+
+    /**
+     * Until 0.7.14, models could be used in place from a folder of the user's own, with All files
+     * access. Bolkey no longer asks for that permission, so it can no longer read that folder: offer
+     * to copy the models in (the folder picker opens there), or to forget the folder.
+     */
+    private fun oldFolderRows(c: LinearLayout, old: String) {
+        val shown = old.removePrefix("/storage/emulated/0/")
+        info(c, "Your models were in $shown. Bolkey no longer has access to all files, so it can't read them there. Import copies them into Bolkey (they need the same space again). You can delete that folder afterwards.", accent = true)
+        actionRow(c, "Copy models from $shown", null, if (busy) null else "Import") {
+            val start = runCatching {
+                android.provider.DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:$shown")
+            }.getOrNull()
+            host.pickFolderAt(PICK_IMPORT, start)
+        }
+        actionRow(c, "Forget that folder", "Download the models again instead.", if (busy) null else "Forget") { prefs.modelFolder = null; render() }
     }
 
     private fun startDownload(s: EngineSpec) {
@@ -359,47 +379,20 @@ class SettingsUi(private val ctx: Context, private val host: SettingsHost) {
             .show()
     }
 
-    private fun askAllFiles() {
-        if (android.os.Build.VERSION.SDK_INT < 30) { notice = "Using models from your own folder needs Android 11 or later."; render(); return }
-        notice = "Turn on \"Allow access to manage all files\" for Bolkey, then come back and choose the folder."
-        render()
-        host.open(Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:${ctx.packageName}")))
-    }
-
     /** Called by the Activity with a folder the user picked. */
     fun onFolderPicked(requestCode: Int, tree: Uri) {
         if (requestCode == PICK_NOTES_FOLDER) return useNotesFolder(tree)
-        if (requestCode == PICK_MODEL_FOLDER) useFolder(tree) else if (requestCode == PICK_IMPORT) import(tree)
+        if (requestCode == PICK_IMPORT) import(tree)
     }
 
     private fun import(uri: Uri) = work("Starting import…") { report ->
         val names = ModelImport(ctx.contentResolver, hub.modelsDir, report).run(uri)
-        "Imported ${names.joinToString(", ")}. You can delete the copy in that folder now."
-    }
-
-    /** Switch to a user folder. Models already inside Bolkey move there (no second copy). */
-    private fun useFolder(tree: Uri) {
-        val docId = android.provider.DocumentsContract.getTreeDocumentId(tree)
-        if (!docId.startsWith("primary:")) { notice = "Pick a folder on the phone's main storage, not an SD card."; render(); return }
-        val dest = java.io.File(android.os.Environment.getExternalStorageDirectory(), docId.removePrefix("primary:"))
-        val from = hub.modelsDir
-        if (from.absoluteFile == dest.absoluteFile) return
-        work("Moving models to ${dest.path}…") {
-            dest.mkdirs()
-            check(dest.canWrite()) { "Bolkey can't write to ${dest.path}" }
-            val moved = from.listFiles { f -> f.isDirectory }.orEmpty().map { d ->
-                val target = java.io.File(dest, d.name)
-                if (target.exists()) {
-                    // Already there (e.g. copied by hand): copy only if something differs.
-                    val same = d.walkTopDown().filter { it.isFile }.all { f -> java.io.File(target, f.relativeTo(d).path).length() == f.length() }
-                    if (!same) d.copyRecursively(target, overwrite = true)
-                    d.deleteRecursively()
-                } else if (!d.renameTo(target)) { d.copyRecursively(target, overwrite = true); d.deleteRecursively() }
-                d.name
-            }
-            prefs.modelFolder = dest.path
-            if (moved.isEmpty()) "Models now live in ${dest.path}." else "Moved ${moved.joinToString(", ")} to ${dest.path}."
-        }
+        // Check the copies of known models against their SHA-256 before anyone loads them.
+        val known = allSpecs().filter { it.dir in names }
+        val bad = known.flatMap { sp -> report("Checking ${sp.name}…"); Checksum.bad(sp, hub.modelsDir).map { "${sp.name}: $it" } }
+        prefs.modelFolder = null   // the old in-place folder (if any) is copied in now
+        if (bad.isNotEmpty()) "Imported ${names.joinToString(", ")}, but these files are damaged: ${bad.joinToString("; ")}. Delete those models and download them again."
+        else "Imported ${names.joinToString(", ")}. You can delete the copy in that folder now."
     }
 
     /** Run a storage job off the main thread, showing progress in the Storage card. */
@@ -449,6 +442,7 @@ class SettingsUi(private val ctx: Context, private val host: SettingsHost) {
         }
         section("Suggestions", "Words you type often are learned on this phone and never leave it.") { c ->
             switchRow(c, "Word suggestions", "Tap a word above the keys to use it", prefs.suggestions) { prefs.suggestions = it }
+            choiceRow(c, "English spelling", listOf("US (color)" to "us", "UK (colour)" to "uk", "India (colour, crore)" to "in"), prefs.spelling) { prefs.spelling = it }
             switchRow(c, "Fix typos as I type", "Fixes a clear slip when you press space. Backspace right after puts your word back.", prefs.autoCorrect) { prefs.autoCorrect = it }
             switchRow(c, "Emoji with suggestions", "Shows an emoji that matches the word, or the one you use most. Tap it to add it after the word.", prefs.emojiSuggest) { prefs.emojiSuggest = it }
             val spell = bolkeySpellCheckerOn(ctx)
@@ -473,23 +467,190 @@ class SettingsUi(private val ctx: Context, private val host: SettingsHost) {
 
     // --- Learned words ---
 
+    /** Learned words as read from disk, or null while loading. Tests set it directly. */
+    internal var learnedAll: List<UserWords.Entry>? = null
+    @Volatile private var learnedLoading = false
+    private var learnedQuery = ""
+    private var learnedJunkOnly = false
+    private var learnedSort = UserWords.Sort.MOST
+    internal val learnedSel = LinkedHashSet<String>()
+    /** The last delete, while its Undo is still on screen. */
+    private var learnedUndo: UserWords.Removed? = null
+    private val learnedUndoEnd = Runnable { learnedUndo = null; learnedBarPaint() }
+    /** Everything below the filter box; redrawn on each change so the box keeps focus. */
+    private val learnedPane = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+    /** Pinned to the bottom: "12 selected, Delete", or "Deleted 12 words, Undo". */
+    private var learnedBar: LinearLayout? = null
+
+    private fun loadLearned() {
+        if (learnedLoading) return
+        learnedLoading = true
+        Thread {
+            val all = runCatching { UserWords.load(ctx) }.getOrDefault(emptyList())
+            host.runOnUi { learnedLoading = false; learnedAll = all; learnedSel.retainAll(all.mapTo(HashSet()) { it.word }); if (screen == Screen.LEARNED) render() }
+        }.start()
+    }
+
     private fun learnedWords() {
-        val words = Suggest.learnedWords(ctx)
-        section(null, "Words you typed that are not in the dictionary. After you use one twice, it is suggested and never \u201Cfixed\u201D. Delete any you typed by mistake.") { c ->
-            if (words.isEmpty()) info(c, "No learned words yet.")
-            words.take(500).forEach { (w, n) ->
-                actionRow(c, w, if (n == 1) "Used once" else "Used $n times", "Delete") { Suggest.forgetWords(ctx, setOf(w)); render() }
+        val all = learnedAll ?: run { loadLearned(); emptyList() }
+        section(null, "Words you typed that are not in the dictionary. After you use one twice, it is suggested and never \u201Cfixed\u201D. Tap words to select them, then delete. You can undo a delete.") { c ->
+            when {
+                learnedAll == null -> info(c, "Loading\u2026")
+                all.isEmpty() -> info(c, "No learned words yet.")
             }
         }
-        if (words.isNotEmpty()) body.addView(LinearLayout(ctx).apply {
-            gravity = Gravity.END; setPadding(0, pal.dp(12), 0, 0)
-            addView(pill("Delete all", filled = true) {
-                AlertDialog.Builder(ctx).setTitle("Delete all ${words.size} learned words?")
-                    .setMessage("Your own typo fixes go too. This cannot be undone.")
-                    .setPositiveButton("Delete all") { _, _ -> Suggest.forgetAll(ctx); handler.postDelayed({ render() }, 200) }
-                    .setNegativeButton("Cancel", null).show()
+        if (all.isEmpty()) return
+        body.addView(EditText(ctx).apply {
+            hint = "Filter words"; setText(learnedQuery); setSelection(learnedQuery.length)
+            setSingleLine(); textSize = 16f
+            setTextColor(pal.text); setHintTextColor(pal.muted)
+            background = pal.rounded(pal.surface, 16)
+            setPadding(pal.dp(16), pal.dp(12), pal.dp(16), pal.dp(12))
+            setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_search, 0, 0, 0)
+            compoundDrawablePadding = pal.dp(12)
+            compoundDrawableTintList = ColorStateList.valueOf(pal.muted)
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = pal.dp(12) }
+            addTextChangedListener(object : android.text.TextWatcher {
+                override fun beforeTextChanged(t: CharSequence?, a: Int, b: Int, c: Int) {}
+                override fun onTextChanged(t: CharSequence?, a: Int, b: Int, c: Int) {}
+                override fun afterTextChanged(e: android.text.Editable?) { learnedQuery = e?.toString() ?: ""; learnedPaneFill() }
             })
         })
+        (learnedPane.parent as? ViewGroup)?.removeView(learnedPane)
+        body.addView(learnedPane)
+        learnedPaneFill()
+        learnedBar = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            background = pal.rounded(pal.text, 16); elevation = pal.dp(6).toFloat()
+            setPadding(pal.dp(20), pal.dp(8), pal.dp(8), pal.dp(8))
+        }
+        root.addView(learnedBar, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM).apply {
+            setMargins(pal.dp(16), 0, pal.dp(16), pal.dp(16))
+        })
+        learnedBarPaint()
+    }
+
+    private fun learnedPaneFill() {
+        val pane = learnedPane; pane.removeAllViews()
+        val all = learnedAll ?: return
+        val junk = all.count { it.junk != null }
+        val shown = UserWords.view(all, learnedQuery, learnedJunkOnly, learnedSort)
+        fun chip(t: String, on: Boolean, f: () -> Unit) = pill(t, filled = on, f).apply {
+            (layoutParams as LinearLayout.LayoutParams).apply { marginStart = 0; marginEnd = pal.dp(8) }
+        }
+        pane.addView(android.widget.HorizontalScrollView(ctx).apply {
+            isHorizontalScrollBarEnabled = false
+            setPadding(0, pal.dp(12), 0, 0)
+            addView(LinearLayout(ctx).apply {
+                orientation = LinearLayout.HORIZONTAL
+                addView(chip("All %,d".format(all.size), !learnedJunkOnly) { learnedJunkOnly = false; learnedPaneFill() })
+                addView(chip("Likely junk %,d".format(junk), learnedJunkOnly) { learnedJunkOnly = true; learnedPaneFill() })
+                addView(chip("Sort: ${learnedSort.label}", false) {
+                    val opts = UserWords.Sort.values()
+                    AlertDialog.Builder(ctx).setTitle("Sort learned words")
+                        .setSingleChoiceItems(opts.map { it.label }.toTypedArray(), learnedSort.ordinal) { d, i -> learnedSort = opts[i]; d.dismiss(); learnedPaneFill() }
+                        .setNegativeButton("Cancel", null).show()
+                })
+            })
+        })
+        if (learnedJunkOnly) pane.addView(label("Words typed only once, near misses of common words, and two words run together. Check before you delete: names and slang can land here too.", 14f, pal.muted).apply {
+            setPadding(pal.dp(16), pal.dp(12), pal.dp(16), 0)
+        })
+        val allShownOn = shown.isNotEmpty() && shown.all { it.word in learnedSel }
+        pane.addView(LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            setPadding(pal.dp(16), pal.dp(12), 0, pal.dp(8))
+            addView(label(if (shown.size == all.size) "%,d words".format(all.size) else "%,d of %,d words".format(shown.size, all.size), 14f, pal.muted).apply { layoutParams = weighted() })
+            if (shown.isNotEmpty()) addView(pill(if (allShownOn) "Select none" else "Select all %,d".format(shown.size), filled = false) {
+                if (allShownOn) shown.forEach { learnedSel.remove(it.word) } else shown.forEach { learnedSel.add(it.word) }
+                learnedUndo = null; learnedPaneFill()
+            })
+        })
+        val card = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; background = pal.rounded(pal.surface, 16); clipToOutline = true }
+        val today = UserWords.today()
+        if (shown.isEmpty()) info(card, if (learnedJunkOnly && learnedQuery.isBlank()) "Nothing looks like junk." else "No words match.")
+        shown.take(MAX_ROWS).forEach { e ->
+            val on = e.word in learnedSel
+            val row = rowFrame(card) { if (!learnedSel.remove(e.word)) learnedSel.add(e.word); learnedUndo = null; learnedPaneFill() }
+            row.addView(ImageView(ctx).apply {
+                setImageResource(if (on) R.drawable.ic_check_circle else R.drawable.ic_radio_button_unchecked)
+                imageTintList = ColorStateList.valueOf(if (on) pal.accent else pal.muted)
+                contentDescription = if (on) "Selected" else "Not selected"
+                layoutParams = LinearLayout.LayoutParams(pal.dp(24), pal.dp(24)).apply { marginEnd = pal.dp(16) }
+            })
+            row.addView(texts(e.word, UserWords.summary(e, today)))
+        }
+        if (shown.size > MAX_ROWS) info(card, "Showing the first %,d. Filter or sort to see the rest. Select all still covers all %,d.".format(MAX_ROWS, shown.size))
+        pane.addView(card)
+
+        pane.addView(sectionLabel("More ways to clean up"))
+        val more = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; background = pal.rounded(pal.surface, 16); clipToOutline = true }
+        actionRow(more, "Select by how often used", "For example every word used only once, or 3 times or fewer", "Choose") { pickByCount(all) }
+        actionRow(more, "Delete all", "Every learned word and your own typo fixes. You can undo right after.", "Delete all") {
+            AlertDialog.Builder(ctx).setTitle("Delete all %,d learned words?".format(all.size))
+                .setMessage("Your own typo fixes go too. You can undo this for a few seconds after.")
+                .setPositiveButton("Delete all") { _, _ -> deleteLearned(all.mapTo(HashSet()) { it.word }, everything = true) }
+                .setNegativeButton("Cancel", null).show()
+        }
+        pane.addView(more)
+        // Room so the pinned bar never hides the last row.
+        pane.addView(View(ctx), LinearLayout.LayoutParams(1, pal.dp(80)))
+        learnedBarPaint()
+    }
+
+    private fun pickByCount(all: List<UserWords.Entry>) {
+        val opts = listOf(1 to true, 2 to true, 3 to true, 5 to true, 10 to false, 25 to false, 50 to false)
+            .map { (n, fewer) -> Triple(n, fewer, UserWords.byCount(all, n, fewer)) }
+            .filter { it.third.isNotEmpty() }
+        if (opts.isEmpty()) return
+        val names = opts.map { (n, fewer, w) ->
+            val what = when { n == 1 && fewer -> "Used once"; fewer -> "Used $n times or fewer"; else -> "Used $n times or more" }
+            "$what (%,d)".format(w.size)
+        }
+        AlertDialog.Builder(ctx).setTitle("Select words")
+            .setItems(names.toTypedArray()) { _, i ->
+                val (_, fewer, words) = opts[i]
+                learnedSel.clear(); learnedSel.addAll(words)
+                learnedQuery = ""; learnedJunkOnly = false
+                learnedSort = if (fewer) UserWords.Sort.LEAST else UserWords.Sort.MOST
+                learnedUndo = null; render()
+            }
+            .setNegativeButton("Cancel", null).show()
+    }
+
+    private fun deleteLearned(words: Set<String>, everything: Boolean = false) {
+        val removed = UserWords.delete(ctx, words, everything)
+        learnedAll = learnedAll?.filter { it.word !in words }
+        learnedSel.removeAll(words)
+        learnedUndo = removed.takeIf { it.lines.isNotEmpty() }
+        handler.removeCallbacks(learnedUndoEnd); handler.postDelayed(learnedUndoEnd, UNDO_MS)
+        learnedPaneFill()
+    }
+
+    private fun learnedBarPaint() {
+        val bar = learnedBar ?: return
+        bar.removeAllViews()
+        val undo = learnedUndo
+        fun text(t: String) = label(t, 15f, pal.bg, medium = true).apply { layoutParams = weighted() }
+        fun action(t: String, filled: Boolean, f: () -> Unit) = pill(t, filled, f).apply {
+            if (!filled) { setTextColor(pal.bg); background = pal.keyBg(android.graphics.Color.TRANSPARENT, 20) }
+        }
+        when {
+            undo != null -> {
+                bar.addView(text(if (undo.words == 1) "Deleted 1 word" else "Deleted %,d words".format(undo.words)))
+                bar.addView(action("Undo", filled = true) {
+                    handler.removeCallbacks(learnedUndoEnd); learnedUndo = null
+                    UserWords.restore(ctx, undo)
+                    learnedAll = null; loadLearned(); learnedBarPaint()
+                })
+            }
+            learnedSel.isNotEmpty() -> {
+                bar.addView(text("%,d selected".format(learnedSel.size)))
+                bar.addView(action("Clear", filled = false) { learnedSel.clear(); learnedPaneFill() })
+                bar.addView(action("Delete", filled = true) { deleteLearned(learnedSel.toSet()) })
+            }
+        }
+        bar.visibility = if (bar.childCount > 0) View.VISIBLE else View.GONE
     }
 
     // --- Tap calibration ---
@@ -543,7 +704,7 @@ class SettingsUi(private val ctx: Context, private val host: SettingsHost) {
         // At the bottom, full width and the keyboard's own height, so the keys are where they are when typing.
         val h = pal.dp(232 * prefs.height * rows)
         calibKeys = FrameLayout(ctx).apply {
-            setBackgroundColor(pal.bg); setPadding(pal.dp(3), pal.dp(2), pal.dp(3), pal.dp(4))
+            setBackgroundColor(pal.bg); setPadding(pal.dp(3), pal.dp(2), pal.dp(3), pal.dp(4 + prefs.bottomGap))
             addView(q, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, h))
         }
         root.addView(calibKeys, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM))
@@ -563,7 +724,14 @@ class SettingsUi(private val ctx: Context, private val host: SettingsHost) {
         val installed = LangPacks.installed(ctx)
         section("On this phone", "Tap the globe key above the keys to switch. In Hindi and Marathi, type in English letters (namaste) and get Devanagari (नमस्ते). Other languages add their words to suggestions and autocorrect, with accents (esta gives está).") { c ->
             info(c, "English: built in")
-            installed.forEach { p -> actionRow(c, p.name, "Installed", "Remove") { LangPacks.remove(ctx, p.id); if (prefs.language == p.id) prefs.language = "en"; render() } }
+            installed.forEach { p ->
+                actionRow(c, p.name, "Installed", "Remove") { LangPacks.remove(ctx, p.id); if (prefs.language == p.id) prefs.language = "en"; render() }
+                // A bigger word list came out since this pack was downloaded.
+                if (LangPacks.outdated(ctx, p)) {
+                    if (packBusy == p.id) actionRow(c, "Bigger word list", "Downloading ${p.size}…", null) {}
+                    else actionRow(c, "Bigger word list", "More words and suggestions, ${p.size}", if (packBusy == null) "Update" else null) { downloadPack(p) }
+                }
+            }
         }
         fun available(title: String, list: List<LangPacks.Info>) {
             val todo = list.filter { it !in installed }
@@ -695,6 +863,7 @@ class SettingsUi(private val ctx: Context, private val host: SettingsHost) {
         section(null) { c ->
             choiceRow(c, "Theme", listOf("System" to "system", "Light" to "light", "Dark" to "dark"), prefs.theme) { prefs.theme = it; host.restart() }
             choiceRow(c, "Keyboard height", listOf("Short" to 0.85f, "Normal" to 1f, "Tall" to 1.15f, "Extra tall" to 1.3f), prefs.height) { prefs.height = it }
+            choiceRow(c, "Space above navigation bar", listOf("None" to 0, "Small" to 12, "Large" to 24), prefs.bottomGap) { prefs.bottomGap = it }
             choiceRow(c, "One-handed", listOf("Off" to 0, "Keys on the left" to 1, "Keys on the right" to 2), prefs.oneHand) { prefs.oneHand = it }
         }
         section("Feedback") { c ->
@@ -708,25 +877,64 @@ class SettingsUi(private val ctx: Context, private val host: SettingsHost) {
         val version = runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName }.getOrNull() ?: "?"
         section(null) { c ->
             info(c, "Bolkey $version")
-            info(c, "What you say is turned into text on this phone. Bolkey uses the internet only to download models and language packs.")
+            info(c, "What you say and type stays on this phone. Bolkey goes online only when you ask: to download models (Hugging Face) and language packs (GitHub), to check the model list, and for web search (DuckDuckGo). No ads, no tracking, no automatic reports.")
         }
-        section("Problem reports", "If Bolkey froze or crashed, Android keeps a short note on why. Save it to Downloads and share it, so the cause can be found.") { c ->
+        section("Problem reports") { c ->
             val list = Health.problems(ctx)
-            if (list.isEmpty()) info(c, "No freezes or crashes recorded.")
-            list.take(3).forEach { info(c, Health.describe(it)) }
-            actionRow(c, "Save a report", "A text file in Downloads. Nothing is sent.", "Save") {
-                notice = Health.save(ctx)?.let { "Saved $it to Downloads." } ?: "Could not save the report."
-                render()
+            val saved = Health.savedCrashes(ctx)
+            val sum = when {
+                list.isEmpty() && saved == 0 -> "No freezes or crashes recorded."
+                list.isNotEmpty() -> "Last: ${Health.describe(list.first())}"
+                else -> "$saved crash${if (saved == 1) "" else "es"} saved."
             }
+            navRow(c, R.drawable.ic_info, "Crash log", "$sum Kept on this phone only.") { show(Screen.CRASHES) }
         }
         section("Licences") { c ->
             hub.specs().filter { it.license.isNotBlank() }.forEach { info(c, "${it.name}: ${it.license}") }
             info(c, "Speech runtime: sherpa-onnx (Apache 2.0) with ONNX Runtime (MIT)")
-            info(c, "Kotlin standard library: Apache 2.0")
+            cleaner.specs().filter { it.license.isNotBlank() }.forEach { info(c, "${it.name} (Clean-up): ${it.license}") }
+            info(c, "Clean-up runtime: AI Chat by Arm (Apache 2.0) with llama.cpp (MIT) and KleidiAI (Apache 2.0)")
+            info(c, "Kotlin standard library and kotlinx.coroutines: Apache 2.0")
             info(c, "Icons: Material Symbols, Apache 2.0")
             info(c, "Emoji order, names and search words: Unicode emoji data and CLDR, Unicode License v3")
             info(c, "English word list: Android Open Source Project, Apache License 2.0")
             info(c, "Language packs: AI4Bharat Aksharantar (CC BY 4.0) spellings and Leipzig Corpora Collection word counts (CC BY 4.0; Goldhahn, Eckart and Quasthoff, LREC 2012)")
+        }
+    }
+
+    // --- Crash log ---
+
+    /**
+     * What Bolkey and Android noted about freezes and crashes, shown in full: the exact text that
+     * Share and Save hand over. Nothing leaves the phone unless the user shares it.
+     */
+    private fun crashes() {
+        val text = Health.report(ctx)
+        section(null, "When Bolkey crashes, it saves the technical details on this phone. Android also keeps a short list of why the app stopped. Nothing is sent anywhere. To help fix a problem, share the log with the developer. Read it first: below is exactly what gets shared.") { c ->
+            actionRow(c, "Share the log", "Opens the share sheet. You pick the app and send it yourself.", "Share") {
+                runCatching { host.open(Health.shareIntent(ctx)) }.onFailure { notice = "Could not share: ${EngineHub.describe(it)}"; render() }
+            }
+            actionRow(c, "Save to Downloads", "A text file you can attach anywhere.", "Save") {
+                notice = Health.save(ctx)?.let { "Saved $it to Downloads." } ?: "Could not save the log."
+                render()
+            }
+            if (Health.savedCrashes(ctx) > 0) actionRow(c, "Clear saved crashes", "Android's own list clears itself over time.", "Clear") {
+                AlertDialog.Builder(ctx)
+                    .setMessage("Delete the saved crash details?")
+                    .setPositiveButton("Delete") { _, _ -> Health.clear(ctx); notice = "Saved crashes deleted."; render() }
+                    .setNegativeButton("Keep", null)
+                    .show()
+            }
+        }
+        // Long freeze dumps can run to hundreds of KB: show the start in full, then the end.
+        val shown = if (text.length <= MAX_LOG_SHOWN) text
+            else text.take(MAX_LOG_SHOWN / 2) + "\n\n[… ${(text.length - MAX_LOG_SHOWN) / 1000} KB not shown here, but included when you share or save …]\n\n" + text.takeLast(MAX_LOG_SHOWN / 2)
+        section("The log") { c ->
+            c.addView(TextView(ctx).apply {
+                this.text = shown; textSize = 12f; setTextColor(pal.text)
+                typeface = Typeface.MONOSPACE; setTextIsSelectable(true)
+                setPadding(pal.dp(16), pal.dp(12), pal.dp(16), pal.dp(12))
+            })
         }
     }
 
@@ -770,6 +978,99 @@ class SettingsUi(private val ctx: Context, private val host: SettingsHost) {
     }
 
     // --- UI kit: section label + rounded card of rows ---
+
+    // --- Clean-up: a small text model tidies a Quick Note, on the phone ---
+
+    private fun cleanupSummary(): String {
+        val active = cleaner.specs().firstOrNull { downloads.isActive(it) }
+        return when {
+            active != null -> "Downloading ${active.name}…"
+            else -> cleaner.current()?.let { "Tidy a note with ${it.name}" } ?: "Tidy a rambling note. Needs a model"
+        }
+    }
+
+    /** Last speed test, kept while Settings is open. */
+    private var speed: Cleanup.Run? = null
+    private val speedListener: () -> Unit = {
+        val r = Cleanup.current
+        if (r != null && r.original == SPEED_SAMPLE) speed = r
+        if (screen == Screen.CLEANUP) render()
+    }
+
+    private fun cleanup() {
+        section(null) { c ->
+            info(c, "After a Quick Note, or in the keyboard's top bar (the wand), tap Clean up. A small language model on this phone removes filler words and false starts, and rewrites the text in the style you pick (Tidy keeps your words). You see both versions side by side and pick one. Nothing leaves the phone, and nothing is saved until you tap Save.")
+        }
+        val style = CleanupStyle.of(prefs.cleanupStyle)
+        section("Style", "How Clean-up rewrites your text. You can also switch style on the Clean-up screen. Every style keeps your own spelling.") { c ->
+            choiceRow(c, "Clean-up style", CleanupStyle.values().map { "${it.label}: ${it.summary}" to it.id }, style.id) { id ->
+                prefs.cleanupStyle = id
+                if (id == CleanupStyle.CUSTOM.id && prefs.cleanupCustom.isBlank()) editCustomStyle()
+            }
+            val custom = prefs.cleanupCustom
+            actionRow(c, "Custom instruction", custom.ifBlank { "Not written yet. Tell the model in plain words how you want your text." },
+                if (custom.isBlank()) "Write" else "Edit") { editCustomStyle() }
+        }
+        val specs = cleaner.specs()
+        val inUse = cleaner.current()?.id
+        section("Models", "Tap a downloaded model to use it. They need about as much memory as their size while cleaning up.") { c ->
+            specs.forEach { modelRow(c, it, it.id == inUse) { s -> cleaner.selectedId = s.id } }
+        }
+        val model = cleaner.current()
+        section("Speed test", "Cleans up a short sample note and shows how fast this phone runs the model.") { c ->
+            if (model == null) { info(c, "Download a model first."); return@section }
+            val r = speed
+            val running = r != null && (r.phase == Cleanup.Phase.LOADING || r.phase == Cleanup.Phase.WRITING)
+            actionRow(c, "Test ${model.name}", if (running) r!!.status else null, if (running) "Stop" else "Test") {
+                if (running) { Cleanup.stop(); speed = null; render(); return@actionRow }
+                Cleanup.listeners.remove(speedListener); Cleanup.listeners.add(speedListener)
+                speed = null
+                Cleanup.start(ctx, model, SPEED_SAMPLE)
+            }
+            if (r != null && !running) {
+                if (r.phase == Cleanup.Phase.FAILED) info(c, r.status, accent = true)
+                else {
+                    info(c, "${r.model}: first word after ${"%.1f".format(r.firstWordSec ?: 0.0)} s, then ${"%.1f".format(r.tokensPerSec ?: 0.0)} tokens a second. All done in ${"%.1f".format(r.totalSec ?: 0.0)} s.", accent = true)
+                    info(c, "Before: $SPEED_SAMPLE")
+                    info(c, "After: ${r.cleaned}")
+                }
+            }
+        }
+        storage()
+    }
+
+    /** Write or change the Custom Clean-up instruction. Saving it also makes Custom the style in use. */
+    private fun editCustomStyle() {
+        val box = EditText(ctx).apply {
+            hint = "For example: ${CleanupStyle.EXAMPLE}"
+            setText(prefs.cleanupCustom); setSelection(text.length)
+            minLines = 3; setTextColor(pal.text); setHintTextColor(pal.muted)
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE or android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+        }
+        val tips = label("Write short orders, one idea each: what to keep, what to change, and how it should look. The model still removes filler words and keeps your facts.", 13f, pal.muted)
+            .apply { setPadding(0, pal.dp(8), 0, 0) }
+        val frame = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(pal.dp(20), pal.dp(8), pal.dp(20), 0); addView(box); addView(tips) }
+        val d = AlertDialog.Builder(ctx).setTitle("Custom Clean-up").setView(frame)
+            .setPositiveButton("Save") { _, _ ->
+                val t = box.text.toString().trim()
+                prefs.cleanupCustom = t
+                prefs.cleanupStyle = if (t.isEmpty()) CleanupStyle.TIDY.id else CleanupStyle.CUSTOM.id
+                render()
+            }
+            .setNeutralButton("Use example", null)
+            .setNegativeButton("Cancel", null)
+            .create()
+        // Custom with nothing written means Tidy: do not leave "Custom" showing.
+        d.setOnDismissListener {
+            if (prefs.cleanupCustom.isBlank() && prefs.cleanupStyle == CleanupStyle.CUSTOM.id) prefs.cleanupStyle = CleanupStyle.TIDY.id
+            render()
+        }
+        // "Use example" fills the box and keeps the dialog open, so the user can change it.
+        d.setOnShowListener {
+            d.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener { box.setText(CleanupStyle.EXAMPLE); box.setSelection(box.text.length) }
+        }
+        d.show()
+    }
 
     private fun sectionLabel(t: String) = label(t, 14f, pal.accent, medium = true).apply { setPadding(pal.dp(16), pal.dp(24), pal.dp(16), pal.dp(8)) }
 
@@ -828,10 +1129,23 @@ class SettingsUi(private val ctx: Context, private val host: SettingsHost) {
             val states = arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf())
             thumbTintList = ColorStateList(states, intArrayOf(pal.accent, pal.muted))
             trackTintList = ColorStateList(states, intArrayOf(pal.accentSoft, pal.divider))
-            setOnCheckedChangeListener { _, v -> set(v) }
+            setOnCheckedChangeListener { _, v -> set(v); row.sendAccessibilityEvent(android.view.accessibility.AccessibilityEvent.TYPE_VIEW_CLICKED) }
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginStart = pal.dp(12) }
+            // The row speaks for the switch (title, summary, on or off), so screen readers stop once per setting.
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }
         row.addView(sw)
+        row.accessibilityDelegate = object : View.AccessibilityDelegate() {
+            override fun onInitializeAccessibilityNodeInfo(host: View, info: android.view.accessibility.AccessibilityNodeInfo) {
+                super.onInitializeAccessibilityNodeInfo(host, info)
+                info.className = Switch::class.java.name
+                info.isCheckable = true; info.isChecked = sw.isChecked
+            }
+            override fun onInitializeAccessibilityEvent(host: View, event: android.view.accessibility.AccessibilityEvent) {
+                super.onInitializeAccessibilityEvent(host, event)
+                event.className = Switch::class.java.name; event.isChecked = sw.isChecked
+            }
+        }
     }
 
     /** Shows the current value as the summary; tap opens a single-choice dialog. */
@@ -868,9 +1182,10 @@ class SettingsUi(private val ctx: Context, private val host: SettingsHost) {
         text = t; textSize = 14f; typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
         gravity = Gravity.CENTER
         setTextColor(if (filled) pal.onAccent else pal.accent)
-        background = pal.keyBg(if (filled) pal.accent else pal.accentSoft, 20)
+        // Looks 36 dp tall, but takes touches over 48 dp (the accessibility minimum).
+        background = android.graphics.drawable.InsetDrawable(pal.keyBg(if (filled) pal.accent else pal.accentSoft, 20), 0, pal.dp(6), 0, pal.dp(6))
         setPadding(pal.dp(16), 0, pal.dp(16), 0)
-        layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, pal.dp(36)).apply { marginStart = pal.dp(12) }
+        layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, pal.dp(48)).apply { marginStart = pal.dp(12) }
         setOnClickListener { f() }
     }
 
@@ -895,7 +1210,15 @@ class SettingsUi(private val ctx: Context, private val host: SettingsHost) {
     companion object {
         private const val SENTENCE = "the quick brown fox jumps over the lazy dog"
         private const val ROUNDS = 4
+        /** Rows drawn at once in Learned words; filter or sort to reach the rest. */
+        private const val MAX_ROWS = 300
+        /** How long Undo stays after deleting learned words. */
+        private const val UNDO_MS = 10_000L
+        /** Characters of the crash log drawn on screen (Share and Save always send all of it). */
+        private const val MAX_LOG_SHOWN = 40_000
         /** Ask before downloading a model bigger than this. */
         private const val BIG = 1_200_000_000L
-        const val PICK_IMPORT = 2; const val PICK_MODEL_FOLDER = 3; const val PICK_PACK = 4; const val PICK_BACKUP_SAVE = 5; const val PICK_BACKUP_OPEN = 6; const val PICK_NOTES_FOLDER = 7 }
+        /** A typical ramble for the Clean-up speed test (about 60 words). */
+        const val SPEED_SAMPLE = "So um I was thinking that, uh, we should probably, like, move the team meeting to Thursday, no wait, Wednesday, because, you know, Ravi is out on Thursday and and we still need to, um, finalise the budget for the podcast. Oh and also I need to buy milk and, uh, call the plumber about the, the kitchen sink."
+        const val PICK_IMPORT = 2; const val PICK_PACK = 4; const val PICK_BACKUP_SAVE = 5; const val PICK_BACKUP_OPEN = 6; const val PICK_NOTES_FOLDER = 7 }
 }

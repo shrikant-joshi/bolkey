@@ -43,6 +43,8 @@ class Onboarding(
         /** Download progress 0..1 while the model downloads, else null. */
         val progress: Float? = null,
         val problem: String? = null,
+        /** Free space where models go, in bytes; -1 if unknown. */
+        val free: Long = -1L,
     ) {
         val done get() = listOf(enabled, current, mic, model)
         val all get() = done.all { it }
@@ -54,7 +56,7 @@ class Onboarding(
     private val prefs = Prefs(ctx)
     private val sp = ctx.getSharedPreferences("bolkey", Context.MODE_PRIVATE)
     private val hub = EngineHub(ctx)
-    private val downloads = Downloads(ctx, hub.appModelsDir) { hub.modelsDir }
+    private val downloads = Downloads(ctx, hub.modelsDir)
     private val ui = Handler(Looper.getMainLooper())
     private var notice: String? = null
 
@@ -105,7 +107,8 @@ class Onboarding(
         val p = if (ready) null else model()?.let { downloads.progress(it) }?.takeIf { it.active }
         return State(enabled, current, mic, ready,
             progress = p?.let { if (it.total > 0) it.done.toFloat() / it.total else 0f },
-            problem = p?.failed)
+            problem = p?.failed,
+            free = runCatching { hub.modelsDir.apply { mkdirs() }.usableSpace }.getOrDefault(-1L))
     }
 
     fun render() {
@@ -173,8 +176,14 @@ class Onboarding(
                 m == null -> box.addView(label("No model is listed in this build.", 14f, pal.muted))
                 s.progress != null -> download(box, m, s)
                 else -> {
-                    box.addView(switchRow("Wi-Fi only", prefs.wifiOnly) { prefs.wifiOnly = it })
-                    action(box, "Download$size") { start(m) }
+                    space(box, m.sizeBytes, s.free)
+                    if (s.free >= 0 && s.free < need(m)) {
+                        action(box, "Free up space") { host.open(Intent(Settings.ACTION_INTERNAL_STORAGE_SETTINGS)) }
+                        box.addView(textButton("Check again") { render() })
+                    } else {
+                        box.addView(switchRow("Wi-Fi only", prefs.wifiOnly) { prefs.wifiOnly = it })
+                        action(box, "Download$size") { start(m) }
+                    }
                 }
             }
         }
@@ -229,9 +238,25 @@ class Onboarding(
         if (s.problem?.startsWith("download failed") == true) action(box, "Try again") { start(m) }
     }
 
+    /** Download size against free space, with a warning when the model will not fit or only just fits. */
+    private fun space(box: LinearLayout, size: Long, free: Long) {
+        if (size <= 0) return
+        val facts = "Download: ${human(size)}" + if (free >= 0) ". Free on this phone: ${human(free)}." else "."
+        box.addView(label(facts, 14f, pal.text).apply { setPadding(0, pal.dp(10), 0, 0) })
+        val warn = when {
+            free < 0 -> null
+            free < size + MARGIN -> "Not enough space. Free up at least ${human(size + MARGIN - free)}, then tap Check again."
+            free < size + LOW -> "This fits, but leaves less than 1 GB free on the phone."
+            else -> null
+        }
+        warn?.let { box.addView(label(it, 14f, pal.accent, medium = true).apply { setPadding(0, pal.dp(6), 0, 0) }) }
+    }
+
+    private fun need(m: EngineSpec) = m.sizeBytes + MARGIN
+
     private fun start(m: EngineSpec) {
         val free = hub.modelsDir.apply { mkdirs() }.usableSpace
-        if (free < m.sizeBytes + (200L shl 20)) {
+        if (free < need(m)) {
             notice = "Not enough space: ${m.name} needs ${mb(m.sizeBytes)} and ${mb(free)} is free."
             render(); return
         }
@@ -273,7 +298,7 @@ class Onboarding(
     }
 
     private fun action(box: LinearLayout, t: String, f: () -> Unit) =
-        box.addView(button(t, f), LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, pal.dp(44)).apply { topMargin = pal.dp(16) })
+        box.addView(button(t, f), LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, pal.dp(48)).apply { topMargin = pal.dp(16) })
 
     private fun button(t: String, f: () -> Unit) = TextView(ctx).apply {
         text = t; textSize = 15f; typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
@@ -288,7 +313,7 @@ class Onboarding(
         gravity = Gravity.CENTER; setTextColor(pal.accent)
         background = pal.keyBg(Color.TRANSPARENT, 20)
         setPadding(pal.dp(16), 0, pal.dp(16), 0)
-        minHeight = pal.dp(44)
+        minHeight = pal.dp(48)
         layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
         setOnClickListener { f() }
     }
@@ -317,9 +342,19 @@ class Onboarding(
     }
 
     private fun mb(bytes: Long) = "${(bytes + 500_000) / 1_000_000} MB"
+    /** 803 MB, 1.9 GB, 41 GB. */
+    private fun human(bytes: Long) = when {
+        bytes >= 10_000_000_000L -> "${bytes / 1_000_000_000} GB"
+        bytes >= 1_000_000_000L -> "%.1f GB".format(java.util.Locale.ROOT, bytes / 1e9)
+        else -> mb(bytes)
+    }
 
     companion object {
         private const val DONE = "onboarded"
+        /** Room kept free beyond the model itself (the download works in place, so no second copy). */
+        private const val MARGIN = 200L shl 20
+        /** Below this much left over, warn that the phone gets tight. */
+        private const val LOW = 1L shl 30
 
         /**
          * Show setup on launch until the user finishes or skips it. Someone who already has

@@ -392,3 +392,31 @@ class TwoColumns(private val list: LinearLayout) {
         list.addView(v)
     }
 }
+
+/**
+ * The full list of word choices (the expand button on the strip): rows of up to four short words,
+ * a long word takes two or three places. Tapping a word calls [onPick].
+ */
+fun wordGrid(ctx: Context, pal: Palette, words: List<String>, onPick: (View, String) -> Unit): LinearLayout {
+    val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(0, pal.dp(2), 0, pal.dp(2)) }
+    var row: LinearLayout? = null; var used = 4
+    for (w in words) {
+        val units = when { w.length <= 5 -> 1; w.length <= 9 -> 2; else -> 3 }
+        if (row == null || used + units > 4) {
+            // Pad a short row, so one place is the same width in every row.
+            if (row != null && used < 4) row.addView(View(ctx), LinearLayout.LayoutParams(0, 1, (4 - used).toFloat()))
+            row = LinearLayout(ctx).also { box.addView(it, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, pal.dp(48))) }
+            used = 0
+        }
+        used += units
+        row.addView(TextView(ctx).apply {
+            text = w; textSize = 18f; gravity = Gravity.CENTER; maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END
+            setTextColor(pal.text); background = pal.keyBg(pal.key)
+            contentDescription = "Use $w"
+            setOnClickListener { v -> onPick(v, w) }
+        }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, units.toFloat()).apply { val m = pal.dp(3); setMargins(m, m, m, m) })
+    }
+    if (used < 4) row?.addView(View(ctx), LinearLayout.LayoutParams(0, 1, (4 - used).toFloat()))
+    return box
+}
