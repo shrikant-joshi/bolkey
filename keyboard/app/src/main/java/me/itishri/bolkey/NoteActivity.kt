@@ -34,6 +34,7 @@ class NoteActivity : Activity() {
     private var stale: NoteSession? = null
     /** Text waiting for a folder to be picked, then saved. */
     private var saveAfterPick: String? = null
+    private val cleaner by lazy { Cleaner(this) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         Health.installCrashLog(this)
@@ -50,6 +51,26 @@ class NoteActivity : Activity() {
             override fun pickFolder() = unlocked { pickFolder(null) }
             override fun close() = finish()
             override fun settings() { startActivity(Intent(this@NoteActivity, SetupActivity::class.java)); finish() }
+            override fun cleanUp(text: String) {
+                val s = NoteSession.current ?: return
+                s.edit(text)
+                val spec = cleaner.current() ?: return
+                Cleanup.start(this@NoteActivity, spec, s.text)
+            }
+            override fun stopCleanUp() { Cleanup.stop(); render() }
+            override fun cleanupStyle(style: CleanupStyle) {
+                val original = Cleanup.current?.original ?: return
+                val spec = cleaner.current() ?: return
+                Prefs(this@NoteActivity).cleanupStyle = style.id
+                Cleanup.start(this@NoteActivity, spec, original)
+            }
+            override fun pick(text: String) {
+                val cleaned = Cleanup.current?.cleaned
+                Cleanup.stop()
+                NoteSession.current?.edit(text)
+                render()
+                sheet.say(if (text == cleaned) "Cleaned version kept. Not saved yet." else "Original kept. Not saved yet.")
+            }
         })
         setContentView(sheet.root)
         Shortcuts.publish(this)
@@ -98,12 +119,14 @@ class NoteActivity : Activity() {
     override fun onStart() {
         super.onStart()
         NoteSession.listeners.add(listener)
+        Cleanup.listeners.add(listener)
         NoteSession.levelSink = { sheet.level(it) }
         render()
     }
 
     override fun onStop() {
         NoteSession.listeners.remove(listener)
+        Cleanup.listeners.remove(listener)
         NoteSession.levelSink = null
         sheet.text()?.let { NoteSession.current?.edit(it) }   // keep edits in the draft
         super.onStop()
@@ -114,13 +137,26 @@ class NoteActivity : Activity() {
             NoteSession.startError?.let { sheet.show(NoteSheet.Shown(NoteSheet.Mode.WAITING, "", it, false)) }
             return
         }
+        // A clean-up of this note is running or waiting for the user to pick a side.
+        val c = Cleanup.current?.takeIf { it.owner == Cleanup.NOTE && it.original != SettingsUi.SPEED_SAMPLE }
+        if (c != null && s.phase != NoteSession.Phase.READY) Cleanup.stop()
+        else if (c != null) {
+            val writing = c.phase == Cleanup.Phase.LOADING || c.phase == Cleanup.Phase.WRITING
+            sheet.show(NoteSheet.Shown(if (writing) NoteSheet.Mode.CLEANING else NoteSheet.Mode.COMPARE, c.original, c.status, s.keepAudio, cleaned = c.cleaned,
+                style = c.style, styles = CleanupStyle.offered(Prefs(this).cleanupCustom)))
+            return
+        }
+        // A note is ready: get the Clean-up model ready while the user reads it.
+        val cleanModel = if (s.phase == NoteSession.Phase.READY && s.text.isNotBlank()) cleaner.current() else null
+        if (cleanModel != null && Cleanup.current == null) Cleanup.prepare(this, cleanModel)
         val store = NoteStore(this)
         val where = if (store.picked) "Saves to ${store.describe()}" else "You'll choose a folder when you save"
         sheet.show(when (s.phase) {
             NoteSession.Phase.LISTENING -> NoteSheet.Shown(NoteSheet.Mode.LISTENING, s.text, s.message.ifEmpty { "Listening… tap to stop" }, s.keepAudio)
             NoteSession.Phase.WRITING -> NoteSheet.Shown(NoteSheet.Mode.WRITING, s.text, s.message.ifEmpty { "Writing it down…" }, s.keepAudio)
             NoteSession.Phase.READY, NoteSession.Phase.SAVING ->
-                NoteSheet.Shown(NoteSheet.Mode.READY, s.text, s.message.ifEmpty { "Not saved yet" }, s.keepAudio, where = where, busy = s.phase == NoteSession.Phase.SAVING)
+                NoteSheet.Shown(NoteSheet.Mode.READY, s.text, s.message.ifEmpty { "Not saved yet" }, s.keepAudio, where = where, busy = s.phase == NoteSession.Phase.SAVING,
+                    cleanWith = cleanModel?.name)
             NoteSession.Phase.SAVED -> NoteSheet.Shown(NoteSheet.Mode.SAVED, s.text, s.message, s.keepAudio, name = s.savedAs)
             NoteSession.Phase.DISCARDED, NoteSession.Phase.FAILED -> NoteSheet.Shown(NoteSheet.Mode.WAITING, "", s.message, false)
         })
@@ -190,11 +226,25 @@ class NoteSheet(private val ctx: Context, private val pal: Palette, private val 
     interface Actions {
         fun stop(); fun dropAudio(); fun save(text: String); fun discard(); fun share(text: String); fun copy(text: String)
         fun pickFolder(); fun close(); fun settings()
+        /** Clean-up: start on [text], stop, or keep one side ([text]) and go back to the note. */
+        fun cleanUp(text: String) {}
+        fun stopCleanUp() {}
+        fun pick(text: String) {}
+        /** Clean the same note again in [style] (now the chosen style). */
+        fun cleanupStyle(style: CleanupStyle) {}
     }
     /** READY: written down, not saved; the user chooses Save, Share, Copy or Discard. SAVED: in their folder. */
-    enum class Mode { WAITING, NO_MODEL, LISTENING, WRITING, READY, SAVED }
+    /** CLEANING: the model is writing the cleaned text. COMPARE: both versions side by side, the user picks one. */
+    enum class Mode { WAITING, NO_MODEL, LISTENING, WRITING, READY, SAVED, CLEANING, COMPARE }
     data class Shown(val mode: Mode, val text: String, val status: String, val audio: Boolean,
-                     val name: String? = null, val where: String? = null, val busy: Boolean = false)
+                     val name: String? = null, val where: String? = null, val busy: Boolean = false,
+                     /** READY: the Clean-up model's name, or null to hide Clean up. */
+                     val cleanWith: String? = null,
+                     /** CLEANING and COMPARE: the cleaned text so far. */
+                     val cleaned: String = "",
+                     /** CLEANING and COMPARE: the style in use, and the styles to switch to. */
+                     val style: String? = null,
+                     val styles: List<CleanupStyle> = emptyList())
 
     private var shown: Shown? = null
 
@@ -262,8 +312,9 @@ class NoteSheet(private val ctx: Context, private val pal: Palette, private val 
         shown = v
         status.text = v.status
         // Rebuild only when the mode changes, so typing in the box is never interrupted.
-        if (old?.mode == v.mode && old.busy == v.busy && old.where == v.where) {
+        if (old?.mode == v.mode && old.busy == v.busy && old.where == v.where && old.cleanWith == v.cleanWith) {
             if (v.mode == Mode.LISTENING || v.mode == Mode.WRITING) live.text = v.text
+            if (v.mode == Mode.CLEANING || v.mode == Mode.COMPARE) { cleanedText.text = v.cleaned; originalText.text = v.text; v.style?.let { chips.show(it, v.styles) } }
             audioSwitch.setOnCheckedChangeListener(null); audioSwitch.isChecked = v.audio; hookSwitch(v)
             return
         }
@@ -293,6 +344,11 @@ class NoteSheet(private val ctx: Context, private val pal: Palette, private val 
                         setOnClickListener { if (shown?.busy != true) act.pickFolder() }
                     })
                 }
+                if (!v.busy && v.cleanWith != null) card.addView(LinearLayout(ctx).apply {
+                    orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+                    setPadding(pal.dp(4), pal.dp(10), 0, pal.dp(2))
+                    v.cleanWith?.let { m -> addView(tool(R.drawable.ic_auto_fix, "Clean up", "Clean up with $m") { act.cleanUp(box.text.toString()) }) }
+                })
                 audioSwitch.setOnCheckedChangeListener(null); audioSwitch.isChecked = v.audio; hookSwitch(v)
                 card.addView(audioRow)
                 button("Discard", false) { act.discard() }
@@ -308,8 +364,61 @@ class NoteSheet(private val ctx: Context, private val pal: Palette, private val 
                 button("Share", false) { act.share(v.text) }
                 button("Done", true) { act.close() }
             }
+            Mode.CLEANING, Mode.COMPARE -> {
+                originalText.text = v.text; cleanedText.text = v.cleaned
+                v.style?.let { st ->
+                    chips.show(st, v.styles)
+                    (chips.parent as? ViewGroup)?.removeView(chips)
+                    card.addView(chips, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, pal.dp(34)).apply { bottomMargin = pal.dp(8) })
+                }
+                card.addView(compare())
+                if (v.mode == Mode.CLEANING) button("Stop", false) { act.stopCleanUp() }
+                else {
+                    button("Keep original", false) { act.pick(v.text) }
+                    if (v.cleaned.isNotBlank()) button("Use cleaned", true) { act.pick(cleanedText.text.toString()) }
+                }
+            }
         }
         card.addView(buttons)
+    }
+
+    /** A small icon-and-word link under the note (Clean up). */
+    private fun tool(icon: Int, t: String, desc: String, f: () -> Unit) = LinearLayout(ctx).apply {
+        orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+        setPadding(0, pal.dp(4), pal.dp(20), pal.dp(4))
+        addView(android.widget.ImageView(ctx).apply {
+            setImageResource(icon); imageTintList = ColorStateList.valueOf(pal.accent)
+        }, LinearLayout.LayoutParams(pal.dp(18), pal.dp(18)).apply { marginEnd = pal.dp(6) })
+        addView(label(t, 14f, pal.accent, medium = true))
+        contentDescription = desc
+        setOnClickListener { f() }
+    }
+
+
+    private val originalText = label("", 14f, pal.text)
+    private val cleanedText = label("", 14f, pal.text)
+    private val chips = StyleChips(ctx, pal) { act.cleanupStyle(it) }
+
+    /** Original and cleaned side by side. When done, tapping a side keeps it. */
+    private fun compare() = LinearLayout(ctx).apply {
+        orientation = LinearLayout.HORIZONTAL
+        fun side(title: String, body: TextView, first: Boolean) = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            background = pal.rounded(pal.surface, 16)
+            setPadding(pal.dp(12), pal.dp(10), pal.dp(12), pal.dp(10))
+            addView(label(title, 12f, pal.muted, medium = true).apply { setPadding(0, 0, 0, pal.dp(6)) })
+            (body.parent as? ViewGroup)?.removeView(body)
+            addView(android.widget.ScrollView(ctx).apply { addView(body) },
+                LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+            contentDescription = title
+            setOnClickListener {
+                if (shown?.mode == Mode.COMPARE && body.text.isNotBlank()) act.pick(body.text.toString())
+            }
+            body.setOnClickListener { performClick() }
+            layoutParams = LinearLayout.LayoutParams(0, pal.dp(280), 1f).apply { if (first) marginEnd = pal.dp(8) }
+        }
+        addView(side("ORIGINAL", originalText, true))
+        addView(side("CLEANED", cleanedText, false))
     }
 
     private fun hookSwitch(v: Shown) {

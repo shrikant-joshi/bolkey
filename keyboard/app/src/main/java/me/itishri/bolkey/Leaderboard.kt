@@ -88,6 +88,9 @@ object Leaderboard {
         val sizes = (0 until sib.length()).map { sib.getJSONObject(it) }
             .filter { '/' !in it.optString("rfilename") }   // skips test_wavs/ and the like
             .associate { it.optString("rfilename") to it.optLong("size") }
+        // Big (LFS) files carry their SHA-256; small files have only a git hash, so they are size-checked only.
+        val shas = (0 until sib.length()).map { sib.getJSONObject(it) }
+            .associate { it.optString("rfilename") to it.optJSONObject("lfs")?.optString("sha256").orEmpty() }
         val names = sizes.keys
         val name = repo.substringAfter('/')
         val lower = name.lowercase()
@@ -138,7 +141,7 @@ object Leaderboard {
             repo = repo, revision = info.optString("sha", "main"),
             license = licence(info.optJSONObject("cardData")?.optString("license").orEmpty())
                 .ifBlank { LICENSES.entries.firstOrNull { lower.contains(it.key) }?.value ?: "" },
-            remote = files.map { RemoteFile(it, it, sizes[it]!!) },
+            remote = files.map { RemoteFile(it, it, sizes[it]!!, shas[it].orEmpty()) },
         )
     }
 

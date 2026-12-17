@@ -16,10 +16,11 @@ class EngineHub(private val ctx: Context) {
     private val prefs = Prefs(ctx)
     /** Models inside Bolkey's own storage. Removed on uninstall. */
     val appModelsDir = File(root, "models")
-    /** Where models are read from: the user's folder if chosen and allowed, else app storage. */
-    val modelsDir: File get() = prefs.modelFolder?.takeIf { hasAllFiles() }?.let(::File) ?: appModelsDir
-
-    fun usingFolder() = prefs.modelFolder != null && hasAllFiles()
+    /**
+     * Where models are read from: always Bolkey's own storage. (Until 0.7.14 a user folder could be
+     * used in place with All files access; that permission is gone, see [Prefs.modelFolder].)
+     */
+    val modelsDir: File get() = appModelsDir
     private var closed = false
     private val main = Handler(Looper.getMainLooper())
     private val worker get() = sharedWorker
@@ -78,6 +79,7 @@ class EngineHub(private val ctx: Context) {
         loaded?.let { if (it.spec == spec) return it }
         runCatching { loaded?.close() }; loaded = null
         System.gc()
+        Checksum.verify(spec, modelsDir)   // a damaged file can crash native code: check first (fast after the first time)
         return OfflineEngine(spec, modelsDir).also { loaded = it }
     }
 
@@ -93,10 +95,6 @@ class EngineHub(private val ctx: Context) {
         private val pins = java.util.concurrent.atomic.AtomicInteger(0)
         fun pin() { pins.incrementAndGet() }
         fun unpin() { if (pins.decrementAndGet() < 0) pins.set(0) }
-
-        /** "All files access" exists from Android 11. */
-        fun hasAllFiles() = android.os.Build.VERSION.SDK_INT >= 30 &&
-            runCatching { android.os.Environment.isExternalStorageManager() }.getOrDefault(false)
 
         fun describe(e: Throwable) = e.message ?: e.javaClass.simpleName
     }

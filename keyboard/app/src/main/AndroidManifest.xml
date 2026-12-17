@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- The Clean-up library (llama.cpp) asks for Android 13. Bolkey still installs on Android 10:
+         Clean-up only shows on 13 and up (Cleaner.supported). -->
+    <uses-sdk tools:overrideLibrary="com.arm.aichat" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- Only for downloading models. Speech is never sent anywhere. -->
     <uses-permission android:name="android.permission.INTERNET" />
@@ -9,9 +13,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
-    <!-- Optional: lets models live in a folder the user picks (e.g. Download/bolkey-models). -->
-    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
     <application
+        android:name=".BolkeyApp"
         android:label="@string/app_name"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
@@ -74,5 +77,10 @@
             </intent-filter>
             <meta-data android:name="android.view.textservice.scs" android:resource="@xml/spellchecker" />
         </service>
+        <!-- Crash log: hands the report file to the app the user picks in the share sheet. Not exported. -->
+        <provider android:name=".ReportProvider"
+            android:authorities="${applicationId}.reports"
+            android:exported="false"
+            android:grantUriPermissions="true" />
     </application>
 </manifest>

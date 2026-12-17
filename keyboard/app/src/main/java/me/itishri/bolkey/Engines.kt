@@ -14,8 +14,11 @@ import java.io.File
 
 const val SAMPLE_RATE = 16_000
 
-/** One file to download: [src] path in the Hugging Face repo, [dst] name in the model folder. */
-data class RemoteFile(val src: String, val dst: String, val size: Long)
+/**
+ * One file to download: [src] path in the Hugging Face repo, [dst] name in the model folder.
+ * [sha256]: the file's SHA-256 (hex), checked after download and before load. Blank if unknown.
+ */
+data class RemoteFile(val src: String, val dst: String, val size: Long, val sha256: String = "")
 
 /**
  * One entry in catalog.json or models.json. Model files live under <externalFiles>/models/<dir>/.
@@ -61,6 +64,7 @@ data class EngineSpec(
         "offline_ctc" -> listOf(model, tokens)
         "offline_moonshine" -> listOf(preprocessor, encoder, uncachedDecoder, cachedDecoder, tokens)
         "offline_whisper", "offline_canary" -> listOf(encoder, decoder, tokens)
+        "llm_gguf" -> listOf(model)
         else -> emptyList()
     }
 
@@ -75,7 +79,7 @@ data class EngineSpec(
             .forEach { (k, v) -> if (v.isNotEmpty()) put(k, v) }
         put("tokens", tokens); put("threads", threads); put("language", language); put("revision", revision)
         put("langs", org.json.JSONArray(langs))
-        put("files", org.json.JSONArray().apply { remote.forEach { f -> put(JSONObject().put("src", f.src).put("dst", f.dst).put("size", f.size)) } })
+        put("files", org.json.JSONArray().apply { remote.forEach { f -> put(JSONObject().put("src", f.src).put("dst", f.dst).put("size", f.size).apply { if (f.sha256.isNotBlank()) put("sha256", f.sha256) }) } })
     }
 
     /** File names missing on disk. A missing file would crash native code, so check first. */
@@ -85,8 +89,9 @@ data class EngineSpec(
     companion object {
         val KINDS = setOf("offline_transducer", "offline_ctc", "offline_moonshine", "offline_whisper", "offline_canary")
 
-        fun parse(json: String): List<EngineSpec> {
-            val arr = JSONObject(json).getJSONArray("engines")
+        /** [key]: "engines" (voice models) or "llms" (text models for Clean-up). */
+        fun parse(json: String, key: String = "engines"): List<EngineSpec> {
+            val arr = JSONObject(json).optJSONArray(key) ?: return emptyList()
             return (0 until arr.length()).map { i ->
                 val o = arr.getJSONObject(i)
                 val langs = o.optJSONArray("langs")
@@ -114,7 +119,7 @@ data class EngineSpec(
                     revision = o.optString("revision", "main"),
                     license = o.optString("license"),
                     remote = if (files == null) emptyList() else (0 until files.length()).map { j ->
-                        files.getJSONObject(j).let { f -> RemoteFile(f.getString("src"), f.optString("dst", f.getString("src").substringAfterLast('/')), f.optLong("size")) }
+                        files.getJSONObject(j).let { f -> RemoteFile(f.getString("src"), f.optString("dst", f.getString("src").substringAfterLast('/')), f.optLong("size"), f.optString("sha256")) }
                     },
                 )
             }

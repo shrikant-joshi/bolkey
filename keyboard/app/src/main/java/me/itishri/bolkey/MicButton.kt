@@ -18,7 +18,21 @@ class MicButton(ctx: Context, private val pal: Palette) : View(ctx) {
 
     var state = State.IDLE
         // Keep the screen on while listening or writing down, so a screen timeout never cuts a dictation.
-        set(v) { field = v; contentDescription = v.name.lowercase(); keepScreenOn = v == State.LISTENING || v == State.BUSY; invalidate() }
+        set(v) {
+            val was = field
+            field = v
+            contentDescription = when (v) {
+                State.IDLE -> "Microphone. Tap to talk."
+                State.LISTENING -> "Listening. Tap to stop."
+                State.BUSY -> "Writing it down."
+                State.DISABLED -> "Microphone off: no voice model."
+            }
+            // Screen readers: say when listening starts and stops (the status line says the rest).
+            if (was != v && (v == State.LISTENING || was == State.LISTENING)) announceForAccessibility(if (v == State.LISTENING) "Listening" else "Stopped listening")
+            keepScreenOn = v == State.LISTENING || v == State.BUSY; invalidate()
+        }
+
+    init { contentDescription = "Microphone. Tap to talk." }
 
     private var level = 0f      // smoothed 0..1
     @Volatile private var target = 0f

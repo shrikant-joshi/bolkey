@@ -145,6 +145,10 @@ class Keys(private val ime: android.content.Context, private val pal: Palette) {
                     }
                     true
                 }
+                // Screen readers (TalkBack) do not send touches: they ask the key to click or long-click.
+                // Real touches never reach these, since the touch listener above takes them all.
+                setOnClickListener { v -> flushPending(); onTap(v) }
+                if (onLong != null) setOnLongClickListener { onLong(); true }
             }
         }
 
@@ -152,6 +156,8 @@ class Keys(private val ime: android.content.Context, private val pal: Palette) {
     @SuppressLint("ClickableViewAccessibility")
     fun spaceKey(weight: Float, act: KeyActions): KeyView = key("space", weight) {}.apply {
         textSize = 13f; setTextColor(pal.muted)
+        contentDescription = "Space"
+        setOnClickListener { flushPending(); act.type(" ") }   // screen readers; touches go to the listener below
         val step = pal.dp(10).toFloat()
         // A fast tap wobbles a few dp; only a deliberate slide (24 dp) moves the cursor.
         val slideStart = pal.dp(24).toFloat()
@@ -188,6 +194,7 @@ class Keys(private val ime: android.content.Context, private val pal: Palette) {
     fun backspaceKey(weight: Float, act: KeyActions): KeyView = key("Backspace", weight, alt = true, icon = R.drawable.ic_backspace) {}.apply {
         val step = pal.dp(24).toFloat()
         var startX = 0f; var words = 0; var slid = false
+        setOnClickListener { flushPending(); act.backspace() }   // screen readers; touches go to the listener below
         val repeat = object : Runnable {
             override fun run() {
                 if (!isAttachedToWindow || !isPressed) return   // keyboard closed or finger lifted: stop deleting
@@ -246,7 +253,7 @@ class QwertyView(ctx: android.content.Context, private val keys: Keys, private v
     private var manualPad = false
     /** Shown on the space bar: the typing language. */
     var spaceLabel = "space"
-        set(v) { field = v; spaceKey?.text = v }
+        set(v) { field = v; spaceKey?.apply { text = v; contentDescription = if (v == "space") "Space" else "Space, $v" } }
 
     init {
         orientation = VERTICAL
@@ -274,6 +281,10 @@ class QwertyView(ctx: android.content.Context, private val keys: Keys, private v
             java.util.Currency.getInstance(loc).getSymbol(loc).takeIf { it.length <= 3 && it.none { c -> c.isLetter() && c.code < 128 } }
         }.getOrNull() ?: "$"
 
+        /** Marks after which the symbols page goes back to letters. */
+        val BACK_TO_LETTERS = setOf(".", ",", "!", "?", ";", ":", "'", "\"", "\u2026", "\u00BF", "\u00A1")
+        /** Marks that can sit inside a number (3.5, 1,000, 12:30): after a digit they keep the symbols page. */
+        val NUMBER_MARKS = setOf(".", ",", ":")
         /** More choices on symbol keys. */
         val SYMBOL_ALTS = mapOf('-' to listOf("–", "—"), '/' to listOf("\\"), '(' to listOf("[", "{", "<"), ')' to listOf("]", "}", ">"))
     }
@@ -383,7 +394,7 @@ class QwertyView(ctx: android.content.Context, private val keys: Keys, private v
     /** Called when the keyboard opens on a new field. */
     fun reset(capitalize: Boolean, field: Field = Field.TEXT, enterIcon: Int = R.drawable.ic_keyboard_return, enterLabel: String = "Enter") {
         this.field = field; this.enterIcon = enterIcon; this.enterLabel = enterLabel
-        page = 0; manualPad = false
+        page = 0; manualPad = false; lastSymbol = ' '
         shift = Shift.OFF; autoShifted = false
         taps.save(); taps = TapMap(prefs); pendingTap = null
         autoCap(capitalize)
@@ -430,7 +441,7 @@ class QwertyView(ctx: android.content.Context, private val keys: Keys, private v
             addView(plain("@#\u0000_&-+()/"))
             addView(keys.row(
                 keys.key("=\\<", 1.5f, alt = true) { page = 2; build() },
-                *"*\"':;!?%".map { ch -> keys.key(ch.toString(), pop = true) { act.type(ch.toString()) } }.toTypedArray(),
+                *"*\"':;!?%".map { ch -> keys.key(ch.toString(), pop = true) { typeSymbol(ch.toString()) } }.toTypedArray(),
                 keys.backspaceKey(1.5f, act),
             ))
         } else if (page == 2) {
@@ -439,7 +450,7 @@ class QwertyView(ctx: android.content.Context, private val keys: Keys, private v
             addView(plain("^°={}[]<>\\"))
             addView(keys.row(
                 keys.key("?123", 1.5f, alt = true) { page = 1; build() },
-                *"…–—«»¿¡".map { ch -> keys.key(ch.toString(), pop = true) { act.type(ch.toString()) } }.toTypedArray(),
+                *"…–—«»¿¡".map { ch -> keys.key(ch.toString(), pop = true) { typeSymbol(ch.toString()) } }.toTypedArray(),
                 keys.backspaceKey(1.5f, act),
             ))
         } else {
@@ -458,22 +469,36 @@ class QwertyView(ctx: android.content.Context, private val keys: Keys, private v
         }
         // Bottom row. No mic key here: the mic is the top-right button.
         // ?123 opens symbols; hold it for the number pad. The symbols pages also show a number pad key.
-        val pageKey = keys.key(if (symbols) "ABC" else "?123", 1.5f, alt = true, onLong = { openPad() }) { page = if (symbols) 0 else 1; build() }
+        val pageKey = keys.key(if (symbols) "ABC" else "?123", 1.5f, alt = true, onLong = { openPad() }) { page = if (symbols) 0 else 1; lastSymbol = ' '; build() }
         val enter = enterKey(1.5f)
         // In web addresses, hold the dot for .com, .in and the rest (no .com key to squeeze the space bar).
         val dot = if (field == Field.URL || field == Field.EMAIL)
             keys.key(".", pop = true, hint = ".com", alts = { listOf(".", ".com", ".in", ".org", ".net", ".co.in", ".co.uk") }, onPick = { act.type(it) }) { act.type(".") }
-        else keys.key(".", pop = true) { act.type(".") }
+        else keys.key(".", pop = true) { typeSymbol(".") }
         val padKey = if (symbols) keys.key("Number pad", 1f, alt = true, icon = R.drawable.ic_dialpad) { openPad() } else null
-        val space = keys.spaceKey(if (padKey != null) 4f else 5f, act).also { it.text = spaceLabel; spaceKey = it }
+        val space = keys.spaceKey(if (padKey != null) 4f else 5f, act).also { spaceKey = it; spaceLabel = spaceLabel }
         when (field) {
             Field.EMAIL -> addView(keys.row(*listOfNotNull(pageKey, keys.key("@", pop = true) { act.type("@") }, padKey, space, dot, enter).toTypedArray()))
             Field.URL -> addView(keys.row(*listOfNotNull(pageKey, keys.key("/", pop = true) { act.type("/") }, padKey, space, dot, enter).toTypedArray()))
-            else -> addView(keys.row(*listOfNotNull(pageKey, keys.key(",", pop = true) { act.type(",") }, padKey, space, dot, enter).toTypedArray()))
+            else -> addView(keys.row(*listOfNotNull(pageKey, keys.key(",", pop = true) { typeSymbol(",") }, padKey, space, dot, enter).toTypedArray()))
         }
     }
 
     private fun openPad() { manualPad = true; build() }
+
+    /** The key typed before on a symbols page, to tell 3.5 and 12:30 from the end of a sentence. */
+    private var lastSymbol = ' '
+
+    /**
+     * A key on a symbols page. After a mark that ends a word (full stop, comma, ? ! ; : and quotes)
+     * the letters come back, since a word comes next. Not inside a number: 3.5, 1,000, 12:30.
+     */
+    private fun typeSymbol(t: String) {
+        act.type(t)
+        val inNumber = lastSymbol.isDigit() && t in NUMBER_MARKS
+        lastSymbol = t.lastOrNull() ?: ' '
+        if (symbols && !manualPad && t in BACK_TO_LETTERS && !inNumber) { page = 0; lastSymbol = ' '; build() }
+    }
 
     private fun enterKey(weight: Float) = keys.key(enterLabel, weight, alt = true, icon = enterIcon) { act.enter() }
 
@@ -500,11 +525,11 @@ class QwertyView(ctx: android.content.Context, private val keys: Keys, private v
             if (ch == '\u0000') {
                 val local = localCurrency()
                 val others = CURRENCIES.filter { it != local }
-                addView(keys.key(local, pop = true, hint = others[0], alts = { listOf(local) + others }, onPick = { act.type(it) }) { act.type(local) })
+                addView(keys.key(local, pop = true, hint = others[0], alts = { listOf(local) + others }, onPick = { typeSymbol(it) }) { typeSymbol(local) })
                 return@forEach
             }
             val more = SYMBOL_ALTS[ch]
-            addView(keys.key(ch.toString(), pop = true, hint = more?.get(0), alts = more?.let { m -> { listOf(ch.toString()) + m } }, onPick = { act.type(it) }) { act.type(ch.toString()) })
+            addView(keys.key(ch.toString(), pop = true, hint = more?.get(0), alts = more?.let { m -> { listOf(ch.toString()) + m } }, onPick = { typeSymbol(it) }) { typeSymbol(ch.toString()) })
         }
     }
 

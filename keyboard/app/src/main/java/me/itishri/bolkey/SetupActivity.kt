@@ -15,6 +15,7 @@ class SetupActivity : Activity(), SettingsHost {
     override fun onCreate(savedInstanceState: Bundle?) {
         Health.installCrashLog(this)
         super.onCreate(savedInstanceState)
+        Retired.cleanUp(this)
         val dark = Palette(this).dark
         setTheme(if (dark) android.R.style.Theme_DeviceDefault_NoActionBar else android.R.style.Theme_DeviceDefault_Light_NoActionBar)
         ui = SettingsUi(this, this)
@@ -72,6 +73,8 @@ class SetupActivity : Activity(), SettingsHost {
 
     override fun open(intent: Intent) = startActivity(intent)
     override fun pickFolder(requestCode: Int) = startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), requestCode)
+    override fun pickFolderAt(requestCode: Int, initial: android.net.Uri?) = startActivityForResult(
+        Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).apply { if (initial != null) putExtra(android.provider.DocumentsContract.EXTRA_INITIAL_URI, initial) }, requestCode)
     override fun pickFile(requestCode: Int) = startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), requestCode)
     override fun createFile(requestCode: Int, name: String, mime: String) = startActivityForResult(
         Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(mime).putExtra(Intent.EXTRA_TITLE, name), requestCode)

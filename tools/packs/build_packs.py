@@ -39,6 +39,7 @@ VOW = {"अ":["a"],"आ":["aa","a"],"इ":["i"],"ई":["ee","i"],"उ":["u"],"�
 MATRA = {"ा":["aa","a"],"ि":["i"],"ी":["ee","i"],"ु":["u"],"ू":["oo","u"],"े":["e"],"ै":["ai","e"],"ो":["o"],"ौ":["au","o"],"ृ":["ri"],"ॉ":["o"]}
 NASAL = {"ं":["n","m",""],"ँ":["n",""],"ः":["h"]}
 NUKTA = "़"; VIRAMA = "्"
+LABIAL = set("पफबभम")
 
 def romanize(word, limit=8):
     """A few likely Latin spellings of a Devanagari word (first is the most standard)."""
@@ -57,7 +58,10 @@ def romanize(word, limit=8):
                 first = len(units) == 1
                 units.append([""] if end else ["a"] if first else ["a", ""])   # final "a" is silent; a middle one sometimes
         elif c in VOW: units.append(VOW[c])
-        elif c in NASAL: units.append(NASAL[c])
+        elif c in NASAL:
+            # "m" for the nasal only before p, ph, b, bh, m (sambandh, but "hain" not "haim").
+            nxt = chars[i + 1] if i + 1 < len(chars) else ""
+            units.append(["m", "n", ""] if c == "ं" and nxt in LABIAL else [o for o in NASAL[c] if o != "m"])
         elif c in MATRA: units.append(MATRA[c])
         elif "\u0900" <= c <= "\u097f": pass
         else: return []
@@ -70,22 +74,37 @@ def romanize(word, limit=8):
         if o and o not in seen: seen.append(o)
     return seen[:limit]
 
+SOFT = set("aeiouhyw")
+
 def near(a, b):
-    """Edit distance of at most 1."""
+    """One small spelling change: a vowel, h, y or w added, dropped or swapped for another vowel, or a letter doubled.
+    Other changes ("mazaa" for "manaa") are noise in the data, not how people spell."""
     if a == b: return True
     if abs(len(a) - len(b)) > 1: return False
     if len(a) > len(b): a, b = b, a
     i = 0
     while i < len(a) and a[i] == b[i]: i += 1
-    return a[i + (len(a) == len(b)):] == b[i + 1:]
+    if len(a) == len(b):
+        return a[i + 1:] == b[i + 1:] and a[i] in "aeiou" and b[i] in "aeiou"
+    if a[i:] != b[i + 1:]: return False
+    extra = b[i]
+    return extra in SOFT or (i > 0 and b[i - 1] == extra) or (i + 1 < len(b) and b[i + 1] == extra)
 
 DEVA = re.compile(r"^[\u0900-\u0963\u0971-\u097f]+$")   # no danda or digits
 INDEP = set("अआइईउऊएऐओऔऋऑ"); SIGNS = set(MATRA) | set(NASAL) | {VIRAMA, NUKTA}
+CONS_CHARS = {c for c in CONS if len(c) == 1} | set("क़ख़ग़ज़ड़ढ़फ़य़")
+NUKTA_OK = set("कखगजडढफय")
 
 def valid(w):
     """Devanagari only, no vowel sign at the start or right after an independent vowel (bad text like अाहे)."""
-    if not DEVA.match(w) or w[0] in SIGNS: return False
-    return not any(a in INDEP and b in MATRA for a, b in zip(w, w[1:]))
+    if not DEVA.match(w) or w[0] in SIGNS or w[-1] == VIRAMA: return False
+    for a, b in zip(w, w[1:]):
+        if a in INDEP and b in MATRA: return False
+        if a == b and a in SIGNS: return False                      # हैंं: a sign twice
+        if a == VIRAMA and b not in CONS_CHARS: return False        # हू्ं: virama not before a consonant
+        if a in NASAL and (b in MATRA or b == VIRAMA or b == NUKTA): return False
+        if b == NUKTA and a not in NUKTA_OK: return False           # नाही़: stray dot
+    return True
 
 def weights(freq, keep):
     top = [w for w, c in freq.most_common() if c >= 3 and valid(w)][:keep]
@@ -99,7 +118,7 @@ def write(path, header, rows):
         for r in rows: g.write("\t".join(map(str, r)) + "\n")
     print(path, len(rows), os.path.getsize(path))
 
-def phonetic(lang, name, akdir, freq_paths, out, keep=60000, spellings=5):
+def phonetic(lang, name, akdir, freq_paths, out, keep=150000, spellings=5):
     p = pairs(akdir)
     w = weights(freqs(freq_paths), keep)
     rows = []; gen_rows = []
@@ -114,7 +133,7 @@ def phonetic(lang, name, akdir, freq_paths, out, keep=60000, spellings=5):
     write(out, f"#bolkey-pack 1\t{lang}-phonetic\t{name}\tphonetic", rows)
     return gen_rows   # Hinglish uses only the clean, generated spellings
 
-def hinglish(rows, out, keep=50000):
+def hinglish(rows, out, keep=100000):
     best = {}
     for e, n, wt in rows: best[e] = max(best.get(e, 0), wt)
     top = sorted(best.items(), key=lambda kv: -kv[1])[:keep]
@@ -171,6 +190,6 @@ if __name__ == "__main__" and len(sys.argv) > 3 and sys.argv[1] == "latin":
 if __name__ == "__main__":
     src, dst = sys.argv[1], sys.argv[2]
     os.makedirs(dst, exist_ok=True)
-    hi = phonetic("hi", "हिन्दी (Hindi, phonetic)", f"{src}/aksharantar/hin", glob.glob(f"{src}/leipzig/hin*/*-words.txt"), f"{dst}/hi-phonetic.tsv.gz")
-    phonetic("mr", "मराठी (Marathi, phonetic)", f"{src}/aksharantar/mar", glob.glob(f"{src}/leipzig/mar*/*-words.txt"), f"{dst}/mr-phonetic.tsv.gz")
-    hinglish(hi, f"{dst}/hinglish.tsv.gz")
+    hi = phonetic("hi", "हिन्दी (Hindi, phonetic)", f"{src}/aksharantar/hin", glob.glob(f"{src}/leipzig/hin*/*-words.txt"), f"{dst}/hi-phonetic-2.tsv.gz")
+    phonetic("mr", "मराठी (Marathi, phonetic)", f"{src}/aksharantar/mar", glob.glob(f"{src}/leipzig/mar*/*-words.txt"), f"{dst}/mr-phonetic-2.tsv.gz")
+    hinglish(hi, f"{dst}/hinglish-2.tsv.gz")

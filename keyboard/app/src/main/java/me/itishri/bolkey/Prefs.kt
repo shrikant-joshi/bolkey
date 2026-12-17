@@ -20,6 +20,12 @@ class Prefs(ctx: Context) {
         get() = sp.getFloat("height", 1f)
         set(v) = sp.edit().putFloat("height", v).apply()
 
+    /** Extra space (dp) between the bottom keys and the system navigation bar, so a low tap
+     *  on Enter or Space does not press Back or Home. */
+    var bottomGap: Int
+        get() = sp.getInt("bottomGap", 0)
+        set(v) = sp.edit().putInt("bottomGap", v).apply()
+
     /** Key vibration: 0 off, 1 light, 2 medium, 3 strong. */
     var vibration: Int
         get() = sp.getInt("vibration", 1)
@@ -52,6 +58,18 @@ class Prefs(ctx: Context) {
     var autoCorrect: Boolean
         get() = sp.getBoolean("autoCorrect", true)
         set(v) = sp.edit().putBoolean("autoCorrect", v).apply()
+
+    /** English spelling: "us", "uk" (British) or "in" (Indian, British spelling plus crore, prepone). Default from the phone's region. */
+    var spelling: String
+        get() = sp.getString("spelling", null) ?: defaultSpelling()
+        set(v) = sp.edit().putString("spelling", v).apply()
+
+    private fun defaultSpelling() = when (java.util.Locale.getDefault().country) {
+        "IN" -> "in"
+        "US", "PH", "PR" -> "us"
+        "" -> "us"
+        else -> "uk"
+    }
 
     /** Autocorrect's own tally (fading counts) of fixes kept and fixes undone. */
     var fixKept: Float
@@ -178,7 +196,30 @@ class Prefs(ctx: Context) {
         get() = sp.getBoolean("wifiOnly", true)
         set(v) = sp.edit().putBoolean("wifiOnly", v).apply()
 
-    /** Real path of a user folder that holds the models (needs All files access), or null for app storage. */
+    /** Chosen Clean-up model (catalog "llms" id), or null for the first downloaded one. */
+    var cleanupModel: String?
+        get() = sp.getString("cleanupModel", null)
+        set(v) = sp.edit().putString("cleanupModel", v).apply()
+
+    /** Clean-up style ([CleanupStyle] id). Tidy by default. */
+    var cleanupStyle: String
+        get() = sp.getString("cleanupStyle", null) ?: "tidy"
+        set(v) = sp.edit().putString("cleanupStyle", v).apply()
+
+    /** The user's own Clean-up instruction, used by the Custom style. */
+    var cleanupCustom: String
+        get() = sp.getString("cleanupCustom", null) ?: ""
+        set(v) = sp.edit().putString("cleanupCustom", v).apply()
+
+    /** Clean-up was used from the keyboard at least once: from then on, long dictations warm the model up. */
+    var keyCleanupUsed: Boolean
+        get() = sp.getBoolean("keyCleanupUsed", false)
+        set(v) = sp.edit().putBoolean("keyCleanupUsed", v).apply()
+
+    /**
+     * Until 0.7.14: the real path of a user folder the models were used from in place (All files
+     * access). Kept only so Settings can offer to copy those models in. Null when not used.
+     */
     var modelFolder: String?
         get() = sp.getString("modelFolder", null)
         set(v) = sp.edit().putString("modelFolder", v).apply()
@@ -224,5 +265,5 @@ class Prefs(ctx: Context) {
         set(v) = sp.edit().putString("noteQuality", v).apply()
 
     /** Changes when a setting that needs a new keyboard view changes. */
-    val lookKey get() = "$theme|$height|$numberRow|$oneHand"
+    val lookKey get() = "$theme|$height|$numberRow|$oneHand|$bottomGap"
 }

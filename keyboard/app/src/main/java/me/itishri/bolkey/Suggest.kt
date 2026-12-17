@@ -19,6 +19,9 @@ class Suggest(private val ctx: Context) {
     /** The user's own words: typed by them and not in the dictionary. This is the user dictionary. */
     private val learned = java.util.concurrent.ConcurrentHashMap<String, Int>()
     private val learnedFile = File(ctx.filesDir, "learned_words.txt")
+    /** Day (since 1970) each learned word was last typed, for Settings > Learned words. */
+    private val lastDay = java.util.concurrent.ConcurrentHashMap<String, Long>()
+    private val lastFile = File(ctx.filesDir, UserWords.LAST_USED)
     /** How often the user typed dictionary words. Only nudges the order of suggestions; never shown as learned words. */
     private val used = java.util.concurrent.ConcurrentHashMap<String, Int>()
     private val usedFile = File(ctx.filesDir, USED_FILE)
@@ -46,6 +49,7 @@ class Suggest(private val ctx: Context) {
         seen = learnedFile.lastModified()
         runCatching { readCounts(usedFile, used) }
         runCatching { readCounts(learnedFile, learned) }
+        runCatching { readDays(lastFile, lastDay) }
         // Before 0.7.4 every typed word went into the learned list, so "to" topped it. Move
         // dictionary words to the usage counts; the learned list keeps only the user's own words.
         val moved = learned.keys.filter { it in f }
@@ -58,8 +62,48 @@ class Suggest(private val ctx: Context) {
         }
         for ((k, _) in learned) if (k !in f) display.putIfAbsent(k, k)
         runCatching { mineFile.readLines().forEach { line -> val p = line.split('\t'); if (p.size == 2) mine[p[0]] = p[1] } }
-        freq = f
-        sorted = (f.keys + learned.keys).distinct().sorted().toTypedArray()
+        base = f
+        // British or Indian spelling on top of the US list (the learned-word move above uses the US list only).
+        val sp = wantSpelling ?: Prefs(ctx).spelling
+        freq = withSpelling(f, sp); spelling = sp
+        sorted = (freq.keys + learned.keys + extra.keys).distinct().sorted().toTypedArray()
+    }
+
+    /** The US word list alone, as read from the app. */
+    @Volatile private var base: Map<String, Int> = emptyMap()
+    /** Spelling in use: "us", "uk" or "in". */
+    @Volatile private var spelling = ""
+    /** Spelling asked for before the list was loaded. */
+    @Volatile private var wantSpelling: String? = null
+
+    /**
+     * Use US, British ("uk") or Indian ("in") spelling. British and Indian add the British forms
+     * (colour, centre, organise) and put them ahead of the US forms in suggestions. The US forms stay
+     * known words, so autocorrect never changes them (meter and program are British words too).
+     */
+    fun setSpelling(sp: String) { wantSpelling = sp; bg { runCatching {
+        if (!ready || sp == spelling) return@runCatching
+        freq = withSpelling(base, sp); spelling = sp
+        sorted = (freq.keys + learned.keys + extra.keys).distinct().sorted().toTypedArray()
+    } } }
+
+    private fun withSpelling(us: Map<String, Int>, sp: String): Map<String, Int> {
+        if (sp != "uk" && sp != "in") return us
+        val f = HashMap(us)
+        ctx.assets.open(GB_FILE).bufferedReader().useLines { lines ->
+            lines.forEach { line ->
+                val p = line.split('\t'); if (p.size < 2) return@forEach
+                val k = fold(p[0]); val n = p[1].toIntOrNull() ?: return@forEach
+                val usForm = p.getOrNull(2)?.let(::fold)
+                val usN = usForm?.let { us[it] }
+                // The British form ranks where the US form did; the US form drops just below it.
+                val gb = maxOf(n, usN ?: 0)
+                f.merge(k, gb, ::maxOf); display.putIfAbsent(k, p[0])
+                if (usForm != null && usN != null) f[usForm] = minOf(usN, gb - 25).coerceAtLeast(1)
+            }
+        }
+        if (sp == "in") for ((w, n) in INDIAN) { f.merge(w, n, ::maxOf); display.putIfAbsent(w, w) }
+        return f
     }
 
     /** Extra words from a Latin language pack (Hinglish, Spanish, ...), while that language is on. */
@@ -131,6 +175,12 @@ class Suggest(private val ctx: Context) {
         return out.distinct().map { if (it == k) typed else fitCase(it, typed) }
     }
 
+    /** Many choices for [typed] (the expand button): the word as typed, then known words near it, best first. */
+    fun more(typed: String, n: Int = 40): List<String> {
+        if (!ready || typed.isEmpty()) return emptyList()
+        return (listOf(typed) + ranked(fold(typed)).take(n).map { fitCase(it, typed) }).distinct()
+    }
+
     private val lookup = Executors.newSingleThreadExecutor()
 
     /** [suggest] on a background thread. [done] runs on that thread. */
@@ -198,6 +248,12 @@ class Suggest(private val ctx: Context) {
         bg { runCatching { mineFile.writeText(mine.entries.joinToString("") { "${it.key}\t${it.value}\n" }) } }
     }
 
+    /** The user changed an autocorrect back by hand: stop making that hand fix for [typo]. */
+    fun forgetFix(typo: String) {
+        if (mine.remove(fold(typo)) == null) return
+        bg { runCatching { mineFile.writeText(mine.entries.joinToString("") { "${it.key}\t${it.value}\n" }) } }
+    }
+
     /**
      * The user typed [word] themselves. A dictionary word only counts toward the order of
      * suggestions; a word not in the dictionary goes in the user's own list (the user dictionary).
@@ -209,6 +265,7 @@ class Suggest(private val ctx: Context) {
         bg { runCatching {
             if (inDictionary(k)) { used[k] = (used[k] ?: 0) + 1; dirty = true; return@runCatching }
             learned[k] = (learned[k] ?: 0) + 1
+            lastDay[k] = UserWords.today()
             display.putIfAbsent(k, shown)
             if (k !in freq) {
                 // Insert in place (one copy) instead of re-sorting 60,000 words.
@@ -252,6 +309,8 @@ class Suggest(private val ctx: Context) {
         writeCounts(usedFile, used)
         if (learnedFile.lastModified() != seen) { reloadNow(); return@runCatching }
         writeCounts(learnedFile, learned)
+        lastDay.keys.retainAll(learned.keys)
+        runCatching { lastFile.writeText(lastDay.entries.joinToString("") { "${it.key}\t${it.value}\n" }) }
         seen = learnedFile.lastModified()
     }
 
@@ -267,6 +326,9 @@ class Suggest(private val ctx: Context) {
         val now = HashMap<String, Int>()
         if (learnedFile.isFile) runCatching { readCounts(learnedFile, now) }
         learned.keys.retainAll(now.keys); learned.putAll(now)
+        val days = HashMap<String, Long>(); runCatching { readDays(lastFile, days) }
+        for ((k, d) in days) lastDay.merge(k, d, ::maxOf)
+        lastDay.keys.retainAll(learned.keys)
         val use = HashMap<String, Int>()
         if (usedFile.isFile) runCatching { readCounts(usedFile, use) }
         used.keys.retainAll(use.keys); used.putAll(use)
@@ -318,13 +380,11 @@ class Suggest(private val ctx: Context) {
             if (!f.isFile) return
             f.readLines().forEach { line -> val p = line.split('\t'); if (p.size == 2) into[p[0]] = p[1].toIntOrNull() ?: 0 }
         }
-        private fun writeCounts(f: File, m: Map<String, Int>) = f.writeText(m.entries.joinToString("") { "${it.key}\t${it.value}\n" })
-
-        /** Delete every learned word and hand fix (Settings). The keyboard picks it up when it next opens. */
-        fun forgetAll(ctx: Context) = runCatching {
-            File(ctx.filesDir, "learned_words.txt").delete(); File(ctx.filesDir, "my_fixes.txt").delete()
-            File(ctx.filesDir, USED_FILE).delete()
+        private fun readDays(f: File, into: MutableMap<String, Long>) {
+            if (!f.isFile) return
+            f.readLines().forEach { line -> val p = line.split('\t'); if (p.size == 2) p[1].toLongOrNull()?.let { into[p[0]] = it } }
         }
+        private fun writeCounts(f: File, m: Map<String, Int>) = f.writeText(m.entries.joinToString("") { "${it.key}\t${it.value}\n" })
 
         /** Learned words with how often they were used, most used first (for Settings). */
         fun learnedWords(ctx: Context): List<Pair<String, Int>> = runCatching {
@@ -333,17 +393,14 @@ class Suggest(private val ctx: Context) {
             }.sortedWith(compareByDescending<Pair<String, Int>> { it.second }.thenBy { it.first })
         }.getOrDefault(emptyList())
 
-        /** Delete [words] from the learned list, and any hand fixes that lead to them. */
-        fun forgetWords(ctx: Context, words: Set<String>) = runCatching {
-            val f = File(ctx.filesDir, "learned_words.txt")
-            f.writeText(f.readLines().filter { it.substringBefore('\t') !in words }.joinToString("") { "$it\n" })
-            val fixes = File(ctx.filesDir, "my_fixes.txt")
-            if (fixes.isFile) fixes.writeText(fixes.readLines().filter { it.substringAfter('\t') !in words && it.substringBefore('\t') !in words }.joinToString("") { "$it\n" })
-        }
-
         private val MARKS = Regex("\\p{Mn}+")
         private val FOLD = mapOf('ß' to "ss", 'ı' to "i", 'ø' to "o", 'æ' to "ae", 'œ' to "oe", 'ł' to "l", 'đ' to "d")
         /** Lower case without accents, so "Está" and "esta" are the same word. Same as fold() in tools/packs/build_packs.py. */
+        /** British words not in the US list, with frequency and the US form they replace (AOSP en_GB list). */
+        const val GB_FILE = "dict_en_gb.txt"
+        /** Indian English words missing from both lists. */
+        val INDIAN = mapOf("crore" to 120, "crores" to 110, "prepone" to 90, "preponed" to 90, "prepones" to 70, "preponing" to 70)
+
         fun fold(w: String): String {
             val l = w.lowercase()
             if (l.all { it < '\u00c0' }) return l
