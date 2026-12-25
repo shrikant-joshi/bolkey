@@ -47,13 +47,14 @@ class ScreensTest {
     @Test fun voice() = shot(SettingsUi.Screen.VOICE)
     @Test fun typing() = shot(SettingsUi.Screen.TYPING)
     @Test fun look() = shot(SettingsUi.Screen.LOOK)
+    @Test fun keyLayout() = shot(SettingsUi.Screen.LAYOUT)
     @Test fun languages() = shot(SettingsUi.Screen.LANGUAGES)
     @Test fun calibrate() = shot(SettingsUi.Screen.CALIBRATE)
     @Test fun backup() = shot(SettingsUi.Screen.BACKUP)
     @Test fun learnedWords() {
         val ui = SettingsUi(paparazzi.context, host)
         ui.learnedAll = listOf(
-            UserWords.Entry("Ravi", 14, 20_430), UserWords.Entry("Bolkey", 9, 20_432),
+            UserWords.Entry("Ravi", 14, 20_430), UserWords.Entry("Bolkey", 9, 20_432, heard = listOf("bulky", "bowl key")), UserWords.Entry("Koregaon Park", 0, heard = emptyList()),
             UserWords.Entry("teh", 1, 20_431, "Looks like a typo of \u201Cthe\u201D"), UserWords.Entry("befed", 1, 20_420, "Looks like \u201Cbe fed\u201D with a missed space"),
             UserWords.Entry("Shrutam", 3, 0), UserWords.Entry("zorbix", 1, 0, "Used once"),
         )
@@ -250,8 +251,11 @@ class KeyboardShotTest {
     @Test fun toolbarHindi() = toolbar(LangPacks.info("hi-phonetic")!!, "toolbar_hi")
     @Test fun toolbarHinglish() = toolbar(LangPacks.info("hinglish")!!, "toolbar_hinglish")
 
+    @Test fun toolbarCopiedKeys() = scrollBar(withChip = false, name = "toolbar_copied_keys", clip = "Flat 12, Koregaon Park\nPune")
+    @Test fun toolbarCopiedMic() = scrollBar(withChip = true, name = "toolbar_copied_mic", clip = "482913")
+
     /** The top bar as the keyboard builds it: a scrolling icon row (with Clean up), beside the voice model chip (mic) or not (keys). */
-    private fun scrollBar(withChip: Boolean, name: String) {
+    private fun scrollBar(withChip: Boolean, name: String, clip: String? = null) {
         val ctx = paparazzi.context
         val pal = Palette(ctx)
         val keys = Keys(ctx, pal)
@@ -264,6 +268,8 @@ class KeyboardShotTest {
             setBackgroundColor(pal.bg)
             if (withChip) addView(keys.key("Fluid Speech Pro", 0f, alt = true) {}.apply { setPadding(pal.dp(10), 0, pal.dp(12), 0) },
                 android.widget.LinearLayout.LayoutParams(-2, -1).apply { val m = pal.dp(3); setMargins(m, m, m, m) })
+            if (clip != null) addView(ClipChip(ctx, pal).apply { show(clip); visibility = android.view.View.VISIBLE },
+                android.widget.LinearLayout.LayoutParams(pal.dp(if (withChip) 96 else 144), -1).apply { setMargins(pal.dp(3), 0, pal.dp(3), 0) })
             addView(row, android.widget.LinearLayout.LayoutParams(0, -1, 1f))
             addView(small("Keys", R.drawable.ic_keyboard), android.widget.LinearLayout.LayoutParams(pal.dp(44), -1))
         }
@@ -378,6 +384,36 @@ class SuggestTest {
         eq("i", "I"); eq("ai", "I"); eq("im", "I'm"); eq("i'll", "I'll"); eq("dont", "don't"); eq("AI", null)
         eq("corrrxtion", "correction"); eq("befed", "be fed")
         eq("quicly", "quickly"); eq("teh", "the"); eq("Teh", "The"); eq("the", null); eq("Ten", null); eq("iPhone", null)
+    }
+
+    /** Swearing and body words are real words: left alone, never offered. Was: "Damned" became "Samne". */
+    @Test fun quietWords() {
+        val ctx = paparazzi.context
+        val pack = LangPacks.file(ctx, "hinglish"); pack.parentFile?.mkdirs()
+        val old = pack.takeIf { it.isFile }?.readBytes()
+        java.util.zip.GZIPOutputStream(pack.outputStream()).bufferedWriter().use {
+            it.write("# test\nsamne\t\t158\nsaamne\t\t158\ndamn\t\t103\ngay\t\t120\n")
+        }
+        try {
+            val s = Suggest(ctx)
+            s.load()
+            var n = 0; while (!s.ready && n++ < 100) Thread.sleep(50)
+            fun same(w: String) = org.junit.Assert.assertNull("$w -> ${s.correction(w)}", s.correction(w))
+            val real = listOf("Damned", "damned", "damn", "shit", "ass", "sex", "raped", "anal", "gay", "screwed")
+            real.forEach { same(it); org.junit.Assert.assertTrue(it, s.isWord(it)) }
+            org.junit.Assert.assertEquals("same", s.correction("samne"))
+            s.setExtra("hinglish")
+            n = 0; while (!s.isWord("samne") && n++ < 100) Thread.sleep(50)
+            org.junit.Assert.assertTrue("pack loaded", s.isWord("samne"))
+            real.forEach(::same)
+            // Hinglish words are still fixed after one slip and after two.
+            org.junit.Assert.assertEquals("samne", s.correction("sanne"))
+            org.junit.Assert.assertEquals("samne", s.correction("damne"))
+            // Never offered, with or without the pack.
+            for (w in listOf("dam", "damne", "shi", "fuc", "sexu")) for (x in s.suggest(w) + s.more(w))
+                org.junit.Assert.assertTrue("$w offers $x", x == w || x !in QuietWords)
+            org.junit.Assert.assertTrue("gay" in s.suggest("ga") + s.more("ga"))
+        } finally { if (old != null) pack.writeBytes(old) else pack.delete() }
     }
 }
 

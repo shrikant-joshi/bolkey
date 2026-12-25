@@ -46,7 +46,7 @@ interface SettingsHost {
  * the way keyboard apps usually lay settings out.
  */
 class SettingsUi(private val ctx: Context, private val host: SettingsHost) {
-    enum class Screen(val title: String) { MAIN("Bolkey"), MODELS("Voice models"), VOICE("Voice"), TYPING("Typing"), LANGUAGES("Languages"), SHORTCUTS("Snippets"), LOOK("Look and feel"), ABOUT("About"), CALIBRATE("Tap accuracy"), LEARNED("Learned words"), BACKUP("Backup"), NOTES("Quick Note"), CLEANUP("Clean-up"), CRASHES("Crash log") }
+    enum class Screen(val title: String) { MAIN("Bolkey"), MODELS("Voice models"), VOICE("Voice"), TYPING("Typing"), LANGUAGES("Languages"), SHORTCUTS("Snippets"), LOOK("Look and feel"), ABOUT("About"), CALIBRATE("Tap accuracy"), LEARNED("Learned words"), BACKUP("Backup"), NOTES("Quick Note"), CLEANUP("Clean-up"), CRASHES("Crash log"), LAYOUT("Key layout") }
 
     private val pal = Palette(ctx)
     private val prefs = Prefs(ctx)
@@ -106,9 +106,10 @@ class SettingsUi(private val ctx: Context, private val host: SettingsHost) {
     /** System back: sub-screen to main. Returns false on main, so the Activity closes. */
     fun back(): Boolean {
         if (screen == Screen.MAIN) return false
-        if (screen == Screen.LEARNED) { learnedAll = null; learnedSel.clear(); learnedUndo = null; learnedQuery = ""; learnedJunkOnly = false }
-        if (screen == Screen.CALIBRATE || screen == Screen.LEARNED) { calib = null; show(Screen.TYPING); return true }
+        if (screen == Screen.LEARNED) { learnedAll = null; learnedSel.clear(); learnedUndo = null; learnedQuery = ""; learnedJunkOnly = false; learnedVoiceOnly = false; show(learnedFrom); return true }
+        if (screen == Screen.CALIBRATE) { calib = null; show(Screen.TYPING); return true }
         if (screen == Screen.CRASHES) { show(Screen.ABOUT); return true }
+        if (screen == Screen.LAYOUT) { show(Screen.LOOK); return true }
         show(Screen.MAIN); return true
     }
 
@@ -141,6 +142,7 @@ class SettingsUi(private val ctx: Context, private val host: SettingsHost) {
             Screen.NOTES -> notes()
             Screen.CLEANUP -> cleanup()
             Screen.CRASHES -> crashes()
+            Screen.LAYOUT -> layouts()
         }
         scroll.post { scroll.scrollTo(0, y) }
     }
@@ -200,7 +202,8 @@ class SettingsUi(private val ctx: Context, private val host: SettingsHost) {
     ).joinToString(", ").replaceFirstChar { it.uppercase() }.ifEmpty { "Plain keys" }
 
     private fun lookSummary() = listOf(
-        mapOf("system" to "System theme", "light" to "Light", "dark" to "Dark")[prefs.theme],
+        Theme.of(prefs.colors).label,
+        mapOf("system" to "System light or dark", "light" to "Light", "dark" to "Dark")[prefs.theme],
         mapOf(0.85f to "short", 1f to "normal height", 1.15f to "tall", 1.3f to "extra tall")[prefs.height],
         mapOf(1 to "one-handed left", 2 to "one-handed right")[prefs.oneHand],
         if (prefs.vibration == 0) "no vibration" else "vibration on",
@@ -226,7 +229,9 @@ class SettingsUi(private val ctx: Context, private val host: SettingsHost) {
             section(null) { c -> info(c, "The model list could not be read: ${EngineHub.describe(it)}") }; return
         }
         val inUse = hub.current()?.id
-        val (ready, rest) = specs.partition { it.missing(hub.modelsDir).isEmpty() }
+        val (ready, missing) = specs.partition { it.missing(hub.modelsDir).isEmpty() }
+        // A model with no download host yet is listed only once its files are imported.
+        val rest = missing.filter { it.downloadable }
         if (ready.isNotEmpty()) {
             // Try a model right here: tap the box, then the mic on the keyboard.
             body.addView(sectionLabel("Try it"))
@@ -414,6 +419,10 @@ class SettingsUi(private val ctx: Context, private val host: SettingsHost) {
             switchRow(c, "Remember the model per app", null, prefs.perAppModel) { prefs.perAppModel = it }
             choiceRow(c, "Open with", listOf("What I used last" to "last", "The mic" to "mic", "The keys" to "keys"), prefs.openWith) { prefs.openWith = it }
         }
+        section("Names", "People, places and things the voice model does not know how to spell.") { c ->
+            val n = prefs.myNames.size
+            actionRow(c, "Learned words", when (n) { 0 -> "None used in dictation yet"; 1 -> "1 used in dictation"; else -> "$n used in dictation" }, "Show") { openLearned(voice = true) }
+        }
         section("Voice commands", "Say \u201Ccomma\u201D, \u201Cnew line\u201D or \u201Cbullet point\u201D as you talk. To type the word itself, say \u201Cliteral\u201D first: \u201Cliteral comma\u201D. English only.") { c ->
             switchRow(c, "Voice commands", null, prefs.voiceCommands) { prefs.voiceCommands = it; render() }
             if (prefs.voiceCommands) {
@@ -442,7 +451,7 @@ class SettingsUi(private val ctx: Context, private val host: SettingsHost) {
         }
         section("Suggestions", "Words you type often are learned on this phone and never leave it.") { c ->
             switchRow(c, "Word suggestions", "Tap a word above the keys to use it", prefs.suggestions) { prefs.suggestions = it }
-            choiceRow(c, "English spelling", listOf("US (color)" to "us", "UK (colour)" to "uk", "India (colour, crore)" to "in"), prefs.spelling) { prefs.spelling = it }
+            choiceRow(c, "English spelling", listOf("US (color)" to "us", "UK (colour)" to "uk", "India (colour, crore, names)" to "in"), prefs.spelling) { prefs.spelling = it }
             switchRow(c, "Fix typos as I type", "Fixes a clear slip when you press space. Backspace right after puts your word back.", prefs.autoCorrect) { prefs.autoCorrect = it }
             switchRow(c, "Emoji with suggestions", "Shows an emoji that matches the word, or the one you use most. Tap it to add it after the word.", prefs.emojiSuggest) { prefs.emojiSuggest = it }
             val spell = bolkeySpellCheckerOn(ctx)
@@ -452,16 +461,18 @@ class SettingsUi(private val ctx: Context, private val host: SettingsHost) {
                     false -> "Off. In Android settings, pick Bolkey as the spell checker. Apps then show a red line under words Bolkey does not know."
                     null -> "In Android settings, pick Bolkey as the spell checker. Apps then show a red line under words Bolkey does not know."
                 }, if (spell == true) "Change" else "Set up") { openSpellCheckerSettings(ctx) }
-            val n = Suggest.learnedWords(ctx).size
-            actionRow(c, "Learned words", if (n == 0) "None yet. Kept only on this phone." else "$n words, kept only on this phone", "Show") { show(Screen.LEARNED) }
+            val n = (Suggest.learnedWords(ctx).map { Suggest.fold(it.first) } + prefs.myNames.keys.map(Suggest::fold)).distinct().size
+            actionRow(c, "Learned words", if (n == 0) "None yet. Kept only on this phone." else "$n words, kept only on this phone", "Show") { openLearned(voice = false) }
         }
         section("Incognito", "Also on the keyboard: the hat-and-glasses key in the top bar. It stays on until you turn it off.") { c ->
             switchRow(c, "Incognito", "Nothing is learned or kept: no new words, typo fixes, tap positions, clipboard history, recent emoji or dictation drafts.", prefs.incognito) { prefs.incognito = it }
         }
         section("Clipboard") { c ->
             switchRow(c, "Clipboard history", "Recent copies, kept only on this phone", prefs.clipboardHistory) {
-                prefs.clipboardHistory = it; if (!it) prefs.clips = emptyList()
+                prefs.clipboardHistory = it; if (!it) { prefs.clips = emptyList(); prefs.clipTimes = emptyMap() }
             }
+            choiceRow(c, "Clear copied text", listOf("10 minutes after copying or pasting" to 10, "20 minutes after copying or pasting" to 20,
+                "30 minutes after copying or pasting" to 30, "Never" to 0), prefs.clipKeepMin) { prefs.clipKeepMin = it }
         }
     }
 
@@ -472,6 +483,10 @@ class SettingsUi(private val ctx: Context, private val host: SettingsHost) {
     @Volatile private var learnedLoading = false
     private var learnedQuery = ""
     private var learnedJunkOnly = false
+    /** Show only the words dictation uses. */
+    private var learnedVoiceOnly = false
+    /** The screen Learned words was opened from. */
+    private var learnedFrom = Screen.TYPING
     private var learnedSort = UserWords.Sort.MOST
     internal val learnedSel = LinkedHashSet<String>()
     /** The last delete, while its Undo is still on screen. */
@@ -481,6 +496,12 @@ class SettingsUi(private val ctx: Context, private val host: SettingsHost) {
     private val learnedPane = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
     /** Pinned to the bottom: "12 selected, Delete", or "Deleted 12 words, Undo". */
     private var learnedBar: LinearLayout? = null
+
+    private fun openLearned(voice: Boolean) {
+        learnedFrom = if (voice) Screen.VOICE else Screen.TYPING
+        learnedVoiceOnly = voice && prefs.myNames.isNotEmpty()
+        show(Screen.LEARNED)
+    }
 
     private fun loadLearned() {
         if (learnedLoading) return
@@ -493,12 +514,16 @@ class SettingsUi(private val ctx: Context, private val host: SettingsHost) {
 
     private fun learnedWords() {
         val all = learnedAll ?: run { loadLearned(); emptyList() }
-        section(null, "Words you typed that are not in the dictionary. After you use one twice, it is suggested and never \u201Cfixed\u201D. Tap words to select them, then delete. You can undo a delete.") { c ->
+        section(null, "Your own words, kept only on this phone. A word you type twice is suggested and never \u201Cfixed\u201D. Tap Edit to use one in dictation too: words that sound like it are then replaced with your spelling. Tap words to select and delete them.") { c ->
             when {
                 learnedAll == null -> info(c, "Loading\u2026")
-                all.isEmpty() -> info(c, "No learned words yet.")
+                all.isEmpty() -> info(c, "No learned words yet. You can add one, for example Shrikant or Koregaon Park.")
             }
         }
+        if (learnedAll != null) body.addView(LinearLayout(ctx).apply {
+            gravity = Gravity.END; setPadding(0, pal.dp(12), 0, 0)
+            addView(pill("Add a word", filled = true) { editWord(null) })
+        })
         if (all.isEmpty()) return
         body.addView(EditText(ctx).apply {
             hint = "Filter words"; setText(learnedQuery); setSelection(learnedQuery.length)
@@ -534,7 +559,8 @@ class SettingsUi(private val ctx: Context, private val host: SettingsHost) {
         val pane = learnedPane; pane.removeAllViews()
         val all = learnedAll ?: return
         val junk = all.count { it.junk != null }
-        val shown = UserWords.view(all, learnedQuery, learnedJunkOnly, learnedSort)
+        val voice = all.count { it.heard != null }
+        val shown = UserWords.view(all, learnedQuery, learnedJunkOnly, learnedSort).filter { !learnedVoiceOnly || it.heard != null }
         fun chip(t: String, on: Boolean, f: () -> Unit) = pill(t, filled = on, f).apply {
             (layoutParams as LinearLayout.LayoutParams).apply { marginStart = 0; marginEnd = pal.dp(8) }
         }
@@ -543,8 +569,9 @@ class SettingsUi(private val ctx: Context, private val host: SettingsHost) {
             setPadding(0, pal.dp(12), 0, 0)
             addView(LinearLayout(ctx).apply {
                 orientation = LinearLayout.HORIZONTAL
-                addView(chip("All %,d".format(all.size), !learnedJunkOnly) { learnedJunkOnly = false; learnedPaneFill() })
-                addView(chip("Likely junk %,d".format(junk), learnedJunkOnly) { learnedJunkOnly = true; learnedPaneFill() })
+                addView(chip("All %,d".format(all.size), !learnedJunkOnly && !learnedVoiceOnly) { learnedJunkOnly = false; learnedVoiceOnly = false; learnedPaneFill() })
+                if (voice > 0 || learnedVoiceOnly) addView(chip("In dictation %,d".format(voice), learnedVoiceOnly) { learnedVoiceOnly = true; learnedJunkOnly = false; learnedPaneFill() })
+                addView(chip("Likely junk %,d".format(junk), learnedJunkOnly) { learnedJunkOnly = true; learnedVoiceOnly = false; learnedPaneFill() })
                 addView(chip("Sort: ${learnedSort.label}", false) {
                     val opts = UserWords.Sort.values()
                     AlertDialog.Builder(ctx).setTitle("Sort learned words")
@@ -554,6 +581,9 @@ class SettingsUi(private val ctx: Context, private val host: SettingsHost) {
             })
         })
         if (learnedJunkOnly) pane.addView(label("Words typed only once, near misses of common words, and two words run together. Check before you delete: names and slang can land here too.", 14f, pal.muted).apply {
+            setPadding(pal.dp(16), pal.dp(12), pal.dp(16), 0)
+        })
+        if (learnedVoiceOnly && voice >= MyNames.MANY) pane.addView(label("Many words are used in dictation. The more there are, the more often an ordinary word is mistaken for one. Keep the names you say often.", 14f, pal.muted).apply {
             setPadding(pal.dp(16), pal.dp(12), pal.dp(16), 0)
         })
         val allShownOn = shown.isNotEmpty() && shown.all { it.word in learnedSel }
@@ -579,6 +609,7 @@ class SettingsUi(private val ctx: Context, private val host: SettingsHost) {
                 layoutParams = LinearLayout.LayoutParams(pal.dp(24), pal.dp(24)).apply { marginEnd = pal.dp(16) }
             })
             row.addView(texts(e.word, UserWords.summary(e, today)))
+            row.addView(pill("Edit", filled = false) { editWord(e) }.apply { contentDescription = "Edit ${e.word}" })
         }
         if (shown.size > MAX_ROWS) info(card, "Showing the first %,d. Filter or sort to see the rest. Select all still covers all %,d.".format(MAX_ROWS, shown.size))
         pane.addView(card)
@@ -586,7 +617,7 @@ class SettingsUi(private val ctx: Context, private val host: SettingsHost) {
         pane.addView(sectionLabel("More ways to clean up"))
         val more = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; background = pal.rounded(pal.surface, 16); clipToOutline = true }
         actionRow(more, "Select by how often used", "For example every word used only once, or 3 times or fewer", "Choose") { pickByCount(all) }
-        actionRow(more, "Delete all", "Every learned word and your own typo fixes. You can undo right after.", "Delete all") {
+        actionRow(more, "Delete all", "Every word here, also the ones used in dictation, and your own typo fixes. You can undo right after.", "Delete all") {
             AlertDialog.Builder(ctx).setTitle("Delete all %,d learned words?".format(all.size))
                 .setMessage("Your own typo fixes go too. You can undo this for a few seconds after.")
                 .setPositiveButton("Delete all") { _, _ -> deleteLearned(all.mapTo(HashSet()) { it.word }, everything = true) }
@@ -611,7 +642,7 @@ class SettingsUi(private val ctx: Context, private val host: SettingsHost) {
             .setItems(names.toTypedArray()) { _, i ->
                 val (_, fewer, words) = opts[i]
                 learnedSel.clear(); learnedSel.addAll(words)
-                learnedQuery = ""; learnedJunkOnly = false
+                learnedQuery = ""; learnedJunkOnly = false; learnedVoiceOnly = false
                 learnedSort = if (fewer) UserWords.Sort.LEAST else UserWords.Sort.MOST
                 learnedUndo = null; render()
             }
@@ -622,9 +653,49 @@ class SettingsUi(private val ctx: Context, private val host: SettingsHost) {
         val removed = UserWords.delete(ctx, words, everything)
         learnedAll = learnedAll?.filter { it.word !in words }
         learnedSel.removeAll(words)
-        learnedUndo = removed.takeIf { it.lines.isNotEmpty() }
+        learnedUndo = removed.takeIf { it.lines.isNotEmpty() || it.names.isNotEmpty() }
         handler.removeCallbacks(learnedUndoEnd); handler.postDelayed(learnedUndoEnd, UNDO_MS)
         learnedPaneFill()
+    }
+
+    /** Add a word by hand, or set how [e] is spelled and heard in dictation. */
+    private fun editWord(e: UserWords.Entry?) {
+        fun field(h: String, t: String, caps: Int) = EditText(ctx).apply {
+            hint = h; setText(t); setTextColor(pal.text); setHintTextColor(pal.muted)
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS or caps
+        }
+        val n = field("Word or name, spelled your way", e?.word.orEmpty(), android.text.InputType.TYPE_TEXT_FLAG_CAP_WORDS)
+        val h = field("Often heard as (optional), e.g. bulky", e?.heard.orEmpty().joinToString(", "), 0)
+        val tip = label("If Bolkey keeps writing something else for this word, put that here, with commas between. Those words are then always replaced, so avoid words you really use.", 13f, pal.muted)
+            .apply { setPadding(0, pal.dp(8), 0, 0) }
+        // A word added by hand is always for dictation too; a typed one can go back to typing only.
+        val use = if (e == null || e.count == 0) null else Switch(ctx).apply {
+            text = "Use in dictation"; textSize = 16f; setTextColor(pal.text); minHeight = pal.dp(48)
+            isChecked = e.heard != null
+            val states = arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf())
+            thumbTintList = ColorStateList(states, intArrayOf(pal.accent, pal.muted)); trackTintList = ColorStateList(states, intArrayOf(pal.accentSoft, pal.divider))
+        }
+        fun fit() { val on = use?.isChecked != false; listOf(n, h, tip).forEach { it.visibility = if (on) View.VISIBLE else View.GONE } }
+        use?.setOnCheckedChangeListener { _, on ->
+            // Learned words are kept in small letters; most words said by name want a capital.
+            if (on && n.text.toString() == e?.word) n.setText(n.text.toString().replaceFirstChar { it.uppercaseChar() })
+            fit()
+        }
+        fit()
+        val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(pal.dp(20), pal.dp(8), pal.dp(20), 0); use?.let { addView(it) }; addView(n); addView(h); addView(tip) }
+        AlertDialog.Builder(ctx).setTitle(if (e == null) "New word" else e.word).setView(box)
+            .setPositiveButton("Save") { _, _ ->
+                val nn = n.text.toString().trim().replace(Regex("\\s+"), " ")
+                val on = use?.isChecked != false
+                if (on && nn.none { it.isLetter() }) { notice = "A word needs at least one letter."; render(); return@setPositiveButton }
+                val hh = h.text.toString().split(',', '\n').map { it.trim() }.filter { p -> p.any { it.isLetter() } }.distinct()
+                // The same word in other capitals or accents is the same word.
+                val rest = prefs.myNames.filterKeys { it != e?.word && Suggest.fold(it) != Suggest.fold(nn) }
+                prefs.myNames = if (on) rest + (nn to hh) else rest
+                notice = null; learnedUndo = null; learnedSel.clear(); learnedAll = null; render()
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
     }
 
     private fun learnedBarPaint() {
@@ -860,8 +931,10 @@ class SettingsUi(private val ctx: Context, private val host: SettingsHost) {
     }
 
     private fun look() {
+        section("Theme") { c -> themeGrid(c) }
         section(null) { c ->
-            choiceRow(c, "Theme", listOf("System" to "system", "Light" to "light", "Dark" to "dark"), prefs.theme) { prefs.theme = it; host.restart() }
+            choiceRow(c, "Light or dark", listOf("System" to "system", "Light" to "light", "Dark" to "dark"), prefs.theme) { prefs.theme = it; host.restart() }
+            actionRow(c, "Key layout", KeyLayout.byId(prefs.keyLayout).name.let { if (it == "Bolkey") "Bolkey's own. Or match the keyboard you used before." else "Symbols where $it has them" }, "Change") { show(Screen.LAYOUT) }
             choiceRow(c, "Keyboard height", listOf("Short" to 0.85f, "Normal" to 1f, "Tall" to 1.15f, "Extra tall" to 1.3f), prefs.height) { prefs.height = it }
             choiceRow(c, "Space above navigation bar", listOf("None" to 0, "Small" to 12, "Large" to 24), prefs.bottomGap) { prefs.bottomGap = it }
             choiceRow(c, "One-handed", listOf("Off" to 0, "Keys on the left" to 1, "Keys on the right" to 2), prefs.oneHand) { prefs.oneHand = it }
@@ -871,6 +944,64 @@ class SettingsUi(private val ctx: Context, private val host: SettingsHost) {
             choiceRow(c, "Key sound", listOf("Off" to 0f, "Quiet" to 0.2f, "Medium" to 0.5f, "Loud" to 1f), prefs.soundVolume) { prefs.soundVolume = it }
             choiceRow(c, "Long-press delay", listOf("Short" to 250, "Normal" to 350, "Long" to 550), prefs.longPressMs) { prefs.longPressMs = it }
         }
+    }
+
+    /** Pick where the symbols sit, with a live keyboard below to look around in. */
+    private fun layouts() {
+        val now = KeyLayout.byId(prefs.keyLayout)
+        section(null, "Coming from another keyboard? Pick it, and the symbols sit where your thumbs expect them. The letters stay where they are.") { c ->
+            KeyLayout.ALL.forEach { l ->
+                val on = l === now
+                val row = rowFrame(c) { prefs.keyLayout = l.id; render() }
+                row.addView(texts(l.name, l.about))
+                row.addView(ImageView(ctx).apply {
+                    setImageResource(if (on) R.drawable.ic_check_circle else R.drawable.ic_radio_button_unchecked)
+                    imageTintList = ColorStateList.valueOf(if (on) pal.accent else pal.muted)
+                    layoutParams = LinearLayout.LayoutParams(pal.dp(24), pal.dp(24)).apply { marginStart = pal.dp(12) }
+                })
+                row.contentDescription = "${l.name}. ${l.about}" + if (on) ". In use" else ""
+            }
+        }
+        body.addView(sectionLabel("Preview"))
+        body.addView(label("These keys type nothing. Tap them to look around.", 14f, pal.muted).apply { setPadding(pal.dp(16), 0, pal.dp(16), pal.dp(10)) })
+        val none = object : KeyActions {
+            override fun type(text: String) {}
+            override fun backspace() {}
+            override fun deleteWord() {}
+            override fun moveCursor(steps: Int) {}
+            override fun enter() {}
+            override fun showMic() {}
+            override val openEmoji: (() -> Unit) = {}
+        }
+        val q = QwertyView(ctx, Keys(ctx, pal), pal, none, fixed = now).apply { showPage(1) }
+        body.addView(FrameLayout(ctx).apply {
+            background = pal.rounded(pal.bg, 12, pal.divider); setPadding(pal.dp(3), pal.dp(4), pal.dp(3), pal.dp(4))
+            addView(q, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, pal.dp(232 * (if (prefs.numberRow) 5f / 4f else 1f))))
+        })
+        body.addView(label("Gboard, SwiftKey, Samsung Keyboard and iPhone are trademarks of their owners. Bolkey is not connected to them.", 12f, pal.muted).apply { setPadding(pal.dp(16), pal.dp(12), pal.dp(16), 0) })
+    }
+
+    /** Every theme as a small keyboard, two to a row. Tap one to use it. */
+    private fun themeGrid(card: LinearLayout) {
+        val grid = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(pal.dp(10), pal.dp(10), pal.dp(10), pal.dp(10)) }
+        Theme.ALL.chunked(2).forEach { pair ->
+            val row = LinearLayout(ctx)
+            pair.forEach { t ->
+                val on = t.id == pal.theme.id
+                row.addView(LinearLayout(ctx).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(pal.dp(6), pal.dp(6), pal.dp(6), pal.dp(6))
+                    background = pal.keyBg(if (on) pal.accentSoft else pal.surface, 14)
+                    contentDescription = "${t.label} theme" + if (on) ", in use" else ""
+                    addView(ThemeThumb(ctx, Palette(ctx, t, pal.dark)), LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, pal.dp(92)))
+                    addView(label(t.label, 14f, if (on) pal.accent else pal.text, medium = on).apply { gravity = Gravity.CENTER; setPadding(0, pal.dp(6), 0, pal.dp(2)) })
+                    setOnClickListener { if (!on) { prefs.colors = t.id; host.restart() } }
+                }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { setMargins(pal.dp(2), pal.dp(2), pal.dp(2), pal.dp(2)) })
+            }
+            if (pair.size == 1) row.addView(View(ctx), LinearLayout.LayoutParams(0, 1, 1f))
+            grid.addView(row)
+        }
+        card.addView(grid)
     }
 
     private fun about() {
@@ -899,6 +1030,7 @@ class SettingsUi(private val ctx: Context, private val host: SettingsHost) {
             info(c, "Emoji order, names and search words: Unicode emoji data and CLDR, Unicode License v3")
             info(c, "English word list: Android Open Source Project, Apache License 2.0")
             info(c, "Language packs: AI4Bharat Aksharantar (CC BY 4.0) spellings and Leipzig Corpora Collection word counts (CC BY 4.0; Goldhahn, Eckart and Quasthoff, LREC 2012)")
+            info(c, "Indian names and places: Wikidata (CC0), GeoNames (CC BY 4.0) and AI4Bharat Aksharantar (CC BY 4.0)")
         }
     }
 

@@ -172,6 +172,7 @@ class NoteSession private constructor(private val app: Context, private val draf
         if (spec == null) return fail("No voice model yet. Open Bolkey and download one.")
         draft.model = spec.name
         EngineHub.pin(); pinned = true
+        MyNames.warm(app, prefs)
         hub.preload(spec) { msg -> message = "Could not load ${spec.name}: $msg"; changed() }
         if (keepAudio) saver = runCatching { AudioSaver(draft.aac, if (high) 48_000 else SAMPLE_RATE, if (high) 160_000 else 32_000) }.getOrNull()
         if (keepAudio && saver == null) { keepAudio = false; draft.audio = false; audioDone = true; message = "Could not record audio. Text only this time." }
@@ -275,7 +276,8 @@ class NoteSession private constructor(private val app: Context, private val draf
         if (t.isBlank()) return ""
         val cmd = VoiceCommands.apply(t, NoteFormat.join(parts.take(i).filterNotNull()), prefs.commandGroups)
         if (cmd.undoLast) (i - 1 downTo 0).firstOrNull { !parts[it].isNullOrEmpty() }?.let { parts[it] = "" }
-        return cmd.text
+        val named = MyNames.apply(app, prefs, cmd.text)
+        return if (spec?.addEnds == true) SentenceEnds.apply(named) else named
     }
 
     /** All text written down and the audio closed: let the user choose. */

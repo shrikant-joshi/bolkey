@@ -48,4 +48,15 @@ class UserWordsTest {
         assertEquals("Used 12 times · last 5 days ago", UserWords.summary(all[0], 105))
         assertEquals("Used 3 times", UserWords.summary(all[2], 105))
     }
+
+    /** Words used in dictation join the same list: once each, spelled the user's way, never junk or in a bulk "used once". */
+    @Test fun oneList() {
+        val list = UserWords.merge(all, mapOf("Teh" to listOf("the h"), "Koregaon Park" to emptyList()))
+        assertEquals(listOf("ravi", "Teh", "Está", "pune", "Koregaon Park"), list.map { it.word })
+        assertEquals("Used once · last today · In dictation, heard as the h", UserWords.summary(list[1], 90))
+        assertEquals("Added by you · In dictation", UserWords.summary(list[4], 90))
+        assertEquals(emptySet<String>(), UserWords.byCount(list, 1, orFewer = true))
+        assertEquals(all, UserWords.merge(all, emptyMap()))
+        assertEquals(2, UserWords.Removed(mapOf(UserWords.LEARNED to listOf("teh\t1")), mapOf("Teh" to emptyList(), "Koregaon Park" to emptyList())).words)
+    }
 }

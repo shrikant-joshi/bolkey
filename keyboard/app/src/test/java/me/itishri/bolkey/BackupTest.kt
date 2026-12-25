@@ -25,9 +25,9 @@ class BackupTest {
     }
 
     @Test fun phoneOnlyKeysAreIgnored() {
-        val json = Backup.toJson(full.copy(settings = full.settings + ("clips" to "[\"secret\"]") + ("onboarded" to true)), "0.5.3", "now")
+        val json = Backup.toJson(full.copy(settings = full.settings + ("clips" to "[\"secret\"]") + ("clipTimes" to "{\"secret\":1}") + ("onboarded" to true)), "0.5.3", "now")
         val back = Backup.fromJson(json)
-        assertTrue("clips" !in back.settings && "onboarded" !in back.settings)
+        assertTrue("clips" !in back.settings && "clipTimes" !in back.settings && "onboarded" !in back.settings)
     }
 
     @Test fun rejectsOtherFiles() {

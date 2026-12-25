@@ -56,27 +56,27 @@ class MicButton(ctx: Context, private val pal: Palette) : View(ctx) {
             for (i in 0 until 3) {
                 val phase = ((t / 2.4 + i / 3.0) % 1.0).toFloat()   // one slow wave every 2.4 s
                 val rr = r * (1f + phase * (0.55f + level * 0.5f))
-                ring.color = pal.accent
+                ring.color = pal.action
                 ring.alpha = ((1f - phase) * 110).toInt()
                 ring.strokeWidth = pal.dp(2).toFloat()
                 c.drawCircle(cx, cy, rr, ring)
             }
             val breathe = 1f + 0.03f * sin(t * 2 * PI / 2.4).toFloat() + level * 0.06f
-            fill.color = pal.accent
+            fill.color = pal.action
             c.drawCircle(cx, cy, r * breathe, fill)
         } else {
-            fill.color = when (state) { State.DISABLED -> pal.keyAlt; State.BUSY -> pal.keyAlt; else -> pal.accent }
+            fill.color = when (state) { State.DISABLED -> pal.keyAlt; State.BUSY -> pal.keyAlt; else -> pal.action }
             c.drawCircle(cx, cy, r, fill)
         }
 
         if (state == State.BUSY) {
-            ring.color = pal.accent; ring.alpha = 255; ring.strokeWidth = pal.dp(3).toFloat()
+            ring.color = pal.action; ring.alpha = 255; ring.strokeWidth = pal.dp(3).toFloat()
             val rr = r * 1.18f
             oval.set(cx - rr, cy - rr, cx + rr, cy + rr)
             c.drawArc(oval, ((t * 270) % 360).toFloat(), 90f, false, ring)
         }
 
-        drawMic(c, cx, cy, r, if (state == State.IDLE || state == State.LISTENING) pal.onAccent else pal.muted)
+        drawMic(c, cx, cy, r, if (state == State.IDLE || state == State.LISTENING) pal.onAction else pal.muted)
         if (state == State.LISTENING || state == State.BUSY) postInvalidateOnAnimation()
     }
 

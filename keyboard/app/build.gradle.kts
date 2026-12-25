@@ -12,8 +12,8 @@ android {
         applicationId = "me.itishri.bolkey"
         minSdk = 29
         targetSdk = 35
-        versionCode = 51
-        versionName = "0.7.16"
+        versionCode = 59
+        versionName = "0.7.18"
         ndk { abiFilters += listOf("arm64-v8a") } // high-end phones only
     }
 

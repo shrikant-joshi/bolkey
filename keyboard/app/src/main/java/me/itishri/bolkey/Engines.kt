@@ -49,6 +49,8 @@ data class EngineSpec(
     val revision: String = "main",
     val license: String = "",
     val remote: List<RemoteFile> = emptyList(),
+    /** The model writes no punctuation: Bolkey adds a capital and an end mark ([SentenceEnds]). */
+    val addEnds: Boolean = false,
 ) {
     /** Short tag for the keyboard chip, e.g. "EN". */
     val tag get() = shortTag.ifBlank { (langs.firstOrNull() ?: id.take(2)).uppercase() }
@@ -79,6 +81,7 @@ data class EngineSpec(
             .forEach { (k, v) -> if (v.isNotEmpty()) put(k, v) }
         put("tokens", tokens); put("threads", threads); put("language", language); put("revision", revision)
         put("langs", org.json.JSONArray(langs))
+        if (addEnds) put("addEnds", true)
         put("files", org.json.JSONArray().apply { remote.forEach { f -> put(JSONObject().put("src", f.src).put("dst", f.dst).put("size", f.size).apply { if (f.sha256.isNotBlank()) put("sha256", f.sha256) }) } })
     }
 
@@ -118,6 +121,7 @@ data class EngineSpec(
                     repo = o.optString("repo"),
                     revision = o.optString("revision", "main"),
                     license = o.optString("license"),
+                    addEnds = o.optBoolean("addEnds"),
                     remote = if (files == null) emptyList() else (0 until files.length()).map { j ->
                         files.getJSONObject(j).let { f -> RemoteFile(f.getString("src"), f.optString("dst", f.getString("src").substringAfterLast('/')), f.optLong("size"), f.optString("sha256")) }
                     },
@@ -183,6 +187,9 @@ class OfflineEngine(val spec: EngineSpec, modelsRoot: File) : AutoCloseable {
     private fun decode(samples: FloatArray): String {
         val s = rec.createStream()
         try {
+            // sherpa-onnx stops Whisper at 6 tokens per second of audio by default. Fast speech,
+            // and Hinglish written in Roman letters, needs more, or the end of the text is cut off.
+            if (spec.kind == "offline_whisper") s.setOption("max_tokens_per_second", "12")
             s.acceptWaveform(samples, SAMPLE_RATE)
             rec.decode(s)
             return rec.getResult(s).text.trim()

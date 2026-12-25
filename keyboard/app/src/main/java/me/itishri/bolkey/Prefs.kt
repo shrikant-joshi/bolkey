@@ -15,6 +15,11 @@ class Prefs(ctx: Context) {
         get() = sp.getString("theme", "system")!!
         set(v) = sp.edit().putString("theme", v).apply()
 
+    /** Colour theme, an id from [Theme.ALL]. Light or dark is [theme]. */
+    var colors: String
+        get() = sp.getString("colors", "calm")!!
+        set(v) = sp.edit().putString("colors", v).apply()
+
     /** Keyboard height factor: 0.85 small, 1.0 normal, 1.15 tall. */
     var height: Float
         get() = sp.getFloat("height", 1f)
@@ -53,6 +58,11 @@ class Prefs(ctx: Context) {
     var numberRow: Boolean
         get() = sp.getBoolean("numberRow", false)
         set(v) = sp.edit().putBoolean("numberRow", v).apply()
+
+    /** Where the symbols sit: a [KeyLayout] id. "bolkey" until the user picks the keyboard they know. */
+    var keyLayout: String
+        get() = sp.getString("keyLayout", null) ?: "bolkey"
+        set(v) = sp.edit().putString("keyLayout", v).apply()
 
     /** Two spaces in a row type ". " */
     var autoCorrect: Boolean
@@ -117,6 +127,11 @@ class Prefs(ctx: Context) {
         }.getOrDefault(emptyMap())
         set(v) = sp.edit().putString("shortcuts", org.json.JSONObject(v).toString()).apply()
 
+    /** The user's own names, each with the phrases it is often heard as (see [MyNames]). */
+    var myNames: Map<String, List<String>>
+        get() = MyNames.fromJson(sp.getString(MyNames.KEY, null))
+        set(v) = sp.edit().putString(MyNames.KEY, MyNames.toJson(v)).apply()
+
     /** Where the thumb lands on each letter key (see TapMap). Empty until calibrated. */
     var tapMap: String
         get() = sp.getString("tapMap", "") ?: ""
@@ -157,6 +172,24 @@ class Prefs(ctx: Context) {
     var oneHand: Int
         get() = sp.getInt("oneHand", 0)
         set(v) = sp.edit().putInt("oneHand", v).apply()
+
+    /** When each recent clip was copied or last pasted (see ClipRules). */
+    var clipTimes: Map<String, Long>
+        get() = runCatching {
+            val o = org.json.JSONObject(sp.getString("clipTimes", "{}")!!)
+            o.keys().asSequence().associateWith { o.getLong(it) }
+        }.getOrDefault(emptyMap())
+        set(v) = sp.edit().putString("clipTimes", org.json.JSONObject(v).toString()).apply()
+
+    /** Clear a copied text this many minutes after it was copied or pasted. 0 = never. */
+    var clipKeepMin: Int
+        get() = sp.getInt("clipKeepMin", 20)
+        set(v) = sp.edit().putInt("clipKeepMin", v).apply()
+
+    /** Android's time stamp of the last copy taken into the history, so a deleted one does not come back. */
+    var clipStamp: Long
+        get() = sp.getLong("clipStamp", 0)
+        set(v) = sp.edit().putLong("clipStamp", v).apply()
 
     var clips: List<String>
         get() = runCatching {
@@ -265,5 +298,5 @@ class Prefs(ctx: Context) {
         set(v) = sp.edit().putString("noteQuality", v).apply()
 
     /** Changes when a setting that needs a new keyboard view changes. */
-    val lookKey get() = "$theme|$height|$numberRow|$oneHand|$bottomGap"
+    val lookKey get() = "$theme|$colors|$height|$numberRow|$oneHand|$bottomGap|$keyLayout"
 }

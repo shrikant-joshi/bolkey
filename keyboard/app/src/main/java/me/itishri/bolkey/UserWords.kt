@@ -8,8 +8,20 @@ import java.io.File
  * junk, delete many at once, and undo. The list logic is pure (unit tested); files are at the end.
  */
 object UserWords {
-    /** One learned word. [lastDay]: day it was last typed (days since 1970), 0 when not known (learned before 0.7.10). */
-    data class Entry(val word: String, val count: Int, val lastDay: Long = 0, val junk: String? = null)
+    /**
+     * One word. [lastDay]: day it was last typed (days since 1970), 0 when not known (learned before 0.7.10).
+     * [heard]: null when the word is for typing only. Otherwise dictation uses it too (see [MyNames]), with
+     * the phrases it is often heard as. [count] is 0 for a word the user added by hand and has not typed.
+     */
+    data class Entry(val word: String, val count: Int, val lastDay: Long = 0, val junk: String? = null, val heard: List<String>? = null)
+
+    /** One list: [learned] words, with the ones dictation uses ([names]) marked, spelled the user's way and never junk. */
+    fun merge(learned: List<Entry>, names: Map<String, List<String>>): List<Entry> {
+        val by = names.entries.associateBy { Suggest.fold(it.key) }
+        val typed = learned.mapTo(HashSet()) { Suggest.fold(it.word) }
+        return learned.map { e -> by[Suggest.fold(e.word)]?.let { e.copy(word = it.key, junk = null, heard = it.value) } ?: e } +
+            by.filterKeys { it !in typed }.values.map { Entry(it.key, 0, heard = it.value) }
+    }
 
     enum class Sort(val label: String) {
         MOST("Most used"), LEAST("Least used"), RECENT("Used recently"), STALE("Not used lately"), AZ("A to Z")
@@ -52,13 +64,13 @@ object UserWords {
         })
     }
 
-    /** Words used at most [n] times (when [orFewer]) or at least [n] times. */
+    /** Words used at most [n] times (when [orFewer]; not the ones set up for dictation) or at least [n] times. */
     fun byCount(all: List<Entry>, n: Int, orFewer: Boolean): Set<String> =
-        all.filter { if (orFewer) it.count <= n else it.count >= n }.mapTo(HashSet()) { it.word }
+        all.filter { if (orFewer) it.count <= n && it.heard == null else it.count >= n }.mapTo(HashSet()) { it.word }
 
     /** "Used 3 times · last used today". [today]: days since 1970. */
     fun summary(e: Entry, today: Long): String {
-        val used = if (e.count == 1) "Used once" else "Used ${e.count} times"
+        val used = if (e.count == 0) "Added by you" else if (e.count == 1) "Used once" else "Used ${e.count} times"
         val ago = when {
             e.lastDay <= 0 -> null
             today - e.lastDay <= 0 -> "today"
@@ -66,7 +78,8 @@ object UserWords {
             today - e.lastDay < 60 -> "${today - e.lastDay} days ago"
             else -> "${(today - e.lastDay) / 30} months ago"
         }
-        return listOfNotNull(used, ago?.let { "last $it" }, e.junk?.takeIf { it != "Used once" }).joinToString(" · ")
+        val voice = e.heard?.let { h -> if (h.isEmpty()) "In dictation" else "In dictation, heard as " + h.joinToString(", ") }
+        return listOfNotNull(used, ago?.let { "last $it" }, voice, e.junk?.takeIf { it != "Used once" }).joinToString(" · ")
     }
 
     // --- Files ---
@@ -92,17 +105,26 @@ object UserWords {
                 }
             }
         }
-        return Suggest.learnedWords(ctx).map { (w, n) -> Entry(w, n, last[w] ?: 0, junkReason(w, n) { dict[it] }) }
+        return merge(Suggest.learnedWords(ctx).map { (w, n) -> Entry(w, n, last[w] ?: 0, junkReason(w, n) { dict[it] }) }, Prefs(ctx).myNames)
     }
 
-    /** What a delete took away, per file, as the lines it removed. Give it back to [restore] to undo. */
-    data class Removed(val lines: Map<String, List<String>>) { val words get() = lines[LEARNED]?.size ?: 0 }
+    /** What a delete took away: per file the lines it removed, and the dictation [names]. Give it back to [restore] to undo. */
+    data class Removed(val lines: Map<String, List<String>>, val names: Map<String, List<String>> = emptyMap()) {
+        val words get() = (lines[LEARNED].orEmpty().map { Suggest.fold(it.substringBefore('\t')) } + names.keys.map(Suggest::fold)).distinct().size
+    }
 
     /**
      * Delete [words] from the learned list, with their last-use dates and any hand fixes that lead to
      * them. [everything]: also the fixes and the dictionary-word usage counts (Delete all).
      */
-    fun delete(ctx: Context, words: Set<String>, everything: Boolean = false): Removed = Removed(buildMap {
+    fun delete(ctx: Context, words: Set<String>, everything: Boolean = false): Removed {
+        val prefs = Prefs(ctx); val names = prefs.myNames.filterKeys { it in words }
+        if (names.isNotEmpty()) prefs.myNames = prefs.myNames - names.keys
+        // The files hold words in small letters; the list shows dictation words the user's way.
+        return Removed(cutLines(ctx, words + words.map(Suggest::fold), everything), names)
+    }
+
+    private fun cutLines(ctx: Context, words: Set<String>, everything: Boolean): Map<String, List<String>> = buildMap {
         fun cut(name: String, drop: (String) -> Boolean) {
             val f = File(ctx.filesDir, name); if (!f.isFile) return
             val (gone, keep) = runCatching { f.readLines().filter { it.isNotBlank() }.partition(drop) }.getOrNull() ?: return
@@ -115,10 +137,11 @@ object UserWords {
         cut(LAST_USED) { l -> l.substringBefore('\t') in words }
         if (everything) cut(Suggest.USED_FILE) { true }
         cut(LEARNED) { l -> l.substringBefore('\t') in words }
-    })
+    }
 
     /** Undo a [delete]: put the removed lines back, unless the same word came back since. */
     fun restore(ctx: Context, r: Removed) {
+        if (r.names.isNotEmpty()) Prefs(ctx).apply { myNames = r.names + myNames }
         for (name in listOf(FIXES, LAST_USED, Suggest.USED_FILE, LEARNED)) {
             val gone = r.lines[name] ?: continue
             val f = File(ctx.filesDir, name)

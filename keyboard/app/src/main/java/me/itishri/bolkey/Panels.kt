@@ -223,7 +223,8 @@ class ClipPanel(ctx: Context, private val keys: Keys, private val pal: Palette, 
         if (pinned.isEmpty() && recent.isEmpty()) { note("Nothing copied yet. Copy some text and it shows up here."); return }
         pinned.forEach { item(it, true) }
         recent.forEach { item(it, false) }
-        note("Hold an item to pin, edit or delete it.")
+        val min = prefs.clipKeepMin
+        note("Hold an item to pin, edit or delete it." + if (min > 0) " Copies clear $min minutes after you copy or paste them. Pinned ones stay." else "")
     }
 
     private fun item(c: String, pinned: Boolean) {
@@ -239,7 +240,7 @@ class ClipPanel(ctx: Context, private val keys: Keys, private val pal: Palette, 
             setPadding(pal.dp(12), pal.dp(10), pal.dp(12), pal.dp(10))
             layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply { val m = pal.dp(3); setMargins(m, m, m, m) }
             contentDescription = (if (pinned) "Pinned: " else "") + c
-            setOnClickListener { keys.flushPending(); keys.feedback(it); act.type(c) }
+            setOnClickListener { keys.flushPending(); keys.feedback(it); act.type(c); touch(prefs, c) }
             setOnLongClickListener { keys.feedback(it); open = if (open == c) null else c; refresh(); true }
         })
         if (open != c) return
@@ -247,7 +248,7 @@ class ClipPanel(ctx: Context, private val keys: Keys, private val pal: Palette, 
         cells.full(keys.row(
             action(if (pinned) "Unpin" else "Pin") {
                 prefs.pinnedClips = if (pinned) prefs.pinnedClips - c else listOf(c) + prefs.pinnedClips
-                if (pinned) remember(prefs, c)
+                if (pinned) remember(prefs, c, System.currentTimeMillis())
                 open = null; refresh()
             },
             action("Edit") { open = null; edit(c) },
@@ -263,10 +264,21 @@ class ClipPanel(ctx: Context, private val keys: Keys, private val pal: Palette, 
     companion object {
         const val MAX = 20
 
-        /** Add a copied text to the history (newest first, no duplicates). Pinned items do not use up space. */
-        fun remember(prefs: Prefs, text: String) {
+        /**
+         * Add a text to the history (newest first, no duplicates). Pinned items do not use up space.
+         * [at]: when it was copied, or [ClipRules.KEPT] for one that must not clear by itself.
+         */
+        fun remember(prefs: Prefs, text: String, at: Long = ClipRules.KEPT) {
             if (!prefs.clipboardHistory || text.isBlank() || text in prefs.pinnedClips) return
-            prefs.clips = (listOf(text) + prefs.clips.filter { it != text }).take(MAX)
+            prefs.clips = (listOf(text) + prefs.clips.filter { it != text }).take(MAX).also { left ->
+                prefs.clipTimes = prefs.clipTimes.filterKeys { it in left } + (text to at)
+            }
+        }
+
+        /** [text] was pasted: its time to clear starts again. */
+        fun touch(prefs: Prefs, text: String) {
+            val t = prefs.clipTimes
+            if ((t[text] ?: ClipRules.KEPT) != ClipRules.KEPT) prefs.clipTimes = t + (text to System.currentTimeMillis())
         }
 
         /** Replace [old] with [new] wherever it is (pinned or recent). Empty [new] deletes it. */
@@ -274,6 +286,7 @@ class ClipPanel(ctx: Context, private val keys: Keys, private val pal: Palette, 
             fun List<String>.swap() = if (new.isBlank()) filter { it != old } else map { if (it == old) new else it }.distinct()
             prefs.pinnedClips = prefs.pinnedClips.swap()
             prefs.clips = prefs.clips.swap()
+            prefs.clipTimes[old]?.let { at -> prefs.clipTimes = (prefs.clipTimes - old).let { if (new.isBlank()) it else it + (new to at) } }
         }
     }
 }

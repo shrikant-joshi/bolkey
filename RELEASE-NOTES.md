@@ -1,5 +1,25 @@
 # Release notes
 
+## 0.7.18
+
+All changes since 0.7.16, the last public release.
+
+**Before you update**
+- Copied text now clears itself from the clipboard panel 20 minutes after you copy or paste it. Pin the items you want to keep, or change the time in Settings > Typing > Clear copied text (10, 20 or 30 minutes, or never).
+
+**New**
+- Themes: Calm (the look so far, still the default), Wren, Ink, Dusk, Clay, Mist, and My wallpaper (colors from your wallpaper, Android 12 or later). Each has a light and a dark version. Pick one in Settings > Look and feel.
+- Key layouts: put the symbols where Gboard, SwiftKey, Samsung Keyboard or iPhone have them (Settings > Look and feel > Key layout, with a live preview). The setup guide also asks which keyboard you used before. Letters do not move, so your tap calibration stays valid. Bolkey's own layout is still the default. The Samsung and iPhone layouts are close, but some keys on their second symbols page may differ.
+- Indian names and places: about 10,900 common ones are built in. Autocorrect and the red underline leave them alone, and the strip suggests them with a capital. On when the English spelling is India or the Hinglish pack is in use. For typing only, not for dictation.
+- Your own words in dictation: edit a word in Settings > Learned words, or add one, to have dictation spell it your way. You can also list what it is often heard as (for example "bulky" for "Bolkey").
+- The newest copied text shows in the top bar when no words are suggested. Tap it to paste. Not shown in password fields.
+
+**Changes**
+- Autocorrect and the red underline leave swear words and body words alone. Bolkey does not suggest them in English.
+- Copied text that clears itself also leaves Android's own clipboard. Pinned items, rescued dictations and Clean-up originals stay.
+- A clipboard item you delete no longer comes back when you open the panel. Copied pictures no longer show as an address.
+- Whisper voice models no longer cut off fast speech.
+
 ## 0.7.16
 
 All changes since 0.7.4, the last public release.

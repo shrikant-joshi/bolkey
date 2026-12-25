@@ -40,6 +40,7 @@ class BolkeyIme : InputMethodService(), KeyActions, CleanupPanel.Actions {
     private lateinit var suggest: Suggest
     private lateinit var emojiPanel: EmojiPanel
     private lateinit var clipPanel: ClipPanel
+    private lateinit var clipChip: ClipChip
     private lateinit var snippetPanel: SnippetPanel
     private lateinit var emojiSearch: EmojiSearchPanel
     private lateinit var webSearch: WebSearchPanel
@@ -213,11 +214,65 @@ class BolkeyIme : InputMethodService(), KeyActions, CleanupPanel.Actions {
     /** Save the current clipboard text to history (only works while Bolkey is the active keyboard). */
     private fun captureClip() {
         if (!prefs.clipboardHistory || learningOff() || currentInputEditorInfo?.let(::isPassword) == true) return
+        // Taken in before: do not bring back one that was deleted or has cleared.
+        val stamp = runCatching { clipboard.primaryClipDescription }.getOrNull()?.timestamp ?: return
+        if (stamp != 0L && stamp == prefs.clipStamp) return
         val clip = runCatching { clipboard.primaryClip }.getOrNull() ?: return
         val sensitive = clip.description?.extras?.getBoolean("android.content.extra.IS_SENSITIVE") == true
         if (sensitive || clip.itemCount == 0) return
+        // A copied picture or file has no text, only an address nobody wants to paste.
+        if (clip.getItemAt(0).let { it.text == null && it.htmlText == null }) return
         // coerceToText can open another app's content (e.g. a copied image) and throw; never let that crash us.
-        runCatching { clip.getItemAt(0).coerceToText(this)?.toString() }.getOrNull()?.let { ClipPanel.remember(prefs, it) }
+        runCatching { clip.getItemAt(0).coerceToText(this)?.toString() }.getOrNull()?.let {
+            // Bolkey's own rescue of a dictation must not clear by itself.
+            val at = if (clip.description?.label == RESCUED) ClipRules.KEPT else if (stamp > 0) stamp else System.currentTimeMillis()
+            prefs.clipStamp = stamp
+            ClipPanel.remember(prefs, it, at)
+        }
+        syncClips()
+    }
+
+    /** The newest copied text still in the history, shown in the top bar when no words are suggested. */
+    private var freshClip: String? = null
+    private val clipsLater = Runnable { syncClips() }
+
+    /** Clear copies whose time is up (from Android's clipboard too), and set the next check. */
+    private fun syncClips() {
+        main.removeCallbacks(clipsLater)
+        val now = System.currentTimeMillis(); val keep = prefs.clipKeepMin * 60_000L
+        val old = prefs.clips; val times = prefs.clipTimes
+        val r = ClipRules.prune(old, times, now, keep)
+        if (r.clips != old) prefs.clips = r.clips
+        if (r.times != times) prefs.clipTimes = r.times
+        if (r.gone.isNotEmpty()) runCatching {
+            val text = clipboard.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.text?.toString()
+            if (text != null && text in r.gone && text !in prefs.pinnedClips) clipboard.clearPrimaryClip()
+        }
+        freshClip = if (prefs.clipboardHistory) ClipRules.fresh(r.clips, r.times) else null
+        ClipRules.nextIn(r.times, now, keep)?.let { main.postDelayed(clipsLater, it + 500) }
+        if (r.gone.isNotEmpty() && ::clipPanel.isInitialized && clipPanel.visibility == View.VISIBLE) clipPanel.refresh()
+        showClipChip()
+    }
+
+    /** The copied text sits left of the icons on the keys and mic screens, never in password boxes. */
+    private fun showClipChip() {
+        if (!::clipChip.isInitialized) return
+        val clip = freshClip?.takeIf {
+            strip.visibility != View.VISIBLE && (qwerty.visibility == View.VISIBLE || micPanel.visibility == View.VISIBLE) &&
+                currentInputEditorInfo?.let(::isPassword) != true
+        }
+        if (clip != null) {
+            clipChip.show(clip)
+            // The voice model chip shares the bar on the mic screen, so less room there.
+            val w = pal.dp(if (micPanel.visibility == View.VISIBLE) 96 else 144)
+            if (clipChip.layoutParams.width != w) { clipChip.layoutParams.width = w; clipChip.requestLayout() }
+        }
+        clipChip.visibility = if (clip != null) View.VISIBLE else View.GONE
+    }
+
+    private fun pasteFresh() {
+        val c = freshClip ?: return
+        type(c); ClipPanel.touch(prefs, c); syncClips()
     }
 
     override fun onCreateInputView(): View {
@@ -266,6 +321,8 @@ class BolkeyIme : InputMethodService(), KeyActions, CleanupPanel.Actions {
             // 48 dp: the smallest touch target Android's accessibility guidelines ask for.
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, pal.dp(48))
             addView(langChip)
+            clipChip = ClipChip(this@BolkeyIme, pal).apply { setOnClickListener { v -> keys.flushPending(); keys.feedback(v); pasteFresh() } }
+            addView(clipChip, LinearLayout.LayoutParams(pal.dp(144), LinearLayout.LayoutParams.MATCH_PARENT).apply { val m = pal.dp(3); setMargins(m, 0, m, 0) })
             // While typing a word, suggestions take the place of the icons.
             // Icons share the bar evenly; when they do not fit (beside the voice model chip), the row scrolls sideways.
             toolIcons = ToolRow(this@BolkeyIme, minWidth = pal.dp(44), margin = pal.dp(2), hintColor = pal.muted).apply {
@@ -298,7 +355,7 @@ class BolkeyIme : InputMethodService(), KeyActions, CleanupPanel.Actions {
                 keys.key("Remove fillers", 1.2f, alt = true, icon = R.drawable.ic_ink_eraser) { removeFillers() },
                 keys.spaceKey(2.0f, this@BolkeyIme),
                 keys.backspaceKey(1.5f, this@BolkeyIme),
-                keys.key("Enter", 1.5f, alt = true, icon = R.drawable.ic_keyboard_return) { enter() },
+                keys.key("Enter", 1.5f, alt = true, icon = R.drawable.ic_keyboard_return) { enter() }.primary(),
             ))
         }
         qwerty = QwertyView(this, keys, pal, this).apply { visibility = View.GONE }
@@ -401,6 +458,7 @@ class BolkeyIme : InputMethodService(), KeyActions, CleanupPanel.Actions {
         latin.clear()
         applyLanguage()
         qwerty.reset(capitalize = wantsCap(), field = field, enterIcon = icon, enterLabel = label)
+        captureClip(); syncClips()   // copied while Bolkey was not running, or its time is up
         refreshSuggestions()
         giveBackHeld(info)
         if (prefs.unloadAfterMin != UNLOAD_ON_KEYS || micPanel.visibility == View.VISIBLE)
@@ -417,7 +475,7 @@ class BolkeyIme : InputMethodService(), KeyActions, CleanupPanel.Actions {
         val idx = if (newSelStart == newSelEnd) expected.indexOf(newSelStart) else -1
         if (idx >= 0) repeat(idx + 1) { expected.removeFirst() } else { forgetText(); wordKeys = 0; autoSpaced = false }
         if (expected.isEmpty()) { selStart = newSelStart; selEnd = newSelEnd }
-        if (selStart == selEnd) refreshSuggestions() else if (::strip.isInitialized) { strip.visibility = View.GONE; toolIcons.visibility = View.VISIBLE }
+        if (selStart == selEnd) refreshSuggestions() else if (::strip.isInitialized) { strip.visibility = View.GONE; toolIcons.visibility = View.VISIBLE; showClipChip() }
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {
@@ -463,6 +521,7 @@ class BolkeyIme : InputMethodService(), KeyActions, CleanupPanel.Actions {
         val spec = engine ?: return
         // Start listening at once; if the model was freed, it loads while you talk.
         hub.preload(spec) { msg -> say("Could not load ${spec.name}: $msg") }
+        MyNames.warm(this, prefs)
         val stopAfterMs = prefs.autoStop * 1000L
         var heard = false; var lastLoud = System.currentTimeMillis(); var fired = false
         val cutting = java.util.concurrent.atomic.AtomicBoolean(false)
@@ -572,7 +631,7 @@ class BolkeyIme : InputMethodService(), KeyActions, CleanupPanel.Actions {
     }
 
     private fun toClipboard(text: String, msg: String) {
-        runCatching { clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Bolkey dictation", text)) }
+        runCatching { clipboard.setPrimaryClip(android.content.ClipData.newPlainText(RESCUED, text)) }
         say(msg)
     }
 
@@ -586,7 +645,8 @@ class BolkeyIme : InputMethodService(), KeyActions, CleanupPanel.Actions {
             if (undoStack.isNotEmpty()) undoDictation() else say("Nothing to scratch")
             if (cmd.text.isEmpty()) return
         }
-        val raw = cmd.text
+        val named = MyNames.apply(this, prefs, cmd.text)
+        val raw = if (engine?.addEnds == true) SentenceEnds.apply(named) else named
         if (raw.isEmpty()) { say("Scratched that"); return }
         var before = ic.getTextBeforeCursor(200, 0)?.toString().orEmpty()
         // Punctuation or a new line hugs the text before it, so spaces left before the cursor go.
@@ -620,7 +680,7 @@ class BolkeyIme : InputMethodService(), KeyActions, CleanupPanel.Actions {
         val sentenceStart = prev.isEmpty() || prev.last() in ".!?\n" || before.endsWith("\n")
         if (sentenceStart) return first.uppercase() + text.drop(1)
         val word = text.takeWhile { it.isLetter() || it == '\'' }
-        val keep = word == "I" || word.startsWith("I'") || (word.length > 1 && word.all { !it.isLetter() || it.isUpperCase() })
+        val keep = prefs.myNames.keys.any { text.startsWith(it) && text.getOrNull(it.length)?.isLetter() != true } || word == "I" || word.startsWith("I'") || (word.length > 1 && word.all { !it.isLetter() || it.isUpperCase() })
         return if (keep) text else first.lowercase() + text.drop(1)
     }
 
@@ -745,6 +805,7 @@ class BolkeyIme : InputMethodService(), KeyActions, CleanupPanel.Actions {
             if (p === micPanel) engine?.let { e -> hub.preload(e) { msg -> say("Could not load ${e.name}: $msg") } }
             else if (recorder == null && !decoding) hub.unload()
         }
+        syncClips()   // an item may have been deleted or pasted in the clipboard panel
         refreshSuggestions()
         if (p === micPanel) modeKey.setIcon(R.drawable.ic_keyboard, "Keys") else modeKey.setIcon(R.drawable.ic_mic, "Voice")
         if (p === clipPanel) { captureClip(); clipPanel.refresh() }
@@ -879,6 +940,7 @@ class BolkeyIme : InputMethodService(), KeyActions, CleanupPanel.Actions {
     private fun showKeys(remember: Boolean = true) { showPanel(qwerty); if (remember) prefs.lastMode = "keys" }
 
     override fun showMic() = showMic(remember = true)
+    override val openEmoji: (() -> Unit) = { showPanel(emojiPanel) }
 
     private fun showMic(remember: Boolean) { showPanel(micPanel); if (remember) prefs.lastMode = "mic" }
 
@@ -1162,6 +1224,7 @@ class BolkeyIme : InputMethodService(), KeyActions, CleanupPanel.Actions {
     private fun showSuggestions(word: String, list: List<String>, plain: Boolean = false) {
         if (list.isEmpty()) {
             if (strip.visibility != View.GONE) { strip.visibility = View.GONE; toolIcons.visibility = View.VISIBLE }
+            showClipChip()
             return
         }
         // Slots built once and reused, so a key press only changes text (no new views, no re-layout).
@@ -1212,7 +1275,7 @@ class BolkeyIme : InputMethodService(), KeyActions, CleanupPanel.Actions {
             tv.setTextColor(if (best) pal.text else pal.muted)
             tv.typeface = if (best) medium else android.graphics.Typeface.DEFAULT
         }
-        if (strip.visibility != View.VISIBLE) { toolIcons.visibility = View.GONE; strip.visibility = View.VISIBLE }
+        if (strip.visibility != View.VISIBLE) { toolIcons.visibility = View.GONE; strip.visibility = View.VISIBLE; showClipChip() }
     }
 
     private val stripSlots = ArrayList<TextView>()
@@ -1517,6 +1580,8 @@ class BolkeyIme : InputMethodService(), KeyActions, CleanupPanel.Actions {
     }
 
     companion object {
+        /** Label on Android's clipboard for a dictation Bolkey could not type. */
+        private const val RESCUED = "Bolkey dictation"
         private const val SPEECH_LEVEL = 0.12f
         /** unloadAfterMin value meaning "free the model when I switch to keys or close the keyboard". */
         const val UNLOAD_ON_KEYS = -1
