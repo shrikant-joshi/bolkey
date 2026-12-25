@@ -26,6 +26,8 @@ interface KeyActions {
     /** Shift with text selected: change its case instead. Returns true if it did. */
     /** Shift with text selected: change its case. Returns the new case (LOWER, UPPER, TITLE), or null when nothing changed. */
     fun cycleSelectionCase(): String? = null
+    /** The emoji panel, for layouts with an emoji key. Null where there is none (search boxes): no key is shown. */
+    val openEmoji: (() -> Unit)? get() = null
 }
 
 /** Shared key factory, used by every keyboard view. Reads feedback and timing settings live. */
@@ -92,7 +94,7 @@ class Keys(private val ime: android.content.Context, private val pal: Palette) {
             gravity = Gravity.CENTER
             textSize = if (label.length > 2) 14f else 20f
             setTextColor(pal.text)
-            background = pal.keyBg(if (alt) pal.keyAlt else pal.key)
+            background = pal.typingKeyBg(alt)
             isSoundEffectsEnabled = false
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, weight).apply {
                 val m = pal.dp(3); setMargins(m, m, m, m)
@@ -156,6 +158,7 @@ class Keys(private val ime: android.content.Context, private val pal: Palette) {
     @SuppressLint("ClickableViewAccessibility")
     fun spaceKey(weight: Float, act: KeyActions): KeyView = key("space", weight) {}.apply {
         textSize = 13f; setTextColor(pal.muted)
+        background = pal.keyBg(pal.key)   // keeps its shape in themes where letters have none
         contentDescription = "Space"
         setOnClickListener { flushPending(); act.type(" ") }   // screen readers; touches go to the listener below
         val step = pal.dp(10).toFloat()
@@ -230,7 +233,9 @@ class Keys(private val ime: android.content.Context, private val pal: Palette) {
 }
 
 /** Plain QWERTY with a symbols page. Here to fix words, not to be the main input. */
-class QwertyView(ctx: android.content.Context, private val keys: Keys, private val pal: Palette, private val act: KeyActions) : LinearLayout(ctx) {
+class QwertyView(ctx: android.content.Context, private val keys: Keys, private val pal: Palette, private val act: KeyActions,
+                 /** A fixed layout and number row, for the preview in Settings and tests. Null follows the settings. */
+                 private val fixed: KeyLayout? = null, private val fixedNumberRow: Boolean? = null) : LinearLayout(ctx) {
     /** What the text box asked for. Each kind gets the keys it needs. */
     enum class Field { TEXT, EMAIL, URL, NUMBER, DECIMAL, PHONE, DATETIME }
     private var field = Field.TEXT
@@ -245,6 +250,7 @@ class QwertyView(ctx: android.content.Context, private val keys: Keys, private v
     private var page = 0
     private val symbols get() = page > 0
     private val prefs = Prefs(ctx)
+    private var layout = KeyLayout.BOLKEY
     /** Letter keys and the shift key on the letters page, so shift changes relabel them in place. */
     private val letterKeys = ArrayList<Pair<Char, TextView>>()
     private var shiftKey: KeyView? = null
@@ -266,9 +272,6 @@ class QwertyView(ctx: android.content.Context, private val keys: Keys, private v
 
     private companion object {
         const val THUMB_LIFT_DP = 5
-        /** The symbol on each letter of rows 2 and 3 (hold the key), as on most phone keyboards. */
-        val LETTER_SYMBOL = mapOf('a' to "@", 's' to "#", 'd' to "$", 'f' to "_", 'g' to "&", 'h' to "-", 'j' to "+", 'k' to "(", 'l' to ")",
-            'z' to "*", 'x' to "\"", 'c' to "'", 'v' to ":", 'b' to ";", 'n' to "!", 'm' to "?")
         /** Accented letters for the languages Bolkey has packs for. */
         val LETTER_ALTS = mapOf('a' to "àáâäãåæā", 'c' to "çćč", 'e' to "éèêëēę", 'g' to "ğ", 'i' to "íìîïı", 'l' to "ł",
             'n' to "ñń", 'o' to "óòôöõøœ", 's' to "ßśšş", 'u' to "úùûüū", 'y' to "ýÿ", 'z' to "żźž")
@@ -285,8 +288,6 @@ class QwertyView(ctx: android.content.Context, private val keys: Keys, private v
         val BACK_TO_LETTERS = setOf(".", ",", "!", "?", ";", ":", "'", "\"", "\u2026", "\u00BF", "\u00A1")
         /** Marks that can sit inside a number (3.5, 1,000, 12:30): after a digit they keep the symbols page. */
         val NUMBER_MARKS = setOf(".", ",", ":")
-        /** More choices on symbol keys. */
-        val SYMBOL_ALTS = mapOf('-' to listOf("–", "—"), '/' to listOf("\\"), '(' to listOf("[", "{", "<"), ')' to listOf("]", "}", ">"))
     }
 
     private class Route(val key: View, val dx: Float, val dy: Float, val downTime: Long)
@@ -433,30 +434,23 @@ class QwertyView(ctx: android.content.Context, private val keys: Keys, private v
         letterKeys.clear(); shiftKey = null
         spaceKey = null
         if (manualPad || field == Field.NUMBER || field == Field.DECIMAL || field == Field.PHONE || field == Field.DATETIME) { buildPad(); return }
-        val numberRow = prefs.numberRow
-        if (page == 1) {
-            if (numberRow) addView(plain("~`|•√π÷×¶∆"))
-            addView(plain("1234567890"))
-            // The local currency on the key (₹ in India); hold it for the others.
-            addView(plain("@#\u0000_&-+()/"))
+        layout = fixed ?: KeyLayout.byId(prefs.keyLayout)
+        val numberRow = fixedNumberRow ?: prefs.numberRow
+        if (page > 0) {
+            layout.rows(page, numberRow).forEach { addView(plain(it)) }
+            val other = if (page == 1) 2 else 1
+            val mid = layout.mid(page)
             addView(keys.row(
-                keys.key("=\\<", 1.5f, alt = true) { page = 2; build() },
-                *"*\"':;!?%".map { ch -> keys.key(ch.toString(), pop = true) { typeSymbol(ch.toString()) } }.toTypedArray(),
-                keys.backspaceKey(1.5f, act),
-            ))
-        } else if (page == 2) {
-            if (numberRow) addView(plain("©®™✓¢€£¥\$§"))
-            addView(plain("~`|•√π÷×¶∆"))
-            addView(plain("^°={}[]<>\\"))
-            addView(keys.row(
-                keys.key("?123", 1.5f, alt = true) { page = 1; build() },
-                *"…–—«»¿¡".map { ch -> keys.key(ch.toString(), pop = true) { typeSymbol(ch.toString()) } }.toTypedArray(),
+                keys.key(if (page == 1) layout.more else layout.back, 1.5f, alt = true) { page = other; build() }
+                    .apply { contentDescription = if (other == 2) "More symbols" else "Numbers and symbols" },
+                // Fewer keys are wider, so Backspace stays in its corner at its usual size.
+                *mid.map { symbolKey(it, 7f / mid.length) }.toTypedArray(),
                 keys.backspaceKey(1.5f, act),
             ))
         } else {
             if (numberRow) addView(plain("1234567890"))
             // Without the number row, long-press the top row for numbers (shown as small hints).
-            addView(letters("qwertyuiop", digits = !numberRow))
+            addView(letters("qwertyuiop", top = if (numberRow) layout.topSymbols else "1234567890"))
             addView(letters("asdfghjkl", pad = 0.5f))
             val sk = keys.key("Shift", 1.5f, alt = true) { onShift() }
             shiftKey = sk
@@ -469,20 +463,31 @@ class QwertyView(ctx: android.content.Context, private val keys: Keys, private v
         }
         // Bottom row. No mic key here: the mic is the top-right button.
         // ?123 opens symbols; hold it for the number pad. The symbols pages also show a number pad key.
-        val pageKey = keys.key(if (symbols) "ABC" else "?123", 1.5f, alt = true, onLong = { openPad() }) { page = if (symbols) 0 else 1; lastSymbol = ' '; build() }
+        val pageKey = keys.key(if (symbols) "ABC" else layout.back.takeIf { it == "123" } ?: "?123", 1.5f, alt = true, onLong = { openPad() }) { page = if (symbols) 0 else 1; lastSymbol = ' '; build() }
         val enter = enterKey(1.5f)
         // In web addresses, hold the dot for .com, .in and the rest (no .com key to squeeze the space bar).
-        val dot = if (field == Field.URL || field == Field.EMAIL)
-            keys.key(".", pop = true, hint = ".com", alts = { listOf(".", ".com", ".in", ".org", ".net", ".co.in", ".co.uk") }, onPick = { act.type(it) }) { act.type(".") }
-        else keys.key(".", pop = true) { typeSymbol(".") }
-        val padKey = if (symbols) keys.key("Number pad", 1f, alt = true, icon = R.drawable.ic_dialpad) { openPad() } else null
-        val space = keys.spaceKey(if (padKey != null) 4f else 5f, act).also { spaceKey = it; spaceLabel = spaceLabel }
-        when (field) {
-            Field.EMAIL -> addView(keys.row(*listOfNotNull(pageKey, keys.key("@", pop = true) { act.type("@") }, padKey, space, dot, enter).toTypedArray()))
-            Field.URL -> addView(keys.row(*listOfNotNull(pageKey, keys.key("/", pop = true) { act.type("/") }, padKey, space, dot, enter).toTypedArray()))
-            else -> addView(keys.row(*listOfNotNull(pageKey, keys.key(",", pop = true) { typeSymbol(",") }, padKey, space, dot, enter).toTypedArray()))
+        val web = field == Field.URL || field == Field.EMAIL
+        val dotMark = if (page == 2) layout.dot2 else "."
+        val dotHold = layout.dotHold
+        val dot = when {
+            web -> keys.key(".", pop = true, hint = ".com", alts = { listOf(".", ".com", ".in", ".org", ".net", ".co.in", ".co.uk") }, onPick = { act.type(it) }) { act.type(".") }
+            dotHold != null && !symbols -> keys.key(".", pop = true, hint = dotHold.first(), alts = { dotHold }, onPick = { typeSymbol(it) }) { typeSymbol(".") }
+            else -> keys.key(dotMark, pop = true) { typeSymbol(dotMark) }
         }
+        val commaMark = if (page == 2) layout.comma2 else ","
+        val comma = when (field) {
+            Field.EMAIL -> keys.key("@", pop = true) { act.type("@") }
+            Field.URL -> keys.key("/", pop = true) { act.type("/") }
+            else -> keys.key(commaMark, pop = true, onLong = if (layout.commaMic && !symbols) ({ act.showMic() }) else null) { typeSymbol(commaMark) }
+        }
+        val padKey = if (symbols && layout.padKey) keys.key("Number pad", 1f, alt = true, icon = R.drawable.ic_dialpad) { openPad() } else null
+        val emoji = act.openEmoji?.takeIf { layout.emojiKey && !symbols }?.let { open -> keys.key("Emoji", 1f, alt = true, icon = R.drawable.ic_mood) { open() } }
+        val space = keys.spaceKey(if (padKey != null || emoji != null) 4f else 5f, act).also { spaceKey = it; spaceLabel = spaceLabel }
+        addView(keys.row(*listOfNotNull(pageKey, emoji, comma, padKey, space, dot, enter).toTypedArray()))
     }
+
+    /** Settings preview and tests: show this page (0 letters, 1 and 2 symbols). */
+    fun showPage(p: Int) { page = p; build() }
 
     private fun openPad() { manualPad = true; build() }
 
@@ -500,7 +505,7 @@ class QwertyView(ctx: android.content.Context, private val keys: Keys, private v
         if (symbols && !manualPad && t in BACK_TO_LETTERS && !inNumber) { page = 0; lastSymbol = ' '; build() }
     }
 
-    private fun enterKey(weight: Float) = keys.key(enterLabel, weight, alt = true, icon = enterIcon) { act.enter() }
+    private fun enterKey(weight: Float) = keys.key(enterLabel, weight, alt = true, icon = enterIcon) { act.enter() }.primary()
 
     /** Number, phone and date fields: a big-key pad, like a phone dialler. */
     private fun buildPad() {
@@ -520,40 +525,41 @@ class QwertyView(ctx: android.content.Context, private val keys: Keys, private v
         ))
     }
 
-    private fun plain(chars: String) = keys.row().apply {
-        chars.forEach { ch ->
-            if (ch == '\u0000') {
-                val local = localCurrency()
-                val others = CURRENCIES.filter { it != local }
-                addView(keys.key(local, pop = true, hint = others[0], alts = { listOf(local) + others }, onPick = { typeSymbol(it) }) { typeSymbol(local) })
-                return@forEach
-            }
-            val more = SYMBOL_ALTS[ch]
-            addView(keys.key(ch.toString(), pop = true, hint = more?.get(0), alts = more?.let { m -> { listOf(ch.toString()) + m } }, onPick = { typeSymbol(it) }) { typeSymbol(ch.toString()) })
+    private fun plain(chars: String) = keys.row().apply { chars.forEach { addView(symbolKey(it)) } }
+
+    private fun symbolKey(ch: Char, weight: Float = 1f): KeyView {
+        if (ch == KeyLayout.LOCAL) {
+            // The local currency on the key (₹ in India); hold it for the others.
+            val local = localCurrency()
+            val others = CURRENCIES.filter { it != local }
+            return keys.key(local, weight, pop = true, hint = others[0], alts = { listOf(local) + others }, onPick = { typeSymbol(it) }) { typeSymbol(local) }
         }
+        if (ch == '\t') return keys.key("Tab", weight) { typeSymbol("\t") }
+        val more = layout.holds[ch]
+        return keys.key(ch.toString(), weight, pop = true, hint = more?.get(0), alts = more?.let { m -> { listOf(ch.toString()) + m } }, onPick = { typeSymbol(it) }) { typeSymbol(ch.toString()) }
     }
 
-    private fun letters(chars: String, pad: Float = 0f, digits: Boolean = false): LinearLayout {
+    private fun letters(chars: String, pad: Float = 0f, top: String? = null): LinearLayout {
         val row = keys.row()
         if (pad > 0) row.addView(View(context).apply { layoutParams = LayoutParams(0, 1, pad) })
-        chars.forEachIndexed { i, ch -> row.addView(letterKey(ch, if (digits) "1234567890"[i].toString() else null)) }
+        chars.forEachIndexed { i, ch -> row.addView(letterKey(ch, top?.get(i)?.toString())) }
         if (pad > 0) row.addView(View(context).apply { layoutParams = LayoutParams(0, 1, pad) })
         return row
     }
 
-    private fun letterKey(ch: Char, digit: String?): TextView {
+    private fun letterKey(ch: Char, top: String?): TextView {
         val label = if (shift == Shift.OFF) ch.toString() else ch.uppercase()
-        val symbol = LETTER_SYMBOL[ch]
-        // Hold for the digit (top row) or a symbol, then accents: e gives 3 é è ê ë ē.
+        val symbol = layout.letterSymbols[ch]
+        // Hold for the digit or symbol (top row) or a symbol, then accents: e gives 3 é è ê ë ē.
         val alts = {
             val up = shift != Shift.OFF
-            listOfNotNull(digit, symbol) + (LETTER_ALTS[ch] ?: "").map { if (up) it.uppercase() else it.toString() }
+            listOfNotNull(top, symbol) + (LETTER_ALTS[ch] ?: "").map { if (up) it.uppercase() else it.toString() }
         }
         val pick = { t: String ->
             if (shift == Shift.ONCE && t.any { it.isLetter() }) { shift = Shift.OFF; autoShifted = false; refreshShift() }
             act.type(t)
         }
-        return keys.key(label, hint = digit ?: symbol, pop = true, alts = alts, onPick = pick) {
+        return keys.key(label, hint = top ?: symbol, pop = true, alts = alts, onPick = pick) {
             val shifted = shift != Shift.OFF
             if (shift == Shift.ONCE) { shift = Shift.OFF; autoShifted = false; refreshShift() }
             act.type(if (shifted) ch.uppercase() else ch.toString())

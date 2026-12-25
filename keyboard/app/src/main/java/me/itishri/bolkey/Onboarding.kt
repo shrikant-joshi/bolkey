@@ -276,11 +276,40 @@ class Onboarding(
         (tryBox.parent as? LinearLayout)?.removeView(tryBox)
         card.addView(tryBox)
         page.addView(card)
+        layoutQuestion()
         page.addView(label("Typing, languages, snippets and the rest are in settings. The defaults are fine to start.", 14f, pal.muted).apply {
             setPadding(pal.dp(4), pal.dp(16), pal.dp(4), 0)
         })
         page.addView(View(ctx), LinearLayout.LayoutParams(1, pal.dp(24)))
         page.addView(button("Done") { complete() }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, pal.dp(52)))
+    }
+
+    /** Optional: symbols where the user's last keyboard had them. */
+    private fun layoutQuestion() {
+        val card = card()
+        card.setPadding(0, pal.dp(16), 0, pal.dp(8))
+        card.addView(label("Which keyboard did you use before?", 16f, pal.text, medium = true).apply { setPadding(pal.dp(16), 0, pal.dp(16), 0) })
+        card.addView(label("Bolkey puts the symbols where that one has them. You can change this in Look and feel.", 14f, pal.muted).apply {
+            setPadding(pal.dp(16), pal.dp(4), pal.dp(16), pal.dp(8))
+        })
+        val now = KeyLayout.byId(prefs.keyLayout)
+        KeyLayout.ALL.sortedBy { it === KeyLayout.BOLKEY }.forEach { l ->
+            val on = l === now
+            val name = if (l === KeyLayout.BOLKEY) "Another one" else l.name
+            card.addView(LinearLayout(ctx).apply {
+                orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+                minimumHeight = pal.dp(48); setPadding(pal.dp(16), 0, pal.dp(16), 0)
+                background = pal.keyBg(pal.surface, 0)
+                contentDescription = name + if (on) ", picked" else ""
+                addView(label(name, 15f, pal.text), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+                addView(ImageView(ctx).apply {
+                    setImageResource(if (on) R.drawable.ic_check_circle else R.drawable.ic_radio_button_unchecked)
+                    imageTintList = ColorStateList.valueOf(if (on) pal.accent else pal.muted)
+                }, LinearLayout.LayoutParams(pal.dp(24), pal.dp(24)))
+                setOnClickListener { prefs.keyLayout = l.id; render() }
+            })
+        }
+        page.addView(card, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = pal.dp(16) })
     }
 
     private fun complete() {

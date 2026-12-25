@@ -29,10 +29,12 @@ When you need to fix a word, the full keyboard is one tap away.
 - Hold a key for its number, symbol or accents.
 - Slide on the space bar to move the cursor. Slide left from Backspace to delete whole words.
 - Snippets: save text you write often and insert it with one tap, or with a short shortcut.
-- Clipboard history with pin, edit and delete.
+- Clipboard history with pin, edit and delete. Unpinned copies clear themselves.
 - Number, phone and date pads for fields that need them.
 - Tap calibration: teach the keyboard where your thumbs really land.
-- One-handed mode, themes and keyboard height.
+- Seven themes, each with a light and a dark version.
+- Key layouts that put the symbols where Gboard, SwiftKey, Samsung Keyboard or iPhone have them.
+- One-handed mode and keyboard height.
 
 **Languages**
 - English is built in.

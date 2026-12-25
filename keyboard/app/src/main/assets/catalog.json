@@ -216,6 +216,48 @@
    ]
   },
   {
+   "id": "whisper-base-hinglish",
+   "tag": "HING",
+   "name": "Whisper Base Hinglish",
+   "blurb": "Hinglish. Hindi and English, written in Roman letters.",
+   "kind": "offline_whisper",
+   "dir": "whisper-base-hinglish",
+   "encoder": "encoder.int8.onnx",
+   "decoder": "decoder.int8.onnx",
+   "tokens": "tokens.txt",
+   "threads": 4,
+   "language": "en",
+   "langs": [
+    "hi",
+    "en"
+   ],
+   "repo": "",
+   "revision": "main",
+   "license": "MIT",
+   "_source": "abhishekgautamm/whisper-base-hinglish @ c780320f133e2dffccaa95275716506ec3441e89, converted with tools/whisper-hinglish/. No download host yet: import the folder (Settings > Storage > Import model files).",
+   "files": [
+    {
+     "src": "encoder.int8.onnx",
+     "dst": "encoder.int8.onnx",
+     "size": 29104815,
+     "sha256": "da139b709e23ebd7577000045c08f10e2635b3c67b80acaf7bec10dcef961234"
+    },
+    {
+     "src": "decoder.int8.onnx",
+     "dst": "decoder.int8.onnx",
+     "size": 130659024,
+     "sha256": "8ec3545bd83a200d3551ff0e108cb293d0991afb0e551402116704f6466904d4"
+    },
+    {
+     "src": "tokens.txt",
+     "dst": "tokens.txt",
+     "size": 816730,
+     "sha256": "b34b360dbb493e781e479794586d661700670d65564001f23024971d1f2fa126"
+    }
+   ],
+   "addEnds": true
+  },
+  {
    "id": "shruti-hi",
    "tag": "HI",
    "name": "Shruti Hindi",

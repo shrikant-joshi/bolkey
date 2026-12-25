@@ -8,6 +8,7 @@ Bolkey's own code is under the BSD 3-Clause License (see `LICENSE`). It includes
 |---|---|---|---|
 | English word list with frequencies | `keyboard/app/src/main/assets/dict_en.txt` | Android Open Source Project (AOSP) LatinIME `en_US` word list | Apache License 2.0 |
 | British English words (UK and India spelling) | `keyboard/app/src/main/assets/dict_en_gb.txt` | AOSP LatinIME `en_GB` word list (via the aosp-dictionaries collection), words not in the US list | Apache License 2.0 |
+| Indian names and places | `keyboard/app/src/main/assets/names_in.txt` | Wikidata (first names and family names); GeoNames, geonames.org (places); AI4Bharat Aksharantar (spellings) | CC0 (Wikidata); CC BY 4.0 (GeoNames, Aksharantar) |
 | Emoji list and groups | `keyboard/app/src/main/assets/emoji.txt` | Unicode `emoji-test.txt` 15.1 | Unicode License v3 |
 | Emoji names and search keywords | `keyboard/app/src/main/assets/emoji_en.tsv` | Unicode CLDR 49 English annotations (built with `tools/emoji/build_emoji_keywords.py`) | Unicode License v3 |
 | Icons | `keyboard/app/src/main/res/drawable/ic_*.xml` (except the app icon, the Shift icons and the incognito icon) | Google Material Symbols | Apache License 2.0 |
@@ -34,6 +35,7 @@ Speech models (from Hugging Face, pinned to exact revisions in `keyboard/app/src
 | Fluid Speech Pro (FluidVoice Labs) | CC BY 4.0 |
 | Parakeet TDT 0.6B v2 (NVIDIA, sherpa-onnx export) | CC BY 4.0 |
 | Moonshine Base and Tiny (Useful Sensors, sherpa-onnx export) | MIT |
+| Whisper Base Hinglish (abhishekgautamm/whisper-base-hinglish, fine-tune of OpenAI Whisper base; converted to ONNX by Bolkey; not offered for download yet, import only) | MIT |
 | Shruti Hindi and Marathi (Udgam Labs) | Apache License 2.0 |
 
 Clean-up text models (GGUF files from Hugging Face, pinned in the `llms` list of `catalog.json`):
@@ -49,7 +51,9 @@ Language packs (from https://github.com/shrikant-joshi/bolkey-packs, built with 
 
 | Data | License |
 |---|---|
-| AI4Bharat Aksharantar (Hindi and Marathi spellings in Latin letters) | CC BY 4.0 |
+| AI4Bharat Aksharantar (Hindi and Marathi spellings in Latin letters, Indian names) | CC BY 4.0 |
 | Leipzig Corpora Collection word counts (news and Wikipedia corpora) | CC BY 4.0 (downloaded corpora; see https://wortschatz.uni-leipzig.de/en/download) |
+| Wikidata (Indian first names and family names) | CC0 |
+| GeoNames (Indian places, geonames.org) | CC BY 4.0 |
 
 Leipzig Corpora Collection: please cite D. Goldhahn, T. Eckart and U. Quasthoff, "Building Large Monolingual Dictionaries at the Leipzig Corpora Collection: From 100 to 200 Languages", in Proceedings of the 8th International Language Resources and Evaluation Conference (LREC 2012).

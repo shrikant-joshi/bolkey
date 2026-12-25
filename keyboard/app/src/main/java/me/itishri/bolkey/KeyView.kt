@@ -20,6 +20,9 @@ class KeyView(ctx: Context, private val pal: Palette) : TextView(ctx) {
     var badge: String? = null
         set(v) { field = v; invalidate() }
 
+    /** The main key (Enter): takes the theme's action colour, in themes that have one. */
+    fun primary() = apply { if (pal.theme.fillEnter) { background = pal.keyBg(pal.action); iconTint = pal.onAction } }
+
     private val badgePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textAlign = Paint.Align.CENTER
         textSize = pal.dp(10).toFloat()

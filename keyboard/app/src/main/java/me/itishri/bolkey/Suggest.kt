@@ -62,11 +62,11 @@ class Suggest(private val ctx: Context) {
         }
         for ((k, _) in learned) if (k !in f) display.putIfAbsent(k, k)
         runCatching { mineFile.readLines().forEach { line -> val p = line.split('\t'); if (p.size == 2) mine[p[0]] = p[1] } }
-        base = f
+        base = f; readOwn()
         // British or Indian spelling on top of the US list (the learned-word move above uses the US list only).
         val sp = wantSpelling ?: Prefs(ctx).spelling
-        freq = withSpelling(f, sp); spelling = sp
-        sorted = (freq.keys + learned.keys + extra.keys).distinct().sorted().toTypedArray()
+        freq = withSpelling(f, sp); spelling = sp; useNames()
+        sorted = (freq.keys + learned.keys + extra.keys + names.keys + own.keys).distinct().sorted().toTypedArray()
     }
 
     /** The US word list alone, as read from the app. */
@@ -83,8 +83,8 @@ class Suggest(private val ctx: Context) {
      */
     fun setSpelling(sp: String) { wantSpelling = sp; bg { runCatching {
         if (!ready || sp == spelling) return@runCatching
-        freq = withSpelling(base, sp); spelling = sp
-        sorted = (freq.keys + learned.keys + extra.keys).distinct().sorted().toTypedArray()
+        freq = withSpelling(base, sp); spelling = sp; useNames()
+        sorted = (freq.keys + learned.keys + extra.keys + names.keys + own.keys).distinct().sorted().toTypedArray()
     } } }
 
     private fun withSpelling(us: Map<String, Int>, sp: String): Map<String, Int> {
@@ -114,23 +114,60 @@ class Suggest(private val ctx: Context) {
     /** Use the words of pack [id] (a "latin" pack) on top of English, or none when null. */
     fun setExtra(id: String?) = bg { runCatching {
         val m = HashMap<String, Int>(60_000); val d = HashMap<String, String>()
-        if (id != null) LangPacks.read(ctx, id) { latin, native, w -> m.merge(latin, w, ::maxOf); if (native.isNotEmpty()) d[latin] = native }
-        extra = m; extraDisplay = d
-        sorted = (freq.keys + learned.keys + m.keys).distinct().sorted().toTypedArray()
+        if (id != null) LangPacks.read(ctx, id) { latin, native, w ->
+            if (id == "hinglish" && QuietWords.hiddenInHinglish(latin)) return@read
+            m.merge(latin, w, ::maxOf); if (native.isNotEmpty()) d[latin] = native
+        }
+        extra = m; extraDisplay = d; hinglish = id == "hinglish"; useNames()
+        sorted = (freq.keys + learned.keys + m.keys + names.keys + own.keys).distinct().sorted().toTypedArray()
     } }
+
+    /**
+     * Common Indian names and places (assets/names_in.txt, built by tools/names). They extend the
+     * dictionary for Indian English and Hinglish: known words, so autocorrect leaves them alone, and
+     * suggested with their capital. Scores are too low for autocorrect to force one on the user.
+     */
+    @Volatile private var names: Map<String, Int> = emptyMap()
+    @Volatile private var hinglish = false
+
+    private fun useNames() {
+        val want = spelling == "in" || hinglish
+        if (want == names.isNotEmpty()) return
+        if (!want) { names = emptyMap(); return }
+        val m = HashMap<String, Int>(24_000)
+        ctx.assets.open(NAMES_FILE).bufferedReader().useLines { lines ->
+            lines.forEach { line ->
+                val w = line.substringBefore('\t'); val k = fold(w)
+                m[k] = line.substringAfter('\t').toInt(); display[k] = w
+            }
+        }
+        names = m
+    }
+
+    /** Words the user set up for dictation (Settings > Learned words), as they spell them. Known from the start. */
+    @Volatile private var own: Map<String, String> = emptyMap()
+
+    /** Read [own] again. True when it changed. */
+    private fun readOwn(): Boolean {
+        val now = Prefs(ctx).myNames.keys.filter { w -> w.none { it == ' ' } }.associateBy { fold(it) }
+        return (now != own).also { own = now }
+    }
 
     /** Score of a known word, or null. Learned words count as common once used a few times. */
     private fun score(k: String): Double? {
-        val base = freq[k] ?: extra[k]
+        val base = freq[k] ?: extra[k] ?: names[k]
         val mine = learned[k] ?: 0
-        if (base == null && mine < LEARN_AFTER) return null
+        if (base == null && mine < LEARN_AFTER && k !in own) return null
         return (base ?: 120) + 12.0 * ln(1.0 + mine + (used[k] ?: 0))
     }
 
-    fun isWord(word: String) = score(fold(word)) != null
+    fun isWord(word: String) = known(fold(word))
+
+    /** A real word: in a list, learned, or one Bolkey knows but never suggests. */
+    private fun known(k: String) = k in QuietWords || score(k) != null
 
     /** In the dictionary (English or the language pack in use), not only learned from the user. */
-    private fun inDictionary(k: String) = k in freq || k in extra
+    private fun inDictionary(k: String) = k in freq || k in extra || k in names || k in QuietWords
 
     /**
      * The closest known words to [typed], best first, for a word the user left as typed (red
@@ -170,7 +207,7 @@ class Suggest(private val ctx: Context) {
         val k = fold(typed)
         val best = ranked(k).take(2)
         // Layout: the middle slot is the best guess. A real typed word wins the middle; an unknown one sits left.
-        val out = if (score(k) != null) listOfNotNull(best.getOrNull(0), k, best.getOrNull(1))
+        val out = if (known(k)) listOfNotNull(best.getOrNull(0), k, best.getOrNull(1))
                   else listOf(k) + best
         return out.distinct().map { if (it == k) typed else fitCase(it, typed) }
     }
@@ -204,7 +241,7 @@ class Suggest(private val ctx: Context) {
         // Words this user fixed by hand before win over everything else.
         mine[k]?.let { return fitCase(it, typed) }
         // Very long runs of letters are not words to fix, and checking them would stall typing.
-        if (typed.length < 2 || typed.length > MAX_FIX_LEN || score(k) != null) return null
+        if (typed.length < 2 || typed.length > MAX_FIX_LEN || known(k)) return null
         var best: String? = null; var bestS = Double.NEGATIVE_INFINITY
         fun consider(w: String, s: Double) { if (s > bestS) { bestS = s; best = w } }
         val one = edits(k)
@@ -243,7 +280,7 @@ class Suggest(private val ctx: Context) {
     /** The user replaced [typo] with [word] by hand: fix it that way from now on. */
     fun learnFix(typo: String, word: String) {
         val t = fold(typo); val w = fold(word)
-        if (t == w || t.length < 2 || score(w) == null || score(t) != null) return
+        if (t == w || t.length < 2 || !known(w) || known(t)) return
         mine[t] = w
         bg { runCatching { mineFile.writeText(mine.entries.joinToString("") { "${it.key}\t${it.value}\n" }) } }
     }
@@ -318,7 +355,7 @@ class Suggest(private val ctx: Context) {
     @Volatile private var seen = 0L
 
     /** Pick up words deleted in Settings since we last looked (call when the keyboard opens). */
-    fun sync() = bg { runCatching { if (ready && learnedFile.lastModified() != seen) reloadNow() } }
+    fun sync() = bg { runCatching { if (ready && (readOwn() || learnedFile.lastModified() != seen)) reloadNow() } }
 
     /** Read the learned words and hand fixes again from disk (they changed in Settings: delete, or a backup import). */
     private fun reloadNow() {
@@ -333,7 +370,7 @@ class Suggest(private val ctx: Context) {
         if (usedFile.isFile) runCatching { readCounts(usedFile, use) }
         used.keys.retainAll(use.keys); used.putAll(use)
         mine.clear(); runCatching { mineFile.readLines().forEach { line -> val p = line.split('\t'); if (p.size == 2) mine[p[0]] = p[1] } }
-        sorted = (freq.keys + learned.keys + extra.keys).distinct().sorted().toTypedArray()
+        sorted = (freq.keys + learned.keys + extra.keys + names.keys + own.keys).distinct().sorted().toTypedArray()
     }
 
     /** The keyboard is going away: write unsaved words, then end the threads. */
@@ -346,7 +383,8 @@ class Suggest(private val ctx: Context) {
 
     private fun fitCase(k: String, typed: String): String {
         // An English word keeps its English form; a pack word takes the pack's ("está", "Haus").
-        val w = (if (k in freq) display[k] else extraDisplay[k] ?: display[k]) ?: k
+        // A pack word that is also a name (kiran, asha) stays as the pack writes it.
+        val w = (if (k in freq) display[k] else own[k] ?: extraDisplay[k] ?: display[k].takeUnless { k in extra && k in names }) ?: k
         return when {
             typed.length > 1 && typed.all { !it.isLetter() || it.isUpperCase() } -> w.uppercase()
             typed.first().isUpperCase() -> w.replaceFirstChar { it.uppercase() }
@@ -398,6 +436,8 @@ class Suggest(private val ctx: Context) {
         /** Lower case without accents, so "Está" and "esta" are the same word. Same as fold() in tools/packs/build_packs.py. */
         /** British words not in the US list, with frequency and the US form they replace (AOSP en_GB list). */
         const val GB_FILE = "dict_en_gb.txt"
+        /** Common Indian names and places, not in the English lists. */
+        const val NAMES_FILE = "names_in.txt"
         /** Indian English words missing from both lists. */
         val INDIAN = mapOf("crore" to 120, "crores" to 110, "prepone" to 90, "preponed" to 90, "prepones" to 70, "preponing" to 70)
 

@@ -13,6 +13,27 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 
+/** The newest copied text, in the top bar while no words are suggested. Tap to paste it. */
+class ClipChip(ctx: Context, pal: Palette) : TextView(ctx) {
+    init {
+        textSize = 14f; setTextColor(pal.text); maxLines = 1
+        ellipsize = android.text.TextUtils.TruncateAt.END
+        gravity = Gravity.CENTER_VERTICAL
+        // The pill is drawn a little smaller; the whole bar height (48 dp) stays the touch target.
+        background = android.graphics.drawable.InsetDrawable(pal.keyBg(pal.keyAlt), 0, pal.dp(5), 0, pal.dp(5))
+        val icon = ctx.getDrawable(R.drawable.ic_content_paste)!!.mutate().apply { setTint(pal.muted); setBounds(0, 0, pal.dp(16), pal.dp(16)) }
+        setCompoundDrawablesRelative(icon, null, null, null); compoundDrawablePadding = pal.dp(6)
+        setPadding(pal.dp(10), 0, pal.dp(10), 0)
+        visibility = View.GONE
+    }
+
+    /** Show the start of [clip] on one line. */
+    fun show(clip: String) {
+        val t = clip.trim().take(60).replace(Regex("\\s+"), " ")
+        if (text.toString() != t) { text = t; contentDescription = "Paste: $t" }
+    }
+}
+
 /**
  * The top bar's icons, in one row that scrolls sideways when they do not all fit. When they fit,
  * they share the width evenly, as before. Each icon is at least [minWidth] wide, so it stays easy to hit.

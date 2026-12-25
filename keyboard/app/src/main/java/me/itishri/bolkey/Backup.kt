@@ -21,7 +21,7 @@ object Backup {
 
     /** Keys in prefs "bolkey" that never go in [Data.settings]. The first four have their own place in the file. */
     private val OWN = setOf("pinnedClips", "shortcuts", "tapMap", "fixKept", "fixUndone")
-    private val PHONE_ONLY = setOf("clips", "modelFolder", "onboarded", "incognito")
+    private val PHONE_ONLY = setOf("clips", "clipTimes", "clipStamp", "modelFolder", "onboarded", "incognito")
     private fun isSetting(k: String) = k !in OWN && k !in PHONE_ONLY
 
     data class Data(
@@ -123,9 +123,15 @@ object Backup {
         tapMap = phone.tapMap.ifEmpty { file.tapMap },
         fixKept = if (phone.fixKept == 0f && phone.fixUndone == 0f) file.fixKept else phone.fixKept,
         fixUndone = if (phone.fixKept == 0f && phone.fixUndone == 0f) file.fixUndone else phone.fixUndone,
-        settings = file.settings + phone.settings,
+        settings = file.settings + phone.settings + names(phone, file),
         used = file.used + phone.used.mapValues { (k, v) -> maxOf(v, file.used[k] ?: 0) },
     )
+
+    /** Words used in dictation live in the settings but are a list the user built, so both lists are kept. */
+    private fun names(phone: Data, file: Data): Map<String, Any> {
+        val a = phone.settings[MyNames.KEY] as? String; val b = file.settings[MyNames.KEY] as? String
+        return if (a == null || b == null) emptyMap() else mapOf(MyNames.KEY to MyNames.toJson(MyNames.fromJson(b) + MyNames.fromJson(a)))
+    }
 
     // --- Phone side ---
 
